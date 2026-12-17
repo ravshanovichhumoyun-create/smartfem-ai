@@ -82,6 +82,13 @@ def require_district(user: CurrentUser = Depends(current_user)) -> CurrentUser:
     return user
 
 
+def require_republic(user: CurrentUser = Depends(current_user)) -> CurrentUser:
+    """Faqat RESPUBLIKA xodimi."""
+    if user.role != REPUBLIC:
+        raise HTTPException(403, "Bu bo'lim faqat respublika xodimlari uchun.")
+    return user
+
+
 def own_farmer(farmer_id: int, user: CurrentUser = Depends(current_user)) -> Farmer:
     """Fermerning SHAXSIY ma'lumoti: faqat fermerning o'zi. Tuman va Respublika ham kira olmaydi."""
     if user.role != FARMER:

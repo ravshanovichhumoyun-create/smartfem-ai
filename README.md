@@ -22,7 +22,7 @@ npm run dev        # http://localhost:5173  (backend 8000-portda ishlab turishi 
 
 - `/` landing, `/login` (fermer: Telegram kodi; davlat xodimi: email + parol), `/register`.
 - `/farmer` — ob-havo va sug'orish, ishlar, xarajat grafigi va formasi, xodimlar va oylik, diagnoz, chegirmalar, hisobot (CSV/PDF).
-- `/district`, `/republic` — hozircha "Tez orada" (rolga qarab yo'naltiriladi).
+- `/district` — tuman paneli ("Suv" bo'limi bilan), `/republic` — respublika paneli (hozircha faqat "Suv": xarita, KPI, tavsiyalar).
 - Hero videolari: `frontend/public/videos/video1..4.mp4` (siqilgan, har biri <5 MB).
 
 ## Telegram bot
@@ -46,6 +46,7 @@ venv/bin/python main.py        # backend ishlab turishi kerak (uvicorn, 8000-por
 | qibray@agro.demo | Demo2026! | Tuman (Qibray) |
 | zangiota@agro.demo | Demo2026! | Tuman (Zangiota) |
 | respublika@agro.demo | Demo2026! | Respublika |
+| republic@agro.demo | Demo2026! | Respublika (suv moduli) |
 
 `POST /api/auth/staff-login` → `{"email": "...", "password": "..."}`.
 
@@ -80,3 +81,12 @@ Eski bazaga yangi ustunlar server yonganda avtomatik qo'shiladi. To'liq demo ma'
 - Tuman xodimi faqat o'z tumanini ko'radi; tekshiruv backend'da.
 - Agroportal hisobotida (CSV/PDF) moliya yo'q.
 - Tuman endpointlari moliya, `cost_uzs`, `raw_text`, xodimlar va maoshlarni qaytarmaydi (fermer kartochkasida ishlar summasiz va matnsiz).
+
+
+## Suv moduli
+- Ma'lumot: Open-Meteo (kalitsiz), tuman koordinatasi bo'yicha; `water_cache` jadvalida 1 soat keshlanadi, internet yo'q bo'lsa oxirgi kesh va "yangilangan vaqti" ko'rsatiladi.
+- Hisob (`backend/app/services/water.py`): FAO-56. ETc = ET0 × Kc; tuman ehtiyoji = Σ maydon × ETc (keyingi 7 kun); mavjud suv = samarali yog'in + tuproq namligi zaxirasi; indeks = mavjud / ehtiyoj (<0.6 qizil, 0.6–0.9 sariq, >0.9 yashil).
+- Qayta taqsimlash: faqat bitta kanal tizimi (kanal nomlari demo) ichida, yashil → qizil, m³/sutka. Respublika "havza boshqarmasiga yuborish" bossa `water_recommendations` ga saqlanadi (yuborildi → bajarildi).
+- Fermer: 7 kunlik sug'orish jadvali; "Tavsiyaga amal qildim" bosilsa tejalgan suv `water_savings` ga yoziladi (subsidiya uchun). Botda ham: 💧 Sug'orish.
+- Kirish: `republic@agro.demo` / `Demo2026!` (Respublika), `qibray@agro.demo` (Tuman).
+- Sinov: `cd backend && venv/bin/python -m pytest tests -q` (vaqtinchalik bazada; agro.db ga tegmaydi).

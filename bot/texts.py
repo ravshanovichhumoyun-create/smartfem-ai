@@ -130,6 +130,40 @@ def weather_text(today: dict) -> str:
     return "\n".join(lines)
 
 
+REASONS = {"rain": "yomg'ir yog'adi", "rain_tomorrow": "ertaga yomg'ir kutilmoqda", "soil_ok": "tuproqda suv yetarli",
+           "needed": "tuproq quriydi", "heat": "jazirama, kechqurun sug'oring"}
+DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
+
+
+def irrigation_text(plan: dict) -> str:
+    """7 kunlik sug'orish jadvali: kun, sug'orish/sug'ormaslik, sabab, taxminiy suv; tejalgan suv."""
+    if not plan.get("days"):
+        return "💧 Sug'orish jadvali uchun ob-havo ma'lumoti hozir yo'q."
+    from datetime import date
+    lines = ["💧 <b>7 kunlik sug'orish jadvali</b>"]
+    for i, d in enumerate(plan["days"]):
+        wd = DAYS[date.fromisoformat(d["date"]).weekday()]
+        label = "Bugun" if i == 0 else f"{wd} {d['date'][8:]}"
+        mark = "💧 Sug'oring" if d["irrigate"] else "⛔ Sug'ormang"
+        water = f" — {d['m3']} m³" if d["irrigate"] else ""
+        lines.append(f"{label}: {mark}{water} ({e(REASONS.get(d['reason'], ''))})")
+    if plan["fields"]:
+        lines.append("\n🌱 <b>Dalalar (hafta):</b>")
+        lines += [f"• {e(f['name'])} ({e(f['crop'])}): ~{f['week_m3']} m³" for f in plan["fields"]]
+    s = plan["saved"]
+    lines.append(f"\n♻️ Shu hafta tejangan suv: <b>{s['week_m3']} m³ ({s['week_pct']}%)</b>")
+    lines.append("Tavsiyaga amal qilgan kunlar hisoblanadi.")
+    if plan.get("stale"):
+        lines.append("⚠️ Internet yo'q: oxirgi saqlangan ma'lumot ko'rsatilmoqda.")
+    lines.append("<i>Ma'lumot manbai: Open-Meteo. Keyingi bosqich: Sentinel-2 NDWI.</i>")
+    return "\n".join(lines)
+
+
+def followed_keyboard() -> InlineKeyboardMarkup:
+    """Jadval tagidagi "Amal qildim" tugmasi."""
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="✅ Tavsiyaga amal qildim", callback_data="water_done")]])
+
+
 def morning_text(name: str, today: dict) -> str:
     """Har kungi ertalabki xabar."""
     first = name.split()[0] if name else ""

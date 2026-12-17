@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Camera, ClipboardList, FileText, Gift, Home, UserRound, Users, Wallet } from 'lucide-react'
+import { Camera, ClipboardList, Droplets, FileText, Gift, Home, UserRound, Users, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PanelLayout from '../components/PanelLayout'
 import TabView from '../components/TabView'
 import { useAuth } from '../auth'
 import Today from './farmer/Today'
+import Irrigation from './farmer/Irrigation'
 import Works from './farmer/Works'
 import Expenses from './farmer/Expenses'
 import Diagnoses from './farmer/Diagnoses'
@@ -15,6 +16,7 @@ import Profile from './farmer/Profile'
 
 const ITEMS = [
   { id: 'today', key: 'today', icon: Home },
+  { id: 'water', key: 'water', icon: Droplets },
   { id: 'works', key: 'works', icon: ClipboardList },
   { id: 'money', key: 'money', icon: Wallet },
   { id: 'staff', key: 'staff', icon: Users },
@@ -30,7 +32,7 @@ export default function Farmer() {
   const [tab, setTab] = useState('today')
   const id = auth.farmer_id
   const views = {
-    today: <Today id={id} onOpen={setTab} />, works: <Works id={id} />, money: <Expenses id={id} />, staff: <Workers id={id} />,
+    today: <Today id={id} onOpen={setTab} />, water: <Irrigation id={id} />, works: <Works id={id} />, money: <Expenses id={id} />, staff: <Workers id={id} />,
     doctor: <Diagnoses id={id} />, deals: <Partners id={id} />, report: <Reports id={id} />, profile: <Profile />,
   }
   return (

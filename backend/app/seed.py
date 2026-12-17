@@ -15,6 +15,7 @@ from app.security import hash_password
 from app.seed_workers import add_demo_workers
 from app.services import geo
 from app.services.reports import build_summary
+from app.water_data import DISTRICT_CANAL
 
 FARMERS_PER_DISTRICT = 2
 QIBRAY_FARMERS = 10
@@ -50,7 +51,8 @@ def add_locations(db: Session) -> list[District]:
         db.add(region)
         db.flush()
         districts += [District(region_id=region.id, name=f"{name} tumani", lat=data.DISTRICT_COORDS[name][0],
-                               lon=data.DISTRICT_COORDS[name][1]) for name in district_names]
+                               lon=data.DISTRICT_COORDS[name][1], basin=DISTRICT_CANAL[name][0],
+                               canal_system=DISTRICT_CANAL[name][1]) for name in district_names]
     db.add_all(districts)
     db.flush()
     return districts

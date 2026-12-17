@@ -8,10 +8,11 @@ from sqlalchemy import func, inspect, select, text
 from sqlalchemy.orm import Session
 
 from app.db import Base, SessionLocal, engine, get_db
-from app.models import Farmer, Field
+from app.models import District, Farmer, Field
 from app import config
-from app.routers import ai, auth, bot, diagnoses, district, district_agronomist, district_messages, farmer_data, farmers, locations, profile, reports, today, workers
+from app.routers import ai, auth, bot, diagnoses, district, district_agronomist, district_messages, farmer_data, farmers, locations, profile, reports, today, water, workers
 from app.services import geo
+from app.water_data import DISTRICT_CANAL
 from app.services.gemini import AIError
 
 
@@ -28,6 +29,8 @@ def add_missing_columns() -> None:
     add_column("alerts", "status", "VARCHAR(10) NOT NULL DEFAULT 'open'")
     add_column("alerts", "note", "TEXT")
     add_column("alerts", "updated_at", "DATETIME")
+    add_column("districts", "basin", "VARCHAR(50)")
+    add_column("districts", "canal_system", "VARCHAR(100)")
     add_column("fields", "lat", "FLOAT")
     add_column("fields", "lon", "FLOAT")
     add_column("diagnoses", "explanation", "TEXT")
@@ -50,6 +53,15 @@ def backfill_field_coords() -> None:
                 field.lat, field.lon = geo.field_point(field.id, district.lat, district.lon)
 
 
+def backfill_canals() -> None:
+    """Havza va kanal tizimi yo'q tumanlarga demo qiymat beradi (seed qayta ishlatilmasa ham suv moduli ishlaydi)."""
+    with SessionLocal.begin() as db:
+        for district in db.scalars(select(District).where(District.canal_system.is_(None))):
+            pair = DISTRICT_CANAL.get(district.name.removesuffix(" tumani"))
+            if pair:
+                district.basin, district.canal_system = pair
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Server yonganda JWT kalitini tekshiradi va yetishmayotgan jadvallarni yaratadi."""
@@ -57,6 +69,7 @@ async def lifespan(_app: FastAPI):
     Base.metadata.create_all(engine)
     add_missing_columns()
     backfill_field_coords()
+    backfill_canals()
     yield
 
 
@@ -75,6 +88,7 @@ app.include_router(workers.router)
 app.include_router(district.router)
 app.include_router(district_messages.router)
 app.include_router(district_agronomist.router)
+app.include_router(water.router)
 
 
 @app.exception_handler(RequestValidationError)

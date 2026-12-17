@@ -123,6 +123,19 @@ async def water_button(message: Message, state: FSMContext):
     """💧 Ob-havo va sug'orish maslahati."""
     await state.clear()
     await message.answer(t.weather_text(await api.today(message.from_user.id)))
+    plan = await api.irrigation(message.from_user.id)
+    await message.answer(t.irrigation_text(plan), reply_markup=t.followed_keyboard() if plan.get("days") else None)
+
+
+@router.callback_query(F.data == "water_done")
+async def water_done(query: CallbackQuery):
+    """✅ Tavsiyaga amal qildim: bugungi tejalgan suv saqlanadi (subsidiya uchun hisob)."""
+    try:
+        result = await api.irrigation_followed(query.from_user.id)
+    except ApiError as error:
+        await query.answer(error.message, show_alert=True)
+        return
+    await query.answer(f"✅ Saqlandi. Bugun tejaldi: {result['saved_today_m3']:g} m³", show_alert=True)
 
 
 @router.message(F.text == t.BTN_DISCOUNT)

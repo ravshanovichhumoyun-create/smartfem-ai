@@ -118,6 +118,7 @@ STAFF_USERS = [
     ("qibray@agro.demo", "Qibray tumani xodimi (demo)", "DISTRICT", "Qibray"),
     ("zangiota@agro.demo", "Zangiota tumani xodimi (demo)", "DISTRICT", "Zangiota"),
     ("respublika@agro.demo", "Respublika xodimi (demo)", "REPUBLIC", None),
+    ("republic@agro.demo", "Respublika suv xodimi (demo)", "REPUBLIC", None),
 ]
 
 # Hamkor do'konlar (hammasi demo): (tuman, nomi, kategoriya, chegirma %, promokod)

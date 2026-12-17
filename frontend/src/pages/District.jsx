@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FileText, LayoutDashboard, Map as MapIcon, Megaphone, Sprout, Stethoscope, TriangleAlert, UserRound, Users } from 'lucide-react'
+import { FileText, LayoutDashboard, Map as MapIcon, Droplets, Megaphone, Sprout, Stethoscope, TriangleAlert, UserRound, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PanelLayout from '../components/PanelLayout'
 import TabView from '../components/TabView'
@@ -13,6 +13,7 @@ import FieldMap from './district/FieldMap'
 import DistrictReports from './district/DistrictReports'
 import Messages from './district/Messages'
 import StaffProfile from './district/StaffProfile'
+import DistrictWater from './district/Water'
 import Broadcast from './district/Broadcast'
 import FarmerCard from './district/FarmerCard'
 
@@ -31,6 +32,7 @@ export default function District() {
     { id: 'farmers', key: 'dFarmers', icon: Users },
     { id: 'alerts', key: 'dAlerts', icon: TriangleAlert, badge: s?.open_alerts },
     { id: 'agro', key: 'dAgro', icon: Stethoscope, badge: s?.agronomist_pending },
+    { id: 'water', key: 'dWater', icon: Droplets },
     { id: 'crops', key: 'dCrops', icon: Sprout },
     { id: 'map', key: 'dMap', icon: MapIcon },
     { id: 'reports', key: 'dReports', icon: FileText },
@@ -40,7 +42,7 @@ export default function District() {
   const go = { go: setTab, notify: (o = {}) => setBc(o), card: setCardId }
   const views = {
     overview: <Overview summary={summary} {...go} />, farmers: <FarmersTable {...go} />, alerts: <Alerts {...go} />,
-    agro: <Agronomist />, crops: <Crops {...go} />, map: <FieldMap {...go} />, reports: <DistrictReports />,
+    agro: <Agronomist />, water: <DistrictWater {...go} />, crops: <Crops {...go} />, map: <FieldMap {...go} />, reports: <DistrictReports />,
     messages: <Messages {...go} />, profile: <StaffProfile />,
   }
   return (

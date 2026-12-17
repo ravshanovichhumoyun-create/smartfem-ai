@@ -103,6 +103,14 @@ class Api:
         """Ob-havo, sug'orish maslahati, tuman ogohlantirishlari."""
         return await self._farmer(telegram_id, "GET", "/api/farmers/{fid}/today")
 
+    async def irrigation(self, telegram_id: int) -> dict:
+        """7 kunlik sug'orish jadvali va tejalgan suv."""
+        return await self._farmer(telegram_id, "GET", "/api/farmers/{fid}/irrigation")
+
+    async def irrigation_followed(self, telegram_id: int) -> dict:
+        """Fermer bugungi sug'orish tavsiyasiga amal qilganini tasdiqlaydi."""
+        return await self._farmer(telegram_id, "POST", "/api/farmers/{fid}/irrigation/followed", json={})
+
     async def partners(self, telegram_id: int) -> list[dict]:
         """Hamkor do'konlar."""
         return await self._farmer(telegram_id, "GET", "/api/farmers/{fid}/partners")

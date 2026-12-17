@@ -24,6 +24,8 @@ class District(Base):
     name: Mapped[str] = mapped_column(String(100))
     lat: Mapped[float | None]  # tuman markazi koordinatasi (ob-havo uchun)
     lon: Mapped[float | None]
+    basin: Mapped[str | None] = mapped_column(String(50))  # daryo havzasi (suv moduli)
+    canal_system: Mapped[str | None] = mapped_column(String(100), index=True)  # kanal tizimi (demo nom)
 
     region: Mapped[Region] = relationship()
 
@@ -280,3 +282,46 @@ class BroadcastRecipient(Base):
     broadcast_id: Mapped[int] = mapped_column(ForeignKey("broadcasts.id"), index=True)
     farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)
     status: Mapped[str] = mapped_column(String(12))
+
+
+class WaterCache(Base):
+    """Open-Meteo suv ma'lumoti keshi (tuman uchun bitta qator). 1 soatdan keyin yangilanadi;
+    internet bo'lmasa eng oxirgi qator ko'rsatiladi."""
+    __tablename__ = "water_cache"
+
+    district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), primary_key=True)
+    payload_json: Mapped[str] = mapped_column(Text)
+    fetched_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+
+
+class WaterRecommendation(Base):
+    """Qayta taqsimlash tavsiyasi (bitta kanal tizimi ichida): yashil tumandan qizil tumanga.
+    "Havza boshqarmasiga yuborish" bosilganda saqlanadi. status: sent (yuborildi) / done (bajarildi);
+    "yangi" tavsiya hali saqlanmagan, har safar hisoblanadi."""
+    __tablename__ = "water_recommendations"
+    __table_args__ = (CheckConstraint("status IN ('sent','done')", name="ck_water_rec_status"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    canal_system: Mapped[str] = mapped_column(String(100))
+    basin: Mapped[str] = mapped_column(String(50))
+    from_district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), index=True)
+    to_district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), index=True)
+    volume_m3_day: Mapped[int]  # taxminiy hajm, m³/sutka
+    status: Mapped[str] = mapped_column(String(10), default="sent")
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("staff_users.id"))
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
+    updated_at: Mapped[datetime | None]
+
+
+class WaterSaving(Base):
+    """Fermer sug'orish tavsiyasiga amal qilgan kun va tejalgan suv (keyin subsidiya uchun). Kuniga bitta yozuv."""
+    __tablename__ = "water_savings"
+    __table_args__ = (UniqueConstraint("farmer_id", "day", name="uq_water_saving_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)
+    day: Mapped[str] = mapped_column(String(10), index=True)  # "2026-12-17"
+    baseline_m3: Mapped[float]  # odatiy usulda ketadigan suv
+    planned_m3: Mapped[float]  # tavsiya bo'yicha suv
+    saved_m3: Mapped[float]  # tejalgan = max(0, odatiy − tavsiya)
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
