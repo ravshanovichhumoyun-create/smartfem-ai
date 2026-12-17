@@ -6,6 +6,7 @@ import Reveal from '../../components/Reveal'
 import CountUp from '../../components/CountUp'
 import { Skeleton, Empty, ErrorNote, Badge } from '../../components/ui'
 import { dateTime } from '../../format'
+import SurveyCard from './SurveyCard'
 
 const ADVICE_ICON = { rain: CloudRain, heat: Sun, frost: Snowflake }
 
@@ -24,6 +25,7 @@ export default function Today({ id, onOpen }) {
   return (
     <div className="space-y-6">
       <ErrorNote text={today.error || fields.error} />
+      <SurveyCard id={id} />
       {!t ? <Skeleton className="h-48" /> : (
         <Reveal inView={false} className="card grid gap-6 md:grid-cols-2">
           <div>

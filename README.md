@@ -23,6 +23,7 @@ npm run dev        # http://localhost:5173  (backend 8000-portda ishlab turishi 
 - `/` landing, `/login` (fermer: Telegram kodi; davlat xodimi: email + parol), `/register`.
 - `/farmer` — ob-havo va sug'orish, ishlar, xarajat grafigi va formasi, xodimlar va oylik, diagnoz, chegirmalar, hisobot (CSV/PDF).
 - `/district` — tuman paneli ("Suv" bo'limi bilan), `/republic` — respublika paneli (hozircha faqat "Suv": xarita, KPI, tavsiyalar).
+- DEMO modullar: fermer bosh sahifasida "Yangi so'rovnoma" va "Subsidiya" bo'limi; tuman "So'rovnoma" va "Subsidiya" (Tasdiqlash/Rad etish → fermerga Telegram xabari); respublika "So'rovnoma". Ma'lumot bazani tozalamasdan: `venv/bin/python -m app.seed_survey_subsidy` (seed ham chaqiradi).
 - Hero videolari: `frontend/public/videos/video1..4.mp4` (siqilgan, har biri <5 MB).
 
 ## Telegram bot

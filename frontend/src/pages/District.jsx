@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FileText, LayoutDashboard, Map as MapIcon, Droplets, Megaphone, Sprout, Stethoscope, TriangleAlert, UserRound, Users } from 'lucide-react'
+import { FileText, LayoutDashboard, Map as MapIcon, Droplets, Landmark, ClipboardList, Megaphone, Sprout, Stethoscope, TriangleAlert, UserRound, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PanelLayout from '../components/PanelLayout'
 import TabView from '../components/TabView'
@@ -15,6 +15,8 @@ import Messages from './district/Messages'
 import StaffProfile from './district/StaffProfile'
 import DistrictWater from './district/Water'
 import Broadcast from './district/Broadcast'
+import SubsidyApplications from './district/SubsidyApplications'
+import SurveyResults from './SurveyResults'
 import FarmerCard from './district/FarmerCard'
 
 /** Tuman paneli (DISTRICT roli). Har bir bo'lim o'z ma'lumotini 5 soniyada yangilaydi.
@@ -36,6 +38,8 @@ export default function District() {
     { id: 'crops', key: 'dCrops', icon: Sprout },
     { id: 'map', key: 'dMap', icon: MapIcon },
     { id: 'reports', key: 'dReports', icon: FileText },
+    { id: 'survey', key: 'dSurvey', icon: ClipboardList },
+    { id: 'subsidy', key: 'dSubsidy', icon: Landmark },
     { id: 'messages', key: 'dMessages', icon: Megaphone },
   ].map((i) => ({ ...i, label: t(`nav.${i.key}`) }))
 
@@ -43,6 +47,7 @@ export default function District() {
   const views = {
     overview: <Overview summary={summary} {...go} />, farmers: <FarmersTable {...go} />, alerts: <Alerts {...go} />,
     agro: <Agronomist />, water: <DistrictWater {...go} />, crops: <Crops {...go} />, map: <FieldMap {...go} />, reports: <DistrictReports />,
+    survey: <SurveyResults path="/api/district/survey" />, subsidy: <SubsidyApplications />,
     messages: <Messages {...go} />, profile: <StaffProfile />,
   }
   return (

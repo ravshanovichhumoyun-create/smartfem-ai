@@ -357,3 +357,54 @@ class WaterHistory(Base):
     district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), primary_key=True)
     payload_json: Mapped[str] = mapped_column(Text)
     fetched_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+
+
+class Survey(Base):
+    """So'rovnoma (DEMO: bitta tayyor, seed'dan). Savollar: ekin va gektar."""
+    __tablename__ = "surveys"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+
+
+class SurveyAnswer(Base):
+    """Fermerning javobi: qaysi ekin necha gektar. Bir fermer bitta so'rovnomaga bir marta javob beradi."""
+    __tablename__ = "survey_answers"
+    __table_args__ = (UniqueConstraint("survey_id", "farmer_id", name="uq_survey_farmer"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    survey_id: Mapped[int] = mapped_column(ForeignKey("surveys.id"), index=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)
+    crop: Mapped[str] = mapped_column(String(50))
+    area_ha: Mapped[float]
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+
+
+class SubsidyProgram(Base):
+    """Subsidiya dasturi (DEMO). min_area_ha: "Sizga mos" belgisi uchun eng kam umumiy maydon."""
+    __tablename__ = "subsidy_programs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(20), unique=True)  # water / diesel / seed (frontend tarjimasi uchun)
+    name: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str] = mapped_column(Text)
+    min_area_ha: Mapped[float] = mapped_column(default=0)
+
+
+class SubsidyApplication(Base):
+    """Subsidiya arizasi. Holat: submitted -> review -> approved / rejected."""
+    __tablename__ = "subsidy_applications"
+    __table_args__ = (CheckConstraint("status IN ('submitted','review','approved','rejected')", name="ck_subsidy_status"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)
+    program_id: Mapped[int] = mapped_column(ForeignKey("subsidy_programs.id"), index=True)
+    area_ha: Mapped[float]
+    note: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(10), default="submitted")
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+    updated_at: Mapped[datetime | None]
+
+    program: Mapped[SubsidyProgram] = relationship()
+    farmer: Mapped[Farmer] = relationship()

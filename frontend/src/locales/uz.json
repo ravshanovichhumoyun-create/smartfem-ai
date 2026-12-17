@@ -48,7 +48,11 @@
     "dMessages": "Xabarlar",
     "water": "Suv",
     "dWater": "Suv",
-    "rWater": "Suv"
+    "rWater": "Suv",
+    "subsidy": "Subsidiya",
+    "dSurvey": "So'rovnoma",
+    "dSubsidy": "Subsidiya",
+    "rSurvey": "So'rovnoma"
   },
   "panel": {
     "logout": "Chiqish",
@@ -702,5 +706,47 @@
       "micFailed": "Mikrofonni ochib bo'lmadi. Matn yozing.",
       "notImage": "Faqat rasm fayli mumkin."
     }
+  },
+  "demoNote": "Demo. Agrosubsidiya tizimi bilan integratsiyadan keyin ishlaydi.",
+  "survey": {
+    "title": "Kuzgi mavsum 2027: nima ekasiz?",
+    "new": "Yangi so'rovnoma",
+    "done": "Javob yuborildi",
+    "answer": "Javob berish",
+    "send": "Yuborish",
+    "crop": "Ekin",
+    "area": "Maydon (ga)",
+    "haError": "Gektarni kiriting.",
+    "resultsTitle": "So'rovnoma natijalari",
+    "answered": "Javob berganlar",
+    "farmers": "Fermerlar",
+    "totalHa": "Reja, ga",
+    "plannedByCrop": "Ekinlar bo'yicha rejalashtirilgan maydon",
+    "planned": "Reja",
+    "byDistrict": "Tumanlar bo'yicha",
+    "empty": "Hali javob yo'q.",
+    "risk": "{{crop}} rejasi talabdan {{times}} baravar ko'p (reja ulushi {{share}}%)."
+  },
+  "subsidy": {
+    "title": "Subsidiyalar",
+    "fits": "Sizga mos",
+    "apply": "Ariza yuborish",
+    "note": "Izoh",
+    "mine": "Arizalarim",
+    "emptyMine": "Hali ariza yo'q.",
+    "districtTitle": "Subsidiya arizalari",
+    "emptyDistrict": "Hali ariza yo'q.",
+    "approve": "Tasdiqlash",
+    "reject": "Rad etish",
+    "st_submitted": "Yuborildi",
+    "st_review": "Ko'rib chiqilmoqda",
+    "st_approved": "Tasdiqlandi",
+    "st_rejected": "Rad etildi",
+    "p_water": "Suv tejovchi texnologiya (demo)",
+    "p_diesel": "Dizel yoqilg'isi (demo)",
+    "p_seed": "Urug' (demo)",
+    "d_water": "Tomchilatib sug'orish uchun natijaviy subsidiya: tejalgan suv hajmiga qarab to'lanadi.",
+    "d_diesel": "Dala ishlari uchun yoqilg'i xarajatining bir qismi qoplanadi.",
+    "d_seed": "Sertifikatlangan urug' narxining bir qismi qoplanadi."
   }
 }

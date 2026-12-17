@@ -1,4 +1,5 @@
 import { AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 /** Yuklanish skeleti (yorug' chiziq o'tib turadi). */
 export function Skeleton({ className = 'h-24' }) {
@@ -30,4 +31,10 @@ export function Badge({ tone = 'muted', children }) {
   const tones = { ok: 'bg-ok/15 text-ok', warn: 'bg-warn/15 text-warn', bad: 'bg-bad/10 text-bad',
     muted: 'bg-ink/5 text-muted', primary: 'bg-primary-light text-brand' }
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>
+}
+
+/** Demo moduli ostidagi yozuv (har sahifada). */
+export function DemoNote() {
+  const { t } = useTranslation()
+  return <p className="rounded-xl bg-warn/10 px-4 py-2 text-xs text-warn">{t('demoNote')}</p>
 }

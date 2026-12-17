@@ -48,7 +48,11 @@
     "dMessages": "Messages",
     "water": "Water",
     "dWater": "Water",
-    "rWater": "Water"
+    "rWater": "Water",
+    "subsidy": "Subsidies",
+    "dSurvey": "Survey",
+    "dSubsidy": "Subsidies",
+    "rSurvey": "Survey"
   },
   "panel": {
     "logout": "Log out",
@@ -702,5 +706,47 @@
       "micFailed": "Could not open the microphone. Type instead.",
       "notImage": "Only image files are allowed."
     }
+  },
+  "demoNote": "Demo. Works after integration with the Agro-subsidy system.",
+  "survey": {
+    "title": "Autumn season 2027: what will you plant?",
+    "new": "New survey",
+    "done": "Answer sent",
+    "answer": "Answer",
+    "send": "Send",
+    "crop": "Crop",
+    "area": "Area (ha)",
+    "haError": "Enter hectares.",
+    "resultsTitle": "Survey results",
+    "answered": "Responded",
+    "farmers": "Farmers",
+    "totalHa": "Planned, ha",
+    "plannedByCrop": "Planned area by crop",
+    "planned": "Planned",
+    "byDistrict": "By district",
+    "empty": "No answers yet.",
+    "risk": "The {{crop}} plan is {{times}}x above demand ({{share}}% of planned area)."
+  },
+  "subsidy": {
+    "title": "Subsidies",
+    "fits": "Fits you",
+    "apply": "Apply",
+    "note": "Note",
+    "mine": "My applications",
+    "emptyMine": "No applications yet.",
+    "districtTitle": "Subsidy applications",
+    "emptyDistrict": "No applications yet.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "st_submitted": "Submitted",
+    "st_review": "Under review",
+    "st_approved": "Approved",
+    "st_rejected": "Rejected",
+    "p_water": "Water-saving technology (demo)",
+    "p_diesel": "Diesel fuel (demo)",
+    "p_seed": "Seeds (demo)",
+    "d_water": "Result-based subsidy for drip irrigation: paid according to the volume of water saved.",
+    "d_diesel": "Part of the fuel cost for field work is reimbursed.",
+    "d_seed": "Part of the price of certified seed is reimbursed."
   }
 }

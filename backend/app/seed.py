@@ -12,6 +12,7 @@ from app.db import Base, SessionLocal, engine, now_tashkent
 from app.models import (Activity, Alert, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, Report,
                         StaffUser)
 from app.security import hash_password
+from app.seed_survey_subsidy import add_survey_demo
 from app.seed_workers import add_demo_workers
 from app.services import geo, water as water_service
 from app.services.reports import build_summary
@@ -240,6 +241,8 @@ def seed() -> None:
         add_partners(db, districts)
         add_demo_workers(db)
         add_demo_reports(db, qibray)
+        db.flush()
+        add_survey_demo(db)
         db.flush()
         water_service.assign_canal_limits(db)
     print(f"Tayyor: {len(districts)} tuman, {len(farmers)} fermer, "

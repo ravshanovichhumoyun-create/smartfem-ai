@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Camera, ClipboardList, Droplets, FileText, Gift, Home, UserRound, Users, Wallet } from 'lucide-react'
+import { Camera, ClipboardList, Droplets, FileText, Gift, Home, Landmark, UserRound, Users, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PanelLayout from '../components/PanelLayout'
 import TabView from '../components/TabView'
@@ -9,6 +9,7 @@ import Irrigation from './farmer/Irrigation'
 import Works from './farmer/Works'
 import Expenses from './farmer/Expenses'
 import Diagnoses from './farmer/Diagnoses'
+import Subsidies from './farmer/Subsidies'
 import Partners from './farmer/Partners'
 import Reports from './farmer/Reports'
 import Workers from './farmer/Workers'
@@ -23,6 +24,7 @@ const ITEMS = [
   { id: 'staff', key: 'staff', icon: Users },
   { id: 'doctor', key: 'doctor', icon: Camera },
   { id: 'deals', key: 'deals', icon: Gift },
+  { id: 'subsidy', key: 'subsidy', icon: Landmark },
   { id: 'report', key: 'report', icon: FileText },
 ]
 
@@ -34,7 +36,7 @@ export default function Farmer() {
   const id = auth.farmer_id
   const views = {
     today: <Today id={id} onOpen={setTab} />, water: <Irrigation id={id} />, works: <Works id={id} />, money: <Expenses id={id} />, staff: <Workers id={id} />,
-    doctor: <Diagnoses id={id} />, deals: <Partners id={id} />, report: <Reports id={id} />, profile: <Profile />,
+    doctor: <Diagnoses id={id} />, deals: <Partners id={id} />, subsidy: <Subsidies id={id} />, report: <Reports id={id} />, profile: <Profile />,
   }
   return (
     <PanelLayout items={ITEMS.map((i) => ({ ...i, label: t(`nav.${i.key}`) }))}
