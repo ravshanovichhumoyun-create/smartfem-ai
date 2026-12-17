@@ -65,9 +65,12 @@ def _climate_summary(climate: dict | None, period: str = "live") -> dict | None:
 
 # ---------------- Tavsiyalarni saqlash holati ----------------
 
-def _with_status(db: Session, computed: list[dict], district_ids: set[int] | None = None, period: str = "live") -> list[dict]:
+def _with_status(db: Session, computed: list[dict], district_ids: set[int] | None = None, period: str = "live",
+                 mode: str = "canal") -> list[dict]:
     """Hisoblangan tavsiyalarga saqlangan holatni qo'shadi: yangi (saqlanmagan) / yuborildi / bajarildi.
     Oxirgi kunlarda saqlangan, lekin endi hisoblanmaydigan tavsiyalar ham (tarix sifatida) qo'shiladi."""
+    if mode != "canal":  # "Tabiiy ta'minot" rejimida tavsiya ham, saqlangan tarix ham ko'rsatilmaydi
+        return []
     if period == "july":  # tarixiy tavsiyalar saqlanmaydi va yuborilmaydi: hammasi "yangi" (faqat ko'rsatish)
         out = [{**r, "id": None, "status": "new", "sent_at": None} for r in computed]
         return [r for r in out if district_ids is None or r["from_id"] in district_ids or r["to_id"] in district_ids]
@@ -160,7 +163,7 @@ def district_water(period: Period = "live", mode: Mode = "canal", user: CurrentU
     rows = water.build_all(db, group, period)
     me = next(r for r in rows if r["id"] == own.id)
     b = me["balance"]
-    recs = _with_status(db, water.recommend(rows, mode), {own.id}, period)
+    recs = _with_status(db, water.recommend(rows, mode), {own.id}, period, mode)
     climate = me["climate"]
     tomorrow = (_climate_summary(climate, period) or {}).get("rain_tomorrow")
     message = None
@@ -187,7 +190,7 @@ def republic_water(region_id: int | None = Query(None), period: Period = "live",
                    db: Session = Depends(get_db)):
     """Respublika: hamma tumanlar (xarita doirasi uchun), KPI, eng zor 5 tuman, tavsiyalar. region_id — viloyat filtri."""
     all_rows = water.build_all(db, None, period)
-    recs_all = _with_status(db, water.recommend(all_rows, mode), None, period)
+    recs_all = _with_status(db, water.recommend(all_rows, mode), None, period, mode)
     rows = [r for r in all_rows if region_id is None or r["region_id"] == region_id]
     ids = {r["id"] for r in rows}
     recs = [r for r in recs_all if r["from_id"] in ids or r["to_id"] in ids]
