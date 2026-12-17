@@ -28,6 +28,7 @@ agro-platforma/
 ```
 GEMINI_API_KEY=...
 GEMINI_MODEL=...          # AI Studio'dagi joriy Flash modeli nomi
+GEMINI_VISION_MODEL=...   # faqat rasm diagnozi uchun
 TELEGRAM_BOT_TOKEN=...
 BACKEND_URL=http://127.0.0.1:8000
 ```
@@ -50,13 +51,13 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 ## 6. DATA FIREWALL (eng muhim qoida)
 - `finance` jadvalini FAQAT fermerning o'zi ko'radi.
 - Tuman va Respublika API endpointlari `finance` ma'lumotini HECH QACHON qaytarmaydi (hatto summasini ham).
-- Tuman va Respublika endpointlari activities.raw_text, cost_uzs va finance ma'lumotlarini hech qachon qaytarmaydi.
 - Tuman faqat o'z tumanidagi fermerlarni ko'radi (district_id bo'yicha filtr backend'da qilinadi, frontend'da emas).
 
 ## 7. AI qoidalari (o'yinchoq bo'lmasligi uchun)
 - Gemini'ga har doim aniq JSON sxema bilan so'rov yubor (response_mime_type="application/json" + response_schema).
 - Har bir AI javobida: natija + `confidence` (0-1) + qisqa izoh. confidence < 0.75 bo'lsa `escalate=true` ("agronomga yuborish tavsiya etiladi").
 - Javob tili: o'zbek (lotin).
+- Modellar: matn, ovoz va savollar GEMINI_MODEL'da. Rasm diagnozi GEMINI_VISION_MODEL'da, limit tugasa (429) GEMINI_MODEL'ga o'tadi va logga yoziladi.
 - Xato bo'lsa (timeout, 429, noto'g'ri JSON): 2 marta qayta urin, keyin foydalanuvchiga tushunarli o'zbekcha xabar qaytar. Hech qachon jim qotib qolmasin.
 - 3 ta AI funksiya (backend/app/services/gemini.py):
   1. parse_activity(audio_bytes yoki matn) -> {field_name, type, description, quantity, unit, cost_uzs, confidence}
@@ -68,7 +69,7 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 ## 8. Telegram bot oqimi
 - /start -> salom + "📱 Telefon raqamni yuborish" tugmasi -> raqam bazadagi fermer bilan solishtiriladi -> telegram_id saqlanadi.
   Topilmasa: yangi fermer sifatida qisqa ro'yxatdan o'tkazish (ism, tuman).
-- Asosiy menyu (reply keyboard): 🎤 Ish yozish | 📸 O'simlik doktori | 💰 Xarajatlarim | ❓ Agronomga savol | 🌐 Kabinet
+- Asosiy menyu (reply keyboard): 🎤 Ish yozish | 📸 O'simlik doktori | 💧 Sug'orish | 🎁 Chegirmalar | 💰 Xarajatlarim | ❓ Agronomga savol | 🌐 Kabinet
 - Ovozli xabar -> AI parse -> tasdiqlash kartasi (✅ Saqlash / ✏️ Bekor) -> saqlansa activities + finance ga yoziladi.
 - Rasm -> AI diagnoz -> chiroyli javob (kasallik, ishonch %, nima qilish kerak) -> diagnoses ga yoziladi.
 - Har bir uzoq jarayonda "⏳ Tahlil qilinyapti..." xabari chiqsin.
@@ -137,6 +138,25 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - Panellarda: chapda yig'iladigan sidebar (mobil'da pastki menyu), yuqorida foydalanuvchi ismi + chiqish.
 - Bo'sh holat: chiroyli ikonka + 1 jumla ("Hali ishlar yo'q. Botga ovoz yuboring"). Yuklanish: skeleton.
 - MOBILE RESPONSIVE: 360px, 768px, 1440px da tekshirilsin.
+
+## 9.2. FERMERNI USHLAB QOLISH VA DAVLAT QO'LLASHI UCHUN 4 TA FUNKSIYA (muhim!)
+1. ⏰ HAR KUNI ERTALABKI XABAR (bot o'zi yozadi):
+   - Har kuni 07:00 da (APScheduler) botga ulangan har bir fermerga: bugungi ob-havo + 1 ta amaliy maslahat.
+   - Ob-havo: Open-Meteo API (bepul, kalit kerak emas), tumanning koordinatasi bo'yicha (districts jadvaliga lat, lon qo'sh).
+   - Demo uchun: /test_morning buyrug'i shu xabarni darhol yuborsin.
+2. 💧 SUV TEJASH MASLAHATI:
+   - Ob-havo prognozida keyingi 48 soatda yomg'ir (>5 mm) bo'lsa: "Ertaga yomg'ir kutilmoqda, bugun sug'ormang — suv va pul tejaysiz".
+   - Kuchli issiq (>35°C) bo'lsa: "Kechqurun yoki erta tongda sug'oring — bug'lanish kamroq".
+   - Bu maslahat ertalabki xabarda, fermer panelidagi "Bugungi holat" kartasida va bot'dagi "💧 Sug'orish" tugmasida chiqadi.
+3. 💰 HAMKOR DO'KONLARDAN CHEGIRMA:
+   - partners(id, name, district_id, category: urug'/o'g'it/dori/texnika, discount_percent, promo_code, phone) jadvali, seed'da 8-10 ta demo do'kon ("demo" belgisi bilan).
+   - Bot'da "🎁 Chegirmalar" tugmasi va fermer panelida "Chegirmalar" bo'limi: fermerning tumanidagi do'konlar.
+   - AI kasallik aniqlaganda javob oxirida: "Yaqin do'konda shu dorilarga 10% chegirma: [do'kon nomi]".
+4. 🏛️ AGROPORTALGA TAYYOR HISOBOT:
+   - Fermer panelida oylik hisobot yonida "Agroportal formatida yuklab olish" tugmasi (CSV + chiroyli PDF):
+     xo'jalik, tuman, ekin turi, maydon (ga), bajarilgan ishlar, kutilayotgan hosil. MOLIYA MA'LUMOTLARI KIRMAYDI.
+   - Tuman panelida: "Tumanning barcha tasdiqlangan hisobotlarini yuklab olish" tugmasi (bitta CSV).
+   - Landing'da bitta jumla: "Hisobotni Agroportalga tayyor holda beradi — fermer ikki marta yozmaydi".
 
 ## 10. Demo ma'lumotlar (backend/app/seed.py)
 - 14 hudud, har birida 2-4 tuman (Toshkent viloyatida Qibray albatta bo'lsin)
