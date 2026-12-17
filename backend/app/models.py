@@ -22,6 +22,8 @@ class District(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     region_id: Mapped[int] = mapped_column(ForeignKey("regions.id"), index=True)
     name: Mapped[str] = mapped_column(String(100))
+    lat: Mapped[float | None]  # tuman markazi koordinatasi (ob-havo uchun)
+    lon: Mapped[float | None]
 
     region: Mapped[Region] = relationship()
 
@@ -74,6 +76,13 @@ class Activity(Base):
     raw_text: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
 
+    field: Mapped[Field | None] = relationship()
+
+    @property
+    def field_name(self) -> str | None:
+        """Dala nomi (dala ko'rsatilmagan bo'lsa None)."""
+        return self.field.name if self.field else None
+
 
 class Finance(Base):
     """SHAXSIY MOLIYA: faqat fermerning o'zi ko'radi. Tuman/Respublika API'larida ISHLATILMASIN."""
@@ -107,6 +116,13 @@ class Diagnosis(Base):
     image_path: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
 
+    field: Mapped[Field | None] = relationship()
+
+    @property
+    def field_name(self) -> str | None:
+        """Dala nomi (dala ko'rsatilmagan bo'lsa None)."""
+        return self.field.name if self.field else None
+
 
 class Report(Base):
     """Fermerning oylik hisoboti (tumanga yuboriladi). period: "2026-12" ko'rinishida."""
@@ -130,9 +146,10 @@ class Alert(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), index=True)
     type: Mapped[str] = mapped_column(String(50))
+    disease: Mapped[str | None] = mapped_column(String(100))  # kasallik ogohlantirishida kasallik nomi
     message: Mapped[str] = mapped_column(Text)
     level: Mapped[str] = mapped_column(String(10))
-    created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
 
 
 class CropPlan(Base):
@@ -144,3 +161,52 @@ class CropPlan(Base):
     season_year: Mapped[int] = mapped_column(index=True)
     crop: Mapped[str] = mapped_column(String(50), index=True)
     area_ha: Mapped[float]
+
+
+class StaffUser(Base):
+    """Davlat xodimi: DISTRICT (faqat o'z tumani) yoki REPUBLIC (butun respublika)."""
+    __tablename__ = "staff_users"
+    __table_args__ = (
+        CheckConstraint("role IN ('DISTRICT','REPUBLIC')", name="ck_staff_role"),
+        CheckConstraint("role = 'REPUBLIC' OR district_id IS NOT NULL", name="ck_staff_district"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(150))
+    email: Mapped[str] = mapped_column(String(150), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(10))
+    district_id: Mapped[int | None] = mapped_column(ForeignKey("districts.id"))
+
+    district: Mapped[District | None] = relationship()
+
+
+class LoginCode(Base):
+    """Fermerga Telegram orqali yuborilgan bir martalik kirish kodi (kodning o'zi emas, xeshi saqlanadi)."""
+    __tablename__ = "login_codes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(20), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime]
+    used: Mapped[bool] = mapped_column(default=False)
+    attempts: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+
+
+class Partner(Base):
+    """Hamkor do'kon: o'z tumanidagi fermerlarga chegirma beradi."""
+    __tablename__ = "partners"
+    __table_args__ = (
+        CheckConstraint("category IN ('urug''', 'o''g''it', 'dori', 'texnika')", name="ck_partner_category"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(150))
+    district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), index=True)
+    category: Mapped[str] = mapped_column(String(20))
+    discount_percent: Mapped[int]
+    promo_code: Mapped[str] = mapped_column(String(30))
+    phone: Mapped[str] = mapped_column(String(30))
+
+    district: Mapped[District] = relationship()

@@ -1,0 +1,106 @@
+"""Kim so'rov yuboryapti va unga nima mumkin. Barcha ruxsatlar shu yerda, backend'da tekshiriladi."""
+import hmac
+from dataclasses import dataclass
+from typing import Annotated
+
+import jwt
+from fastapi import Depends, Header, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
+
+from app import config
+from app.db import get_db
+from app.models import Farmer, StaffUser
+from app.security import DISTRICT, FARMER, REPUBLIC, decode_token
+
+_bearer = HTTPBearer(auto_error=False)
+
+
+@dataclass
+class CurrentUser:
+    """Tizimga kirgan foydalanuvchi: fermer yoki davlat xodimi."""
+    role: str
+    farmer: Farmer | None = None
+    staff: StaffUser | None = None
+    via_bot: bool = False  # token Telegram bot uchun berilgan
+
+    @property
+    def district_id(self) -> int | None:
+        """Foydalanuvchi tumani (Respublika xodimida None)."""
+        return self.farmer.district_id if self.farmer else self.staff.district_id
+
+
+def _unauthorized(message: str) -> HTTPException:
+    """401: frontend buni ko'rib /login ga qaytaradi."""
+    return HTTPException(401, message, headers={"WWW-Authenticate": "Bearer"})
+
+
+def current_user(
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    db: Session = Depends(get_db),
+) -> CurrentUser:
+    """Authorization: Bearer <token> ni tekshiradi va foydalanuvchini bazadan oladi."""
+    if creds is None:
+        raise _unauthorized("Avval tizimga kiring.")
+    try:
+        claims = decode_token(creds.credentials)
+    except jwt.ExpiredSignatureError:
+        raise _unauthorized("Sessiya muddati tugadi. Qaytadan kiring.") from None
+    except jwt.InvalidTokenError:
+        raise _unauthorized("Kirish ma'lumoti yaroqsiz. Qaytadan kiring.") from None
+
+    role = claims["role"]
+    if role == FARMER:
+        farmer = db.get(Farmer, claims["user_id"])
+        if farmer is not None:
+            return CurrentUser(role, farmer=farmer, via_bot=claims.get("via") == "bot")
+    elif role in (DISTRICT, REPUBLIC):
+        staff = db.get(StaffUser, claims["user_id"])
+        if staff is not None and staff.role == role:
+            return CurrentUser(role, staff=staff)
+    raise _unauthorized("Foydalanuvchi topilmadi. Qaytadan kiring.")
+
+
+def require_farmer(user: CurrentUser = Depends(current_user)) -> CurrentUser:
+    """Faqat fermer."""
+    if user.role != FARMER:
+        raise HTTPException(403, "Bu bo'lim faqat fermerlar uchun.")
+    return user
+
+
+def require_staff(user: CurrentUser = Depends(current_user)) -> CurrentUser:
+    """Faqat davlat xodimi (tuman yoki respublika)."""
+    if user.role not in (DISTRICT, REPUBLIC):
+        raise HTTPException(403, "Bu bo'lim faqat davlat xodimlari uchun.")
+    return user
+
+
+def own_farmer(farmer_id: int, user: CurrentUser = Depends(current_user)) -> Farmer:
+    """Fermerning SHAXSIY ma'lumoti: faqat fermerning o'zi. Tuman va Respublika ham kira olmaydi."""
+    if user.role != FARMER:
+        raise HTTPException(403, "Bu ma'lumotni faqat fermerning o'zi ko'ra oladi.")
+    if user.farmer.id != farmer_id:
+        raise HTTPException(403, "Siz faqat o'z ma'lumotlaringizni ko'ra olasiz.")
+    return user.farmer
+
+
+def can_view_farmer(user: CurrentUser, farmer: Farmer) -> bool:
+    """Ochiq (moliyasiz) ma'lumot: fermer o'zini, tuman o'z tumanini, respublika hammani ko'radi."""
+    if user.role == FARMER:
+        return user.farmer.id == farmer.id
+    if user.role == DISTRICT:
+        return user.staff.district_id == farmer.district_id
+    return user.role == REPUBLIC
+
+
+def is_bot(x_bot_key: Annotated[str | None, Header()] = None) -> bool:
+    """So'rov Telegram botdan keldimi (X-Bot-Key sarlavhasi .env dagi BOT_API_KEY ga tengmi)."""
+    if not config.BOT_API_KEY or not x_bot_key:
+        return False
+    return hmac.compare_digest(x_bot_key.encode(), config.BOT_API_KEY.encode())
+
+
+def require_bot(from_bot: bool = Depends(is_bot)) -> None:
+    """Faqat Telegram bot."""
+    if not from_bot:
+        raise HTTPException(403, "Bu amal faqat Telegram bot uchun.")

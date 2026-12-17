@@ -9,21 +9,29 @@ from sqlalchemy.orm import Session
 
 from app.db import Base, engine, get_db
 from app.models import Farmer
-from app.routers import ai, farmers, locations
+from app import config
+from app.routers import ai, auth, bot, diagnoses, farmer_data, farmers, locations, reports, today
 from app.services.gemini import AIError
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Server yonganda yetishmayotgan jadvallarni yaratadi."""
+    """Server yonganda JWT kalitini tekshiradi va yetishmayotgan jadvallarni yaratadi."""
+    config.jwt_secret()
     Base.metadata.create_all(engine)
     yield
 
 
 app = FastAPI(title="Agro Platforma API", lifespan=lifespan)
+app.include_router(auth.router)
+app.include_router(bot.router)
 app.include_router(locations.router)
 app.include_router(farmers.router)
 app.include_router(ai.router)
+app.include_router(farmer_data.router)
+app.include_router(diagnoses.router)
+app.include_router(reports.router)
+app.include_router(today.router)
 
 
 @app.exception_handler(RequestValidationError)

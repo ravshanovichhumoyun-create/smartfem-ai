@@ -10,8 +10,13 @@ import time
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
+from app.db import SessionLocal
 from app.main import app
+from app.models import StaffUser
+from app.security import TOKEN_TTL
+from app.services.accounts import staff_token
 
 IMAGES_DIR = Path(__file__).parent / "tests" / "images"
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
@@ -27,6 +32,18 @@ ACTIVITY_CASES = [
 QUESTION = "pomidor barglari sarg'ayib qolyapti, nima qilay?"
 
 client = TestClient(app)
+
+
+def login_headers() -> dict:
+    """AI endpointlari kirishni talab qiladi: seed'dagi respublika xodimi nomidan token (fermer kontekstisiz)."""
+    with SessionLocal() as db:
+        staff = db.scalar(select(StaffUser).where(StaffUser.email == "respublika@agro.demo"))
+    if staff is None:
+        sys.exit("Avval bazani to'ldiring: python -m app.seed")
+    return {"Authorization": f"Bearer {staff_token(staff, TOKEN_TTL).access_token}"}
+
+
+HEADERS = login_headers()
 failures: list[str] = []
 
 
@@ -44,7 +61,7 @@ def show(title: str, response, seconds: float) -> dict | None:
 def call(title: str, url: str, **kwargs) -> dict | None:
     """Endpointni chaqiradi va vaqtini o'lchaydi."""
     started = time.time()
-    response = client.post(url, **kwargs)
+    response = client.post(url, headers=HEADERS, **kwargs)
     return show(title, response, time.time() - started)
 
 

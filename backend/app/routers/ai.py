@@ -1,4 +1,5 @@
-"""AI endpointlari. Bular faqat tahlil qiladi, bazaga yozmaydi. Finance ma'lumoti AI'ga yuborilmaydi."""
+"""AI endpointlari. Bular faqat tahlil qiladi, bazaga yozmaydi. Finance ma'lumoti AI'ga yuborilmaydi.
+Kirish shart: AI limiti cheklangan, begonalar uni sarflab qo'ymasin."""
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -7,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.deps import CurrentUser, can_view_farmer, current_user
 from app.models import Activity, Diagnosis, Farmer
 from app.services import gemini
 from app.services.ai_schemas import AgronomistAnswer, ParsedActivity, PlantDiagnosis
@@ -46,12 +48,13 @@ def image_type(content: bytes) -> str:
     raise HTTPException(415, "Bu rasm emas yoki formati mos emas. JPG, PNG, WEBP yoki HEIC yuboring.")
 
 
-def get_farmer(db: Session, farmer_id: int | None) -> Farmer | None:
-    """Fermerni topadi. farmer_id berilmagan bo'lsa None."""
+def get_farmer(db: Session, user: CurrentUser, farmer_id: int | None) -> Farmer | None:
+    """Kontekst uchun fermer. Fermer o'zi kirgan bo'lsa, farmer_id bermasa ham o'zi olinadi.
+    Boshqa fermer ma'lumotini faqat ruxsati borlar (tuman/respublika) ishlata oladi."""
     if farmer_id is None:
-        return None
+        return user.farmer
     farmer = db.get(Farmer, farmer_id)
-    if farmer is None:
+    if farmer is None or not can_view_farmer(user, farmer):
         raise HTTPException(404, "Bunday fermer topilmadi")
     return farmer
 
@@ -80,6 +83,7 @@ def parse_activity(
     text: Annotated[Text | None, Form()] = None,
     audio: Annotated[UploadFile | None, File(description="Telegram ovozli xabari (ogg)")] = None,
     farmer_id: Annotated[int | None, Form()] = None,
+    user: CurrentUser = Depends(current_user),
     db: Session = Depends(get_db),
 ):
     """Matn yoki ovozdan dala ishini ajratadi. Saqlash fermer tasdiqlagandan keyin, alohida bajariladi."""
@@ -90,7 +94,7 @@ def parse_activity(
         content = read_file(audio)
         if not content.startswith(b"OggS"):
             raise HTTPException(415, "Ovoz formati mos emas. OGG formatidagi ovozli xabar yuboring.")
-    farmer = get_farmer(db, farmer_id)
+    farmer = get_farmer(db, user, farmer_id)
     return gemini.parse_activity(text=text, audio=content, fields=fields_text(farmer) if farmer else "")
 
 
@@ -98,14 +102,15 @@ def parse_activity(
 def diagnose(
     image: Annotated[UploadFile, File(description="O'simlik rasmi")],
     crop_hint: Annotated[str | None, Form(max_length=50)] = None,
+    _user: CurrentUser = Depends(current_user),
 ):
-    """Rasm bo'yicha o'simlik kasalligini aniqlaydi."""
+    """Rasm bo'yicha o'simlik kasalligini aniqlaydi (saqlamaydi; saqlash: POST /api/farmers/{id}/diagnoses)."""
     content = read_file(image)
     return gemini.diagnose_plant(content, image_type(content), crop_hint)
 
 
 @router.post("/ask", response_model=AgronomistAnswer)
-def ask(body: AskIn, db: Session = Depends(get_db)):
+def ask(body: AskIn, user: CurrentUser = Depends(current_user), db: Session = Depends(get_db)):
     """Agronom savoliga qisqa amaliy javob."""
-    farmer = get_farmer(db, body.farmer_id)
+    farmer = get_farmer(db, user, body.farmer_id)
     return gemini.ask_agronomist(body.question, farmer_context(db, farmer) if farmer else "")

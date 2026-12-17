@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from app import seed_data as data
 from app.crop_targets import CROP_TARGETS_HA
 from app.db import Base, SessionLocal, engine, now_tashkent
-from app.models import Activity, CropPlan, Diagnosis, District, Farmer, Field, Finance, Region
+from app.models import Activity, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, StaffUser
+from app.security import hash_password
 
 FARMERS_PER_DISTRICT = 2
 QIBRAY_FARMERS = 10
@@ -44,7 +45,8 @@ def add_locations(db: Session) -> list[District]:
         region = Region(name=region_name)
         db.add(region)
         db.flush()
-        districts += [District(region_id=region.id, name=f"{name} tumani") for name in district_names]
+        districts += [District(region_id=region.id, name=f"{name} tumani", lat=data.DISTRICT_COORDS[name][0],
+                               lon=data.DISTRICT_COORDS[name][1]) for name in district_names]
     db.add_all(districts)
     db.flush()
     return districts
@@ -157,6 +159,24 @@ def add_crop_plans(db: Session, farmers: list[Farmer]) -> None:
                             area_ha=round(field.area_ha * scale, 3)))
 
 
+def add_staff(db: Session, districts: list[District]) -> None:
+    """Demo davlat xodimlari (parol bcrypt bilan xeshlanadi)."""
+    by_name = {d.name: d for d in districts}
+    password_hash = hash_password(data.DEMO_PASSWORD)
+    for email, full_name, role, district in data.STAFF_USERS:
+        district_id = by_name[f"{district} tumani"].id if district else None
+        db.add(StaffUser(email=email, full_name=full_name, role=role, district_id=district_id,
+                         password_hash=password_hash))
+
+
+def add_partners(db: Session, districts: list[District]) -> None:
+    """Demo hamkor do'konlar. Telefonlar sun'iy (+998 (00) ...), haqiqiy raqam emas."""
+    by_name = {d.name: d for d in districts}
+    for number, (district, name, category, discount, promo) in enumerate(data.PARTNERS, start=1):
+        db.add(Partner(district_id=by_name[f"{district} tumani"].id, name=name, category=category,
+                       discount_percent=discount, promo_code=promo, phone=f"+998 (00) 000-01-{number:02d}"))
+
+
 def seed() -> None:
     """Hamma jadvalni o'chirib, qaytadan yaratadi va to'ldiradi."""
     Base.metadata.drop_all(engine)
@@ -184,7 +204,10 @@ def seed() -> None:
                 add_activity(db, farmer)
             add_other_expenses(db, farmer)
         add_crop_plans(db, farmers)
-    print(f"Tayyor: {len(districts)} tuman, {len(farmers)} fermer")
+        add_staff(db, districts)
+        add_partners(db, districts)
+    print(f"Tayyor: {len(districts)} tuman, {len(farmers)} fermer, "
+          f"{len(data.STAFF_USERS)} xodim, {len(data.PARTNERS)} hamkor do'kon")
 
 
 if __name__ == "__main__":
