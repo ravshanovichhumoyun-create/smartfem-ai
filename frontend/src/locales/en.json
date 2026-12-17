@@ -629,6 +629,18 @@
     "followed": "I followed the advice",
     "followedDone": "Done today",
     "savedNote": "Only days you followed the advice are counted.",
-    "today": "Today"
+    "today": "Today",
+    "period": "Period",
+    "periodLive": "Today (live)",
+    "periodJuly": "July 2026 (historical)",
+    "historyNote": "Historical data: 15–21 July 2026, Open-Meteo archive",
+    "historyNoSend": "In historical mode recommendations and messages are not sent.",
+    "fetched": "Fetched: {{time}}",
+    "how": "How is it calculated?",
+    "howTitle": "How saved water is calculated",
+    "how1": "Usual method: each day the water the crop used (ET0 × Kc) is replaced; rain and soil moisture are ignored.",
+    "how2": "Recommendation: irrigation days and amounts based on rain, soil moisture and heat.",
+    "how3": "Saved water = usual − recommended (never below 0).",
+    "how4": "Only days you pressed \"I followed the advice\" count; the percentage is relative to the usual water on those days."
   }
 }

@@ -128,3 +128,16 @@ def test_irrigation_wet_soil_means_no_water():
 def test_saved_water_never_negative():
     assert irrigation.saved_for_day({"baseline_m3": 10, "m3": 25})[2] == 0
     assert irrigation.saved_for_day({"baseline_m3": 40, "m3": 10})[2] == 30
+
+
+def test_july_period_uses_july_stage_kc():
+    """Tarixiy rejimda Kc fermer kiritgan bosqichdan emas, iyuldagi bosqichdan olinadi (bug'doy iyulda pishish: Kc_end)."""
+    days = [{"date": f"2026-07-{d}", "et0": 7.0, "rain": 0, "t_min": 22, "t_max": 38} for d in range(15, 22)]
+    climate = {"days": days, "today": "2026-07-15", "soil": {"m0_7": 0.12, "m7_28": 0.12}}
+    fields = [("bug'doy", "ekishga tayyorgarlik", 1.0), ("paxta", "ekishga tayyorgarlik", 1.0)]
+    live = water.district_water(climate, fields, water.LIVE)
+    july = water.district_water(climate, fields, water.JULY)
+    kc = {c["crop"]: c["kc"] for c in july["crops"]}
+    assert kc == {"bug'doy": KC["bug'doy"][2], "paxta": KC["paxta"][1]}
+    assert {c["crop"]: c["kc"] for c in live["crops"]}["paxta"] == KC["paxta"][0]
+    assert july["demand_m3"] > live["demand_m3"]

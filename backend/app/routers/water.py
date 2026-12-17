@@ -15,6 +15,8 @@ from app.models import District, Farmer, WaterRecommendation, WaterSaving
 from app.services import irrigation, water
 
 SOURCE_NOTE = "Open-Meteo (yo'ldosh va ob-havo modellari)"
+HISTORY_NOTE = "Tarixiy ma'lumot: 15-21 iyul 2026, Open-Meteo arxivi"
+Period = Literal["live", "july"]
 DONE_VISIBLE = timedelta(days=3)  # bajarilgan tavsiya ro'yxatda shuncha vaqt ko'rinadi
 
 farmer_router = APIRouter(prefix="/api/farmers/{farmer_id}/irrigation", tags=["suv: fermer"])
@@ -25,9 +27,9 @@ for _r in (farmer_router, district_router, republic_router):
     router.include_router(_r)
 
 
-def _meta(climate: dict | None) -> dict:
-    """Ma'lumot manbai, yangilangan vaqt va eski kesh belgisi."""
-    return {"source": SOURCE_NOTE, "updated_at": climate["updated_at"] if climate else None,
+def _meta(climate: dict | None, period: str = "live") -> dict:
+    """Ma'lumot manbai, yangilangan vaqt va eski kesh belgisi. Tarixiy rejimda aniq yozuv ham qaytariladi."""
+    return {"period": period, "history_note": HISTORY_NOTE if period == "july" else None, "source": SOURCE_NOTE, "updated_at": climate["updated_at"] if climate else None,
             "stale": bool(climate and climate["stale"]), "available": climate is not None}
 
 
@@ -38,11 +40,11 @@ def _balance_out(b: dict) -> dict:
     return {k: b[k] for k in keys if k in b}
 
 
-def _climate_summary(climate: dict | None) -> dict | None:
+def _climate_summary(climate: dict | None, period: str = "live") -> dict | None:
     """Tuproq namligi, ET0, yog'in (o'tgan 7 kun + prognoz) va harorat."""
     if climate is None:
         return None
-    today = now_tashkent().date().isoformat()
+    today = (climate.get("today") if period == "july" else None) or now_tashkent().date().isoformat()
     past = [d for d in climate["days"] if d["date"] < today]
     ahead = [d for d in climate["days"] if d["date"] >= today][:water.FORECAST_DAYS]
     now = ahead[0] if ahead else None
@@ -55,9 +57,12 @@ def _climate_summary(climate: dict | None) -> dict | None:
 
 # ---------------- Tavsiyalarni saqlash holati ----------------
 
-def _with_status(db: Session, computed: list[dict], district_ids: set[int] | None = None) -> list[dict]:
+def _with_status(db: Session, computed: list[dict], district_ids: set[int] | None = None, period: str = "live") -> list[dict]:
     """Hisoblangan tavsiyalarga saqlangan holatni qo'shadi: yangi (saqlanmagan) / yuborildi / bajarildi.
     Oxirgi kunlarda saqlangan, lekin endi hisoblanmaydigan tavsiyalar ham (tarix sifatida) qo'shiladi."""
+    if period == "july":  # tarixiy tavsiyalar saqlanmaydi va yuborilmaydi: hammasi "yangi" (faqat ko'rsatish)
+        out = [{**r, "id": None, "status": "new", "sent_at": None} for r in computed]
+        return [r for r in out if district_ids is None or r["from_id"] in district_ids or r["to_id"] in district_ids]
     since = now_tashkent() - DONE_VISIBLE
     stored = db.scalars(select(WaterRecommendation).where(
         (WaterRecommendation.status == "sent") | (WaterRecommendation.updated_at >= since))
@@ -139,25 +144,27 @@ def followed(_body: FollowedIn | None = None, farmer: Farmer = Depends(own_farme
 # ---------------- Tuman ----------------
 
 @district_router.get("")
-def district_water(user: CurrentUser = Depends(require_district), db: Session = Depends(get_db)):
+def district_water(period: Period = "live", user: CurrentUser = Depends(require_district), db: Session = Depends(get_db)):
     """Tuman: o'z suv indeksi, 7 kunlik grafik, iqlim, ekinlar, kanal tizimidagi qo'shnilar (faqat indeks va holat)
     va o'z tumaniga tegishli tavsiyalar. Boshqa tuman fermerlari ko'rinmaydi."""
     own = user.staff.district
     group = list(db.scalars(select(District).where(District.canal_system == own.canal_system))) if own.canal_system else [own]
-    rows = water.build_all(db, group)
+    rows = water.build_all(db, group, period)
     me = next(r for r in rows if r["id"] == own.id)
     b = me["balance"]
-    recs = _with_status(db, water.recommend(rows), {own.id})
+    recs = _with_status(db, water.recommend(rows), {own.id}, period)
     climate = me["climate"]
-    tomorrow = (_climate_summary(climate) or {}).get("rain_tomorrow")
+    tomorrow = (_climate_summary(climate, period) or {}).get("rain_tomorrow")
     message = None
-    if tomorrow is not None and tomorrow >= irrigation.RAIN_SKIP_MM:
+    if period == "july":
+        message = None  # tarixiy rejimda fermerlarga xabar yuborilmaydi
+    elif tomorrow is not None and tomorrow >= irrigation.RAIN_SKIP_MM:
         message = (f"🌧 Ertaga yomg'ir kutilmoqda (~{tomorrow:g} mm). Bugun sug'ormang — suv va pul tejaysiz.")
     elif b["status"] == "red":
         message = "💧 Tumanda suv taqchil. Sug'orishni erta tong yoki kechqurun, tomchilatib va me'yorida qiling."
-    return {**_meta(climate), "district": {"id": own.id, "name": own.name, "basin": own.basin, "canal_system": own.canal_system},
+    return {**_meta(climate, period), "district": {"id": own.id, "name": own.name, "basin": own.basin, "canal_system": own.canal_system},
             "balance": _balance_out(b), "daily": b.get("daily", []), "crops": b.get("crops", []),
-            "climate": _climate_summary(climate), "message": message,
+            "climate": _climate_summary(climate, period), "message": message,
             "peers": [{"id": r["id"], "name": r["name"], "index": r["balance"]["index"], "status": r["balance"]["status"]}
                       for r in rows],
             "recommendations": recs}
@@ -166,28 +173,29 @@ def district_water(user: CurrentUser = Depends(require_district), db: Session = 
 # ---------------- Respublika ----------------
 
 @republic_router.get("")
-def republic_water(region_id: int | None = Query(None), user: CurrentUser = Depends(require_republic),
+def republic_water(region_id: int | None = Query(None), period: Period = "live", user: CurrentUser = Depends(require_republic),
                    db: Session = Depends(get_db)):
     """Respublika: hamma tumanlar (xarita doirasi uchun), KPI, eng zor 5 tuman, tavsiyalar. region_id — viloyat filtri."""
-    all_rows = water.build_all(db)
-    recs_all = _with_status(db, water.recommend(all_rows))
+    all_rows = water.build_all(db, None, period)
+    recs_all = _with_status(db, water.recommend(all_rows), None, period)
     rows = [r for r in all_rows if region_id is None or r["region_id"] == region_id]
     ids = {r["id"] for r in rows}
     recs = [r for r in recs_all if r["from_id"] in ids or r["to_id"] in ids]
     coords = {d.id: (d.lat, d.lon) for d in db.scalars(select(District))}
     items = []
     for r in rows:
-        b, c = r["balance"], _climate_summary(r["climate"]) or {}
+        b, c = r["balance"], _climate_summary(r["climate"], period) or {}
         items.append({"id": r["id"], "name": r["name"], "region": r["region"], "region_id": r["region_id"], "basin": r["basin"],
                       "canal_system": r["canal_system"], "lat": coords[r["id"]][0], "lon": coords[r["id"]][1],
                       "rain_next_7d": c.get("rain_next_7d"), "rain_past_7d": c.get("rain_past_7d"),
                       "updated_at": r["climate"]["updated_at"] if r["climate"] else None, **_balance_out(b)})
     scored = [i for i in items if i["index"] is not None]
     updated = [i["updated_at"] for i in items if i["updated_at"]]
-    return {"source": SOURCE_NOTE, "updated_at": min(updated) if updated else None,
+    return {"period": period, "history_note": HISTORY_NOTE if period == "july" else None, "source": SOURCE_NOTE,
+            "updated_at": min(updated) if updated else None,
             "stale": any(r["climate"] and r["climate"]["stale"] for r in rows), "available": bool(scored),
             "kpi": {"red_count": sum(1 for i in scored if i["status"] == "red"), "districts": len(items),
-                    "deficit_m3": sum(i["deficit_m3"] for i in scored),
+                    "yellow_count": sum(1 for i in scored if i["status"] == "yellow"), "deficit_m3": sum(i["deficit_m3"] for i in scored),
                     "savable_m3": sum(r["volume_m3"] for r in recs if r["status"] != "done")},
             "districts": items, "worst": sorted(scored, key=lambda i: i["index"])[:5], "recommendations": recs,
             "regions": [{"id": rid, "name": name} for rid, name in sorted({(r["region_id"], r["region"]) for r in all_rows},

@@ -10,13 +10,14 @@ import { useTheme } from '../../theme'
 import { monthLabel } from '../../format'
 import CountUp from '../../components/CountUp'
 import { Empty, ErrorNote, Skeleton } from '../../components/ui'
-import { RecStatus, StatusPill, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
+import { HistoryBanner, PeriodSwitch, RecStatus, StatusPill, usePeriod, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
 
 /** Tuman "Suv" sahifasi: o'z indeksi, 7 kunlik grafik, iqlim, ekinlar, dalalar xaritasi, tavsiyalar, fermerlarga xabar. */
 export default function DistrictWater({ notify }) {
   const { t } = useTranslation()
   const { dark } = useTheme()
-  const { data, error } = usePoll('/api/district/water', 30000)
+  const [period, setPeriod] = usePeriod()
+  const { data, error } = usePoll(`/api/district/water?period=${period}`, 30000)
   const mapData = usePoll('/api/district/map', 60000)
   const el = useRef(null)
   const map = useRef(null)
@@ -49,7 +50,11 @@ export default function DistrictWater({ notify }) {
 
   return (
     <div className="space-y-6">
-      <h2 className="flex items-center gap-2 text-lg"><Droplets size={20} className="text-brand" />{t('water.title')}{data && <span className="text-sm font-normal text-muted">· {data.district.name}</span>}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-lg"><Droplets size={20} className="text-brand" />{t('water.title')}{data && <span className="text-sm font-normal text-muted">· {data.district.name}</span>}</h2>
+        <PeriodSwitch value={period} onChange={setPeriod} />
+      </div>
+      <HistoryBanner period={period} />
       <ErrorNote text={error} />
       {!data ? <Skeleton className="h-48" /> : !data.available ? <div className="card"><Empty icon={Droplets} text={t('water.noData')} /></div> : (
         <>
@@ -130,7 +135,7 @@ export default function DistrictWater({ notify }) {
                 {data.recommendations.map((r) => (
                   <li key={`${r.from_id}-${r.to_id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-light/60 p-3 dark:bg-primary/10">
                     <span className="flex flex-wrap items-center gap-1.5 font-semibold">{r.from_name}<ArrowRight size={14} />{r.to_name} · ~{m3(r.volume_m3_day)} {t('water.m3day')}</span>
-                    <RecStatus status={r.status} />
+                    {period === 'live' && <RecStatus status={r.status} />}
                   </li>
                 ))}
               </ul>

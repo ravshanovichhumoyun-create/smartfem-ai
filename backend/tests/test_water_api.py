@@ -10,7 +10,7 @@ from app.db import now_tashkent
 from app.services import water
 
 
-def fake_climate(_db, districts):
+def fake_climate(_db, districts, period="live"):
     today = now_tashkent().date()
     out = {}
     for d in districts:
@@ -18,7 +18,8 @@ def fake_climate(_db, districts):
         days = [{"date": (today + timedelta(days=i - 7)).isoformat(), "et0": 6.0, "rain": 0, "t_min": 20, "t_max": 38}
                 for i in range(14)]
         out[d.id] = {"days": days, "soil": {"m0_7": 0.10 if dry else 0.35, "m7_28": 0.10 if dry else 0.35},
-                     "updated_at": "2026-12-17T10:00", "stale": False}
+                     "updated_at": "2026-12-17T10:00", "stale": False,
+                     "today": days[7]["date"] if period == "july" else None}
     return out
 
 
@@ -63,6 +64,16 @@ def test_recommendation_flow_and_same_canal(client):
     assert client.post("/api/republic/water/recommendations", json={"from_id": other, "to_id": rec["to_id"]}, headers=h).status_code == 400
     rid = sent.json()["id"]
     assert client.patch(f"/api/republic/water/recommendations/{rid}", json={"status": "done"}, headers=h).json()["status"] == "done"
+
+
+def test_july_period_api(client):
+    h = login(client, "republic@agro.demo")
+    data = client.get("/api/republic/water?period=july", headers=h).json()
+    assert data["period"] == "july" and data["history_note"] == "Tarixiy ma'lumot: 15-21 iyul 2026, Open-Meteo arxivi"
+    assert all(r["status"] == "new" and r["id"] is None for r in data["recommendations"])  # tarixiy tavsiya saqlanmaydi
+    d = client.get("/api/district/water?period=july", headers=login(client, "qibray@agro.demo")).json()
+    assert d["period"] == "july" and d["message"] is None
+    assert client.get("/api/republic/water?period=bad", headers=h).status_code == 422
 
 
 def test_data_firewall(client):

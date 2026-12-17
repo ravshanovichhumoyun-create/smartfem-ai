@@ -7,7 +7,7 @@ import { api } from '../../api'
 import { usePoll } from '../../hooks'
 import CountUp from '../../components/CountUp'
 import { Empty, ErrorNote, Skeleton } from '../../components/ui'
-import { RecStatus, StatusPill, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
+import { HistoryBanner, PeriodSwitch, RecStatus, StatusPill, usePeriod, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
 
 /** Doira kattaligi maydonga qarab (piksel). */
 const radius = (ha) => Math.min(26, 7 + Math.sqrt(ha || 0) * 1.1)
@@ -29,7 +29,9 @@ function popup(d, t) {
 export default function RepublicWater() {
   const { t } = useTranslation()
   const [region, setRegion] = useState('')
-  const { data, error, reload } = usePoll(`/api/republic/water${region ? `?region_id=${region}` : ''}`, 30000)
+  const [period, setPeriod] = usePeriod()
+  const { data, error, reload } = usePoll(`/api/republic/water?period=${period}${region ? `&region_id=${region}` : ''}`, 30000)
+  const hist = period === 'july'
   const el = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
@@ -67,11 +69,15 @@ export default function RepublicWater() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-2xl"><Droplets className="text-brand" />{t('water.title')}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+        <PeriodSwitch value={period} onChange={setPeriod} />
         <select className="input !w-auto" value={region} onChange={(e) => setRegion(e.target.value)} aria-label={t('water.region')}>
           <option value="">{t('water.allRegions')}</option>
           {data?.regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
+        </div>
       </div>
+      <HistoryBanner period={period} />
       <ErrorNote text={error} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[['kpiRed', kpi?.red_count, '', TriangleAlert], ['kpiDeficit', kpi?.deficit_m3, ` ${t('water.m3')}`, Droplets], ['kpiSave', kpi?.savable_m3, ` ${t('water.m3')}`, Waves]].map(([k, v, unit, Icon]) => (
@@ -115,11 +121,11 @@ export default function RepublicWater() {
                   <li key={`${r.from_id}-${r.to_id}`} className="rounded-xl bg-primary-light/60 p-3 text-sm dark:bg-primary/10">
                     <div className="flex items-start justify-between gap-2">
                       <p className="flex flex-wrap items-center gap-1.5 font-semibold">{r.from_name}<ArrowRight size={14} />{r.to_name}</p>
-                      <RecStatus status={r.status} />
+                      {!hist && <RecStatus status={r.status} />}
                     </div>
                     <p className="mt-1 text-xs text-muted">~{m3(r.volume_m3_day)} {t('water.m3day')} · {r.canal_system}</p>
-                    {r.status === 'new' && <button className="btn-accent mt-3 !px-3 !py-2 !text-xs" onClick={() => send(r)}><Send size={14} />{t('water.sendBoard')}</button>}
-                    {r.status === 'sent' && <button className="btn-ghost mt-3 !px-3 !py-2 !text-xs" onClick={() => done(r)}>{t('water.markDone')}</button>}
+                    {!hist && r.status === 'new' && <button className="btn-accent mt-3 !px-3 !py-2 !text-xs" onClick={() => send(r)}><Send size={14} />{t('water.sendBoard')}</button>}
+                    {!hist && r.status === 'sent' && <button className="btn-ghost mt-3 !px-3 !py-2 !text-xs" onClick={() => done(r)}>{t('water.markDone')}</button>}
                   </li>
                 ))}
               </ul>

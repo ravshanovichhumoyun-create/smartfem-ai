@@ -11,12 +11,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import now_tashkent
-from app.models import District, Farmer, Field, WaterCache
-from app.water_data import DEFAULT_KC, KC
+from app.models import District, Farmer, Field, WaterCache, WaterHistory
+from app.water_data import DEFAULT_KC, HISTORY_END, HISTORY_FROM, HISTORY_START, JULY_STAGE, KC
 
 log = logging.getLogger("uvicorn.error")
 
 API_URL = "https://api.open-meteo.com/v1/forecast"
+ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+LIVE, JULY = "live", "july"  # davrlar: bugun (jonli) / iyul 2026 (tarixiy)
 CACHE = timedelta(hours=1)
 TIMEOUT_SECONDS = 20
 PAST_DAYS, FORECAST_DAYS = 7, 7  # o'tgan 7 kun + bugun va keyingi 6 kun (jami 7 kunlik prognoz)
@@ -148,14 +150,19 @@ def _current_hour(times: list[str]) -> int:
     return past[-1] if past else 0
 
 
-def _parse(item: dict) -> dict:
+def _parse(item: dict, history: bool = False) -> dict:
     """Open-Meteo javobi (bitta nuqta) -> qisqa ko'rinish: 14 kunlik qator va hozirgi tuproq namligi."""
     daily, hourly = item["daily"], item["hourly"]
     days = [{"date": d, "et0": daily["et0_fao_evapotranspiration"][i] or 0, "rain": daily["precipitation_sum"][i] or 0,
              "t_min": daily["temperature_2m_min"][i], "t_max": daily["temperature_2m_max"][i]}
             for i, d in enumerate(daily["time"])]
+    if history:  # tarixiy: tuproq namligi 15-iyul kuni o'rtachasi (hisob oynasi boshlanishi)
+        idx = [i for i, t in enumerate(hourly["time"]) if t.startswith(HISTORY_FROM)]
+        avg = lambda key: round(sum(hourly[key][i] for i in idx) / len(idx), 3)  # noqa: E731
+        return {"days": days, "today": HISTORY_FROM, "soil": {"m0_7": avg("soil_moisture_0_to_7cm"),
+                                                             "m7_28": avg("soil_moisture_7_to_28cm")}}
     h = _current_hour(hourly["time"])
-    return {"days": days, "soil": {"m0_7": hourly["soil_moisture_0_to_7cm"][h],
+    return {"days": days, "today": None, "soil": {"m0_7": hourly["soil_moisture_0_to_7cm"][h],
                                    "m7_28": hourly["soil_moisture_7_to_28cm"][h]}}
 
 
@@ -174,7 +181,57 @@ def _fetch(districts: list[District]) -> dict[int, dict]:
     return {d.id: _parse(item) for d, item in zip(districts, items, strict=True)}
 
 
-def load_climate(db: Session, districts: list[District]) -> dict[int, dict | None]:
+def _fetch_history(districts: list[District]) -> dict[int, dict]:
+    """Archive API: 8-21 iyul 2026 (haqiqiy ET0, yog'in, harorat, tuproq namligi) bir so'rovda."""
+    params = {
+        "latitude": ",".join(str(d.lat) for d in districts), "longitude": ",".join(str(d.lon) for d in districts),
+        "timezone": "Asia/Tashkent", "start_date": HISTORY_START, "end_date": HISTORY_END,
+        "daily": "et0_fao_evapotranspiration,precipitation_sum,temperature_2m_max,temperature_2m_min",
+        "hourly": "soil_moisture_0_to_7cm,soil_moisture_7_to_28cm",
+    }
+    response = httpx.get(ARCHIVE_URL, params=params, timeout=TIMEOUT_SECONDS * 2)
+    response.raise_for_status()
+    data = response.json()
+    items = data if isinstance(data, list) else [data]
+    return {d.id: _parse(item, history=True) for d, item in zip(districts, items, strict=True)}
+
+
+def load_history(db: Session, districts: list[District]) -> dict[int, dict | None]:
+    """Tarixiy ma'lumot: bazada bo'lsa — o'sha (arxiv o'zgarmaydi), yo'q bo'lsa Archive API'dan olib saqlaydi.
+    Internet yo'q va saqlangani ham yo'q bo'lsa — None."""
+    cached = {c.district_id: c for c in db.scalars(select(WaterHistory).where(WaterHistory.district_id.in_([d.id for d in districts])))}
+    todo = [d for d in districts if d.lat is not None and d.id not in cached]
+    if todo:
+        try:
+            now = now_tashkent()
+            for start in range(0, len(todo), 50):
+                for district_id, payload in _fetch_history(todo[start:start + 50]).items():
+                    cached[district_id] = WaterHistory(district_id=district_id, payload_json=json.dumps(payload), fetched_at=now)
+                    db.add(cached[district_id])
+            db.commit()
+        except (httpx.HTTPError, KeyError, ValueError, TypeError, IndexError, ZeroDivisionError) as error:
+            db.rollback()
+            log.warning("Open-Meteo arxiv xatosi: %r", error)
+    out: dict[int, dict | None] = {}
+    for d in districts:
+        row = cached.get(d.id)
+        if row is None:
+            out[d.id] = None
+            continue
+        payload = json.loads(row.payload_json)
+        payload.update(updated_at=row.fetched_at.isoformat(timespec="minutes"), stale=False)
+        out[d.id] = payload
+    return out
+
+
+def load_climate(db: Session, districts: list[District], period: str = LIVE) -> dict[int, dict | None]:
+    """Davr bo'yicha ma'lumot: "july" — tarixiy arxiv, aks holda jonli (quyida)."""
+    if period == JULY:
+        return load_history(db, districts)
+    return load_live(db, districts)
+
+
+def load_live(db: Session, districts: list[District]) -> dict[int, dict | None]:
     """Tumanlar uchun ma'lumot: kesh 1 soatdan yangi bo'lsa — keshdan, aks holda Open-Meteo'dan.
     Internet yoki Open-Meteo ishlamasa — oxirgi kesh (stale=True); umuman yo'q bo'lsa None.
     Natija: {tuman_id: {days, soil, updated_at, stale}}."""
@@ -219,11 +276,14 @@ def district_fields(db: Session, district_ids: list[int]) -> dict[int, list[tupl
     return out
 
 
-def district_water(climate: dict | None, fields: list) -> dict | None:
-    """Bitta tuman: keyingi 7 kun (bugundan boshlab) bo'yicha balans; ma'lumot yo'q bo'lsa None."""
+def district_water(climate: dict | None, fields: list, period: str = LIVE) -> dict | None:
+    """Bitta tuman: keyingi 7 kun (bugundan boshlab) bo'yicha balans; ma'lumot yo'q bo'lsa None.
+    Tarixiy rejimda "bugun" = 15 iyul, Kc esa iyuldagi ekin bosqichiga qarab olinadi."""
     if climate is None:
         return None
-    today = now_tashkent().date().isoformat()
+    today = climate.get("today") or now_tashkent().date().isoformat()
+    if period == JULY:
+        fields = [(crop, JULY_STAGE.get(crop, "gullash"), area) for crop, _stage, area in fields]
     ahead = [d for d in climate["days"] if d["date"] >= today][:FORECAST_DAYS]
     if not ahead:
         return None
@@ -231,14 +291,14 @@ def district_water(climate: dict | None, fields: list) -> dict | None:
                    [d["date"] for d in ahead])
 
 
-def build_all(db: Session, districts: list[District] | None = None) -> list[dict]:
+def build_all(db: Session, districts: list[District] | None = None, period: str = LIVE) -> list[dict]:
     """Barcha (yoki berilgan) tumanlar uchun suv holati qatorlari. Ma'lumoti yo'q tuman ham qatorda (balance=None)."""
     districts = districts or list(db.scalars(select(District).order_by(District.id)))
-    climate = load_climate(db, districts)
+    climate = load_climate(db, districts, period)
     fields = district_fields(db, [d.id for d in districts])
     rows = []
     for d in districts:
-        bal = district_water(climate[d.id], fields[d.id])
+        bal = district_water(climate[d.id], fields[d.id], period)
         rows.append({"id": d.id, "name": d.name, "region": d.region.name, "region_id": d.region_id, "basin": d.basin,
                      "canal_system": d.canal_system, "climate": climate[d.id],
                      "balance": bal or {"index": None, "status": "none", "demand_m3": 0, "available_m3": 0,

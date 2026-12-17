@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ban, CheckCircle2, CloudRain, Droplets, Leaf, Sun } from 'lucide-react'
+import { Ban, CheckCircle2, CloudRain, Droplets, HelpCircle, Leaf, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { usePoll } from '../../hooks'
@@ -15,6 +15,7 @@ export default function Irrigation({ id }) {
   const { t } = useTranslation()
   const { data, error, reload } = usePoll(`/api/farmers/${id}/irrigation`, 30000)
   const [busy, setBusy] = useState(false)
+  const [how, setHow] = useState(false)
   const day = (iso) => `${Number(iso.slice(8))} ${monthLabel(iso)}`
   const follow = () => { setBusy(true); api.post(`/api/farmers/${id}/irrigation/followed`, {}, { ok: 'toast.saved' }).then(reload).catch(() => {}).finally(() => setBusy(false)) }
   const s = data?.saved
@@ -29,6 +30,13 @@ export default function Irrigation({ id }) {
             <div>
               <p className="text-xl font-bold text-brand">{t('water.saved', { m3: m3(s.week_m3), pct: s.week_pct })}</p>
               <p className="mt-1 text-xs text-muted">{t('water.savedTotal', { m3: m3(s.total_m3) })} · {t('water.savedNote')}</p>
+              <button className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline" aria-expanded={how} onClick={() => setHow(!how)}><HelpCircle size={14} />{t('water.how')}</button>
+              {how && (
+                <div className="mt-3 max-w-xl space-y-1.5 rounded-xl bg-surface p-4 text-sm shadow-sm">
+                  <p className="font-bold">{t('water.howTitle')}</p>
+                  <ol className="list-decimal space-y-1 pl-5 text-muted">{[1, 2, 3, 4].map((n) => <li key={n}>{t(`water.how${n}`)}</li>)}</ol>
+                </div>
+              )}
             </div>
             <button className="btn-accent" disabled={busy || s.followed_today} onClick={follow}>
               <CheckCircle2 size={16} />{s.followed_today ? t('water.followedDone') : t('water.followed')}

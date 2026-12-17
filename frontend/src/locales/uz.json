@@ -629,6 +629,18 @@
     "followed": "Tavsiyaga amal qildim",
     "followedDone": "Bugun amal qilindi",
     "savedNote": "Tavsiyaga amal qilgan kunlar hisoblanadi.",
-    "today": "Bugun"
+    "today": "Bugun",
+    "period": "Davr",
+    "periodLive": "Bugun (jonli)",
+    "periodJuly": "Iyul 2026 (tarixiy)",
+    "historyNote": "Tarixiy ma'lumot: 15-21 iyul 2026, Open-Meteo arxivi",
+    "historyNoSend": "Tarixiy rejimda tavsiya yuborilmaydi va xabar jo'natilmaydi.",
+    "fetched": "Olingan: {{time}}",
+    "how": "Qanday hisoblanadi?",
+    "howTitle": "Tejalgan suv qanday hisoblanadi",
+    "how1": "Odatiy usul: har kuni ekin sarflagan suv (ET0 × Kc) qaytariladi, yog'in va tuproq namligi hisobga olinmaydi.",
+    "how2": "Tavsiya: yog'in, tuproq namligi va issiqqa qarab sug'orish kunlari va miqdori.",
+    "how3": "Tejalgan suv = odatiy − tavsiya (manfiy bo'lsa 0).",
+    "how4": "Faqat \"Tavsiyaga amal qildim\" bosgan kunlar hisoblanadi; foiz shu kunlarning odatiy suviga nisbatan."
   }
 }

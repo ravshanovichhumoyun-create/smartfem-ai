@@ -40,3 +40,11 @@ BASINS = {
 
 # Tuman nomi (" tumani"siz) -> (havza, kanal tizimi)
 DISTRICT_CANAL = {d: (basin, canal) for basin, canals in BASINS.items() for canal, ds in canals.items() for d in ds}
+
+# Tarixiy rejim (15-21 iyul 2026): iyuldagi ekin bosqichi (fermer kiritgan bosqich o'rniga). Kc shu bosqichdan olinadi.
+# paxta, kartoshka, pomidor, bodring, olma, uzum, sabzi — o'rta (gullash/meva) davri; bug'doy va piyoz — pishish/yig'im davri.
+JULY_STAGE = {
+    "paxta": "gullash", "bug'doy": "hosil pishishi", "piyoz": "hosil pishishi", "sabzi": "gullash",
+    "kartoshka": "gullash", "pomidor": "gullash", "olma": "gullash", "bodring": "gullash", "uzum": "gullash",
+}
+HISTORY_START, HISTORY_FROM, HISTORY_END = "2026-07-08", "2026-07-15", "2026-07-21"  # 8-14 iyul: "o'tgan 7 kun"

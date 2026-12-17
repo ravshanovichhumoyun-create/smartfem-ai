@@ -325,3 +325,13 @@ class WaterSaving(Base):
     planned_m3: Mapped[float]  # tavsiya bo'yicha suv
     saved_m3: Mapped[float]  # tejalgan = max(0, odatiy − tavsiya)
     created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+
+
+class WaterHistory(Base):
+    """Open-Meteo ARXIV ma'lumoti (2026-yil 15-21 iyul + undan oldingi 7 kun), tuman uchun bitta qator.
+    Arxiv o'zgarmaydi, shuning uchun muddati tugamaydi: bir marta olinadi va saqlanadi."""
+    __tablename__ = "water_history"
+
+    district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), primary_key=True)
+    payload_json: Mapped[str] = mapped_column(Text)
+    fetched_at: Mapped[datetime] = mapped_column(default=now_tashkent)
