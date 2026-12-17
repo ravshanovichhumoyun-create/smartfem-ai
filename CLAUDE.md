@@ -51,6 +51,7 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 ## 6. DATA FIREWALL (eng muhim qoida)
 - `finance` jadvalini FAQAT fermerning o'zi ko'radi.
 - Tuman va Respublika API endpointlari `finance` ma'lumotini HECH QACHON qaytarmaydi (hatto summasini ham).
+- Tuman va Respublika endpointlari activities.raw_text, cost_uzs va finance ma'lumotlarini hech qachon qaytarmaydi.
 - Tuman faqat o'z tumanidagi fermerlarni ko'radi (district_id bo'yicha filtr backend'da qilinadi, frontend'da emas).
 
 ## 7. AI qoidalari (o'yinchoq bo'lmasligi uchun)
