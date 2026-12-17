@@ -56,7 +56,8 @@
     "shop": "Medicines & fertilizer",
     "sProducts": "Products",
     "sOrders": "Orders",
-    "sDemand": "Demand"
+    "sDemand": "Demand",
+    "rOverview": "Overview"
   },
   "panel": {
     "logout": "Log out",
@@ -232,7 +233,8 @@
     "noImage": "No photo",
     "step1": "Detecting the leaf...",
     "step2": "Checking the spots...",
-    "step3": "Matching diseases..."
+    "step3": "Matching diseases...",
+    "spotsNote": "Spots are marked approximately"
   },
   "severity": {
     "low": "low",
@@ -951,6 +953,11 @@
       ]
     },
     "republic": {
+      "overview": [
+        "Check the numbers",
+        "Click a region",
+        "Inspect districts"
+      ],
       "water": [
         "Pick a region",
         "Compare districts",
@@ -962,5 +969,21 @@
         "Draw conclusions"
       ]
     }
+  },
+  "rOverview": {
+    "title": "Republic overview",
+    "kpiFarmers": "Farmers",
+    "kpiArea": "Area",
+    "kpiActive": "Active farmers",
+    "kpiAlerts": "Alerts",
+    "kpiDiagnoses": "Diagnoses",
+    "ha": "ha",
+    "regions": "Regions",
+    "region": "Region",
+    "recent": "Latest alerts",
+    "noAlerts": "No alerts.",
+    "legendAlert": "Has alert",
+    "legendRed": "Red status",
+    "legendOk": "Calm"
   }
 }

@@ -56,7 +56,8 @@
     "shop": "Dori va o'g'it",
     "sProducts": "Mahsulotlar",
     "sOrders": "Buyurtmalar",
-    "sDemand": "Talab"
+    "sDemand": "Talab",
+    "rOverview": "Umumiy"
   },
   "panel": {
     "logout": "Chiqish",
@@ -232,7 +233,8 @@
     "noImage": "Rasm yo'q",
     "step1": "Barg aniqlanmoqda...",
     "step2": "Dog'lar tekshirilmoqda...",
-    "step3": "Kasallik solishtirilmoqda..."
+    "step3": "Kasallik solishtirilmoqda...",
+    "spotsNote": "Dog'li joylar taxminiy belgilangan"
   },
   "severity": {
     "low": "past",
@@ -942,6 +944,11 @@
       ]
     },
     "republic": {
+      "overview": [
+        "Ko'rsatkichlarni ko'ring",
+        "Viloyatni bosing",
+        "Tumanlarni tekshiring"
+      ],
       "water": [
         "Viloyatni tanlang",
         "Tumanlarni solishtiring",
@@ -953,5 +960,21 @@
         "Xulosa qiling"
       ]
     }
+  },
+  "rOverview": {
+    "title": "Respublika bo'yicha",
+    "kpiFarmers": "Fermerlar",
+    "kpiArea": "Maydon",
+    "kpiActive": "Faol fermerlar",
+    "kpiAlerts": "Ogohlantirishlar",
+    "kpiDiagnoses": "Diagnozlar",
+    "ha": "ga",
+    "regions": "Viloyatlar",
+    "region": "Viloyat",
+    "recent": "So'nggi ogohlantirishlar",
+    "noAlerts": "Ogohlantirish yo'q.",
+    "legendAlert": "Ogohlantirish bor",
+    "legendRed": "Qizil holat",
+    "legendOk": "Tinch"
   }
 }

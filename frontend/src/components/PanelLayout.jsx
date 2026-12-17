@@ -63,7 +63,7 @@ export default function PanelLayout({ items, footerItems = [], active, onSelect,
         )}
       </aside>
 
-      <div className="min-w-0 flex-1 pb-20 md:pb-0">
+      <div className={`min-w-0 flex-1 md:pb-0 ${ns === 'farmer' ? 'pb-36' : 'pb-20'}`}>
         <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-primary/15 bg-gradient-to-r from-primary-light/90 via-bg/90 to-bg/90 px-4 py-3 backdrop-blur md:px-8">
           <div className="md:hidden"><Logo size={32} /></div>
           <p className="hidden truncate text-sm font-semibold text-brand md:block">{me?.farm_name || me?.district_name || ''}</p>

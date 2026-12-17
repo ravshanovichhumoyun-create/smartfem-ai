@@ -2,6 +2,47 @@
 
 Fermerlar uchun aqlli yordamchi (Telegram bot + AI) va davlat uchun monitoring paneli. Startap prototipi.
 
+## Loyiha haqida
+
+Fermer Telegram botga **ovoz** yoki **rasm** yuboradi → AI (Gemini) tushunadi → ma'lumot bazaga yoziladi → saytdagi
+Fermer, Tuman, Respublika va Do'kon panellarida darhol ko'rinadi. Bot va sayt bitta backend (FastAPI) va bitta bazadan (SQLite) foydalanadi.
+
+- **Fermer**: ishlar, shaxsiy moliya, xodimlar va oylik, AI o'simlik doktori, ob-havo va sug'orish, chegirmalar, hisobot (Agroportal CSV/PDF).
+- **Tuman**: fermerlar, kasallik ogohlantirishlari, agronom navbati, hisobotlar, suv, so'rovnoma, subsidiya.
+- **Respublika**: umumiy ko'rsatkichlar, viloyatlar xaritasi va jadvali, suv xaritasi, so'rovnoma.
+- **Do'kon**: mahsulotlar, buyurtmalar (kod bilan), tumandagi umumiy talab. Do'kon fermerni ko'rmaydi.
+- **Ma'lumot himoyasi**: moliya, xodimlar va maoshlar faqat fermerning o'ziga ko'rinadi; tuman/respublika endpointlari ularni qaytarmaydi.
+
+## Bitta buyruq bilan ishga tushirish
+
+```
+./start.sh     # backend (8000), bot, frontend (5173); loglar: logs/backend.log, logs/bot.log, logs/frontend.log
+./stop.sh      # faqat start.sh ishga tushirganlarni to'xtatadi
+```
+
+Oldin bir marta o'rnatish kerak (pastdagi "Ishga tushirish" va "Telegram bot" bo'limlari) va `.env` to'ldirilgan bo'lishi shart.
+Port band bo'lsa (qo'lda ishga tushirilgan bo'lsa) start.sh ikkinchi nusxa ochmaydi.
+
+## Taqdimotdan oldin tozalash
+
+```
+cd backend && venv/bin/python -m app.demo_reset
+```
+
+Bazani to'liq demo holatga qaytaradi: Qibray'da 2 ta fitoftoroz, ochiq ogohlantirish yo'q. **Fermer #83 (Alisher Boboyev)
+telefoni va Telegram ulanishi saqlanadi**, shuning uchun botni qayta ulash shart emas. Eski baza `backend/agro.db.bak` ga nusxalanadi.
+
+## Demo ssenariysi (5 daqiqa)
+
+1. **Fermer, bot (1 daq).** Botda `+998 90 000 00 83` (fermer #83) sifatida: 🎤 ovozli xabar ("2-dalaga 50 kilo o'g'it soldim, 300 ming so'm ketdi") → tasdiqlash kartasi → ✅ Saqlash. Saytda `/login` → shu raqam → botga kelgan kod → `/farmer`: ish va xarajat darhol paydo bo'ladi.
+2. **Diagnoz (1 daq).** Botga (yoki saytda "Diagnoz" bo'limida) fitoftoroz belgili pomidor bargi rasmini yuboring → kasallik, ishonch %, nima qilish kerak, mos mahsulot va chegirma. Qibray'da bu 3-chi holat bo'ladi.
+3. **Tuman ogohlantirishi (1 daq).** Boshqa oynada `qibray@agro.demo` bilan kiring → "Ogohlantirish": 14 kunda 3 ta fitoftoroz — yangi ogohlantirish. Izoh yozib "Chora ko'rildi" qiling; "Xarita" da dalalarni ko'rsating.
+4. **Suv xaritasi, iyul (1 daq).** `respublika@agro.demo` → "Umumiy" (KPI, viloyatlar, xarita, bosilsa tumanlar) → "Suv": "Iyul" tarixiy rejimi, tumanlar doirasi va qayta taqsimlash tavsiyasi → "Havza boshqarmasiga yuborish".
+5. **Subsidiya (30 s).** Fermer panelida "Subsidiya" → ariza; tuman `qibray@agro.demo` → "Subsidiya" → Tasdiqlash → fermerga Telegram xabari boradi.
+6. **Do'kon (30 s).** `qibray.dori@agro.demo` → "Talab": "Qibray: 14 kunda 3 ta fitoftoroz → mis preparatlariga talab" (faqat umumiy raqam) va fermer buyurtmasi faqat kod (SF-…) bilan ko'rinadi.
+
+Taqdimotdan oldin: `python -m app.demo_reset`, so'ng `./start.sh`.
+
 ## Ishga tushirish
 
 ```
@@ -22,7 +63,7 @@ npm run dev        # http://localhost:5173  (backend 8000-portda ishlab turishi 
 
 - `/` landing, `/login` (fermer: Telegram kodi; davlat xodimi: email + parol), `/register`.
 - `/farmer` — ob-havo va sug'orish, ishlar, xarajat grafigi va formasi, xodimlar va oylik, diagnoz, chegirmalar, hisobot (CSV/PDF).
-- `/district` — tuman paneli ("Suv" bo'limi bilan), `/republic` — respublika paneli (hozircha faqat "Suv": xarita, KPI, tavsiyalar).
+- `/district` — tuman paneli ("Suv" bo'limi bilan), `/republic` — respublika paneli: "Umumiy" (KPI, viloyatlar xaritasi va jadvali, viloyatga bosilsa tumanlari, so'nggi ogohlantirishlar; moliyasiz), "Suv", "So'rovnoma".
 - DEMO modullar: fermer bosh sahifasida "Yangi so'rovnoma" va "Subsidiya" bo'limi; tuman "So'rovnoma" va "Subsidiya" (Tasdiqlash/Rad etish → fermerga Telegram xabari); respublika "So'rovnoma". Ma'lumot bazani tozalamasdan: `venv/bin/python -m app.seed_survey_subsidy` (seed ham chaqiradi).
 - Hero videolari: `frontend/public/videos/video1..4.mp4` (siqilgan, har biri <5 MB).
 

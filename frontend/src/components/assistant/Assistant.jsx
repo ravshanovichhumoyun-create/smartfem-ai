@@ -102,8 +102,8 @@ export default function Assistant({ farmerId }) {
     <>
       {!open && (
         <button onClick={() => setOpen(true)} aria-label={t('assistant.open')} title={t('assistant.open')}
-          className="fab-pulse fixed bottom-[4.75rem] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-forest shadow-lg shadow-forest/30 ring-2 ring-white/40 transition hover:-translate-y-px md:bottom-6 md:right-6">
-          <img src="/logo-round.png" alt="" className="h-12 w-12 rounded-full" />
+          className="fab-pulse fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 grid h-12 w-12 place-items-center rounded-full bg-forest shadow-lg shadow-forest/30 ring-2 ring-white/40 transition hover:-translate-y-px md:bottom-6 md:right-6 md:h-14 md:w-14">
+          <img src="/logo-round.png" alt="" className="h-10 w-10 rounded-full md:h-12 md:w-12" />
         </button>
       )}
       <AnimatePresence>

@@ -8,3 +8,5 @@ backend/uploads/
 *.log
 dist/
 backend/tests/images/
+*.db.bak
+logs/

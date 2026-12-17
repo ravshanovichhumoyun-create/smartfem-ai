@@ -58,9 +58,12 @@ export default function Diagnoses({ id }) {
       <div className="card space-y-4">
         <h2 className="text-lg">{t('doctor.title')}</h2>
         {busy ? <Scanner file={file} className="h-64" /> : preview ? (
-          <div className="relative h-64 w-full overflow-hidden rounded-2xl">
-            <img src={preview} alt="" className="h-full w-full object-cover" />
-            {fresh && spots.map((s, i) => <i key={i} className="hot-spot" style={{ left: `${s.x}%`, top: `${s.y}%`, animationDelay: `${i * 0.2}s` }} />)}
+          <div>
+            <div className="relative h-64 w-full overflow-hidden rounded-2xl">
+              <img src={preview} alt="" className="h-full w-full object-cover" />
+              {fresh && spots.map((s, i) => <i key={i} className="hot-spot" style={{ left: `${s.x}%`, top: `${s.y}%`, animationDelay: `${i * 0.2}s` }} />)}
+            </div>
+            {fresh && spots.length > 0 && <p className="mt-1.5 text-center text-xs text-muted">{t('doctor.spotsNote')}</p>}
           </div>
         ) : (
           <div onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
