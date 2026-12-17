@@ -11,6 +11,20 @@ venv/bin/python -m app.seed                          # bazani tozalab, demo ma'l
 venv/bin/uvicorn app.main:app --reload --port 8000   # API hujjati: http://127.0.0.1:8000/docs
 ```
 
+## Frontend (sayt)
+
+```
+cd frontend && npm install
+npm run dev        # http://localhost:5173  (backend 8000-portda ishlab turishi kerak)
+```
+
+`/api` so'rovlari vite orqali backend'ga yo'naltiriladi (CORS kerak emas). Botdagi "🌐 Kabinet" havolasi `.env` dagi `SITE_URL` (`http://localhost:5173`) ga ulangan.
+
+- `/` landing, `/login` (fermer: Telegram kodi; davlat xodimi: email + parol), `/register`.
+- `/farmer` — ob-havo va sug'orish, ishlar, xarajat grafigi, diagnoz, chegirmalar, hisobot (CSV/PDF).
+- `/district`, `/republic` — hozircha "Tez orada" (rolga qarab yo'naltiriladi).
+- Hero videolari: `frontend/public/videos/video1..4.mp4` (siqilgan, har biri <5 MB).
+
 ## Telegram bot
 
 ```

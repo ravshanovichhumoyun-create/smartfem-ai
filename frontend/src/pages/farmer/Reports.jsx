@@ -1,0 +1,64 @@
+import { useState } from 'react'
+import { Download, FileText, Send } from 'lucide-react'
+import { api } from '../../api'
+import { usePoll } from '../../hooks'
+import { Badge, Empty, ErrorNote, Skeleton } from '../../components/ui'
+import { monthLong } from '../../format'
+
+const STATUS = { draft: ['muted', 'Qoralama'], submitted: ['warn', 'Yuborilgan'], approved: ['ok', 'Tasdiqlangan'], returned: ['bad', 'Qaytarilgan'] }
+
+/** Oylik hisobot: yaratish, tumanga yuborish, Agroportal formatida CSV/PDF (moliyasiz). */
+export default function Reports({ id }) {
+  const { data, error, reload } = usePoll(`/api/farmers/${id}/reports`)
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+
+  const act = (key, fn) => async () => {
+    setErr(''); setBusy(key)
+    try { await fn(); reload() } catch (e) { setErr(e.message) } finally { setBusy('') }
+  }
+  const create = act('draft', () => api.post(`/api/farmers/${id}/reports/draft`, {}))
+
+  return (
+    <div className="space-y-6">
+      <div className="card flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg">Oylik hisobot</h2>
+        <button className="btn-primary" onClick={create} disabled={busy === 'draft'}><FileText size={16} />Hisobot yaratish</button>
+      </div>
+      <ErrorNote text={err || error} />
+      {!data ? <Skeleton className="h-40" /> : data.length === 0 ? (
+        <div className="card"><Empty icon={FileText} text="Hali hisobotlar yo'q." /></div>
+      ) : data.map((r) => {
+        const [tone, label] = STATUS[r.status] || ['muted', r.status]
+        const s = r.summary
+        const canSubmit = r.status === 'draft' || r.status === 'returned'
+        return (
+          <div key={r.id} className="card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-lg">{monthLong(r.period)}</h3><Badge tone={tone}>{label}</Badge>
+            </div>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              {[['Dalalar', s.totals.fields], ['Maydon, ga', s.totals.area_ha], ['Ishlar', s.totals.activities]].map(([k, v]) => (
+                <div key={k} className="rounded-xl bg-primary-light p-3"><p className="text-xl font-bold">{v}</p><p className="text-xs text-muted">{k}</p></div>
+              ))}
+            </div>
+            <ul className="divide-y divide-black/5 text-sm">
+              {s.fields.map((f) => (
+                <li key={f.name} className="flex justify-between gap-3 py-2"><span>{f.name} · {f.crop}</span><span className="text-muted">{f.area_ha} ga · {f.expected_yield_t ?? '–'} t</span></li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-3">
+              {canSubmit && <button className="btn-accent" disabled={busy === `s${r.id}`} onClick={act(`s${r.id}`, () => api.post(`/api/reports/${r.id}/submit`, {}))}><Send size={16} />Tasdiqlash va yuborish</button>}
+              {['csv', 'pdf'].map((f) => (
+                <button key={f} className="btn-ghost" disabled={busy === `${f}${r.id}`}
+                  onClick={act(`${f}${r.id}`, () => api.download(`/api/reports/${r.id}/export?format=${f}`, `hisobot_${r.period}.${f}`))}>
+                  <Download size={16} />Agroportal · {f.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
