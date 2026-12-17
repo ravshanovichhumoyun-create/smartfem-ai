@@ -641,6 +641,14 @@
     "how1": "Odatiy usul: har kuni ekin sarflagan suv (ET0 × Kc) qaytariladi, yog'in va tuproq namligi hisobga olinmaydi.",
     "how2": "Tavsiya: yog'in, tuproq namligi va issiqqa qarab sug'orish kunlari va miqdori.",
     "how3": "Tejalgan suv = odatiy − tavsiya (manfiy bo'lsa 0).",
-    "how4": "Faqat \"Tavsiyaga amal qildim\" bosgan kunlar hisoblanadi; foiz shu kunlarning odatiy suviga nisbatan."
+    "how4": "Faqat \"Tavsiyaga amal qildim\" bosgan kunlar hisoblanadi; foiz shu kunlarning odatiy suviga nisbatan.",
+    "mode": "Ta'minot",
+    "modeNatural": "Tabiiy ta'minot",
+    "modeCanal": "Kanal bilan",
+    "canalLimit": "Kanal limiti",
+    "canalM3": "Kanal suvi (7 kun)",
+    "demoLimit": "demo limit — real integratsiya: Suv xo'jaligi vazirligi",
+    "recsNatural": "Tavsiyalar «Kanal bilan» rejimida chiqadi.",
+    "indexNatural": "Tabiiy indeks"
   }
 }

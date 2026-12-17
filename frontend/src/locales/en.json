@@ -641,6 +641,14 @@
     "how1": "Usual method: each day the water the crop used (ET0 × Kc) is replaced; rain and soil moisture are ignored.",
     "how2": "Recommendation: irrigation days and amounts based on rain, soil moisture and heat.",
     "how3": "Saved water = usual − recommended (never below 0).",
-    "how4": "Only days you pressed \"I followed the advice\" count; the percentage is relative to the usual water on those days."
+    "how4": "Only days you pressed \"I followed the advice\" count; the percentage is relative to the usual water on those days.",
+    "mode": "Supply",
+    "modeNatural": "Natural supply",
+    "modeCanal": "With canal",
+    "canalLimit": "Canal limit",
+    "canalM3": "Canal water (7 days)",
+    "demoLimit": "demo limit — real integration: Ministry of Water Resources",
+    "recsNatural": "Recommendations appear in the \"With canal\" mode.",
+    "indexNatural": "Natural index"
   }
 }

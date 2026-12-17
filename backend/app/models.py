@@ -26,6 +26,7 @@ class District(Base):
     lon: Mapped[float | None]
     basin: Mapped[str | None] = mapped_column(String(50))  # daryo havzasi (suv moduli)
     canal_system: Mapped[str | None] = mapped_column(String(100), index=True)  # kanal tizimi (demo nom)
+    canal_limit_m3_day: Mapped[int | None]  # sutkalik kanal suvi limiti, m³/sutka (DEMO limit)
 
     region: Mapped[Region] = relationship()
 

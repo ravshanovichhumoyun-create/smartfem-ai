@@ -10,14 +10,15 @@ import { useTheme } from '../../theme'
 import { monthLabel } from '../../format'
 import CountUp from '../../components/CountUp'
 import { Empty, ErrorNote, Skeleton } from '../../components/ui'
-import { HistoryBanner, PeriodSwitch, RecStatus, StatusPill, usePeriod, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
+import { DemoLimit, HistoryBanner, ModeSwitch, PeriodSwitch, useMode, RecStatus, StatusPill, usePeriod, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
 
 /** Tuman "Suv" sahifasi: o'z indeksi, 7 kunlik grafik, iqlim, ekinlar, dalalar xaritasi, tavsiyalar, fermerlarga xabar. */
 export default function DistrictWater({ notify }) {
   const { t } = useTranslation()
   const { dark } = useTheme()
   const [period, setPeriod] = usePeriod()
-  const { data, error } = usePoll(`/api/district/water?period=${period}`, 30000)
+  const [mode, setMode] = useMode()
+  const { data, error } = usePoll(`/api/district/water?period=${period}&mode=${mode}`, 30000)
   const mapData = usePoll('/api/district/map', 60000)
   const el = useRef(null)
   const map = useRef(null)
@@ -52,7 +53,7 @@ export default function DistrictWater({ notify }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg"><Droplets size={20} className="text-brand" />{t('water.title')}{data && <span className="text-sm font-normal text-muted">· {data.district.name}</span>}</h2>
-        <PeriodSwitch value={period} onChange={setPeriod} />
+        <div className="flex flex-wrap gap-3"><PeriodSwitch value={period} onChange={setPeriod} /><ModeSwitch value={mode} onChange={setMode} /></div>
       </div>
       <HistoryBanner period={period} />
       <ErrorNote text={error} />
@@ -79,6 +80,10 @@ export default function DistrictWater({ notify }) {
             {stat(Droplets, t('water.soil728'), `${(c.soil_7_28 * 100).toFixed(0)}%`)}
             {stat(Droplets, t('water.et0'), `${c.et0_today} ${t('water.mm')}`)}
             {stat(Thermometer, t('water.temp'), `${Math.round(c.t_min)}° / ${Math.round(c.t_max)}°`)}
+          </div>
+          <div className="card flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span><span className="font-semibold">{t('water.canalLimit')}:</span> {m3(b.canal_limit_m3_day)} {t('water.m3day')} · {t('water.indexNatural')}: {b.index_natural ?? '–'}</span>
+            <DemoLimit />
           </div>
 
           {data.message && (
@@ -130,7 +135,7 @@ export default function DistrictWater({ notify }) {
           <div className="card">
             <h3 className="text-base">{t('water.recs')}</h3>
             <p className="mt-1 text-xs text-muted">{t('water.recNote')}</p>
-            {data.recommendations.length === 0 ? <p className="mt-3 text-sm text-muted">{t('water.noRecs')}</p> : (
+            {data.recommendations.length === 0 ? <p className="mt-3 text-sm text-muted">{t(mode === 'natural' ? 'water.recsNatural' : 'water.noRecs')}</p> : (
               <ul className="mt-3 space-y-2 text-sm">
                 {data.recommendations.map((r) => (
                   <li key={`${r.from_id}-${r.to_id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-light/60 p-3 dark:bg-primary/10">

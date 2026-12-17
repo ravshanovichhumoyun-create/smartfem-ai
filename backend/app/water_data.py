@@ -48,3 +48,23 @@ JULY_STAGE = {
     "kartoshka": "gullash", "pomidor": "gullash", "olma": "gullash", "bodring": "gullash", "uzum": "gullash",
 }
 HISTORY_START, HISTORY_FROM, HISTORY_END = "2026-07-08", "2026-07-15", "2026-07-21"  # 8-14 iyul: "o'tgan 7 kun"
+
+# Kanal limiti (DEMO): tuman sutkalik kanal suvi limiti = tuman maydoni (ga) × CANAL_NORM × koeffitsient.
+# CANAL_NORM — yoz oylarida 1 ga ga taxminan kerak bo'ladigan suv (m³/ga/sutka). Koeffitsient 1 dan katta — ortiqcha (yashil),
+# kichik — yetishmovchilik (qizil): bitta kanal tizimi ichida ataylab turlicha, shunda qayta taqsimlash tavsiyasi paydo bo'ladi.
+# Real limitlar Suv xo'jaligi vazirligi bilan integratsiyadan keyin keladi.
+CANAL_NORM_M3_HA_DAY = 75
+CANAL_FACTOR = {
+    "Beshariq": 0.25, "Oltiariq": 1.3, "Quva": 0.7, "Rishton": 1.15,
+    "Asaka": 1.25, "Marhamat": 0.3, "Shahrixon": 0.8, "Chust": 1.2, "Kosonsoy": 0.35, "Pop": 0.95,
+    "Do'stlik": 0.3, "G'allaorol": 1.2, "Zomin": 1.35, "Boyovut": 0.4, "Guliston": 1.1, "Sirdaryo": 0.75,
+    "Chimboy": 1.3, "Qo'ng'irot": 0.8, "To'rtko'l": 0.3,
+    "Hazorasp": 1.2, "Urganch": 0.35, "Xonqa": 1.0,
+    "Kitob": 0.3, "Koson": 0.45, "Qarshi": 1.3, "Shahrisabz": 1.1,
+    "Denov": 0.35, "Sherobod": 1.25, "Termiz": 0.85,
+    "G'ijduvon": 1.2, "Qorako'l": 0.3, "Vobkent": 1.0,
+    "Karmana": 1.15, "Nurota": 0.3, "Xatirchi": 0.7,
+    "Bulung'ur": 0.3, "Jomboy": 1.3, "Toyloq": 1.1, "Urgut": 0.7,
+    "Qibray": 0.3, "Zangiota": 1.3, "Bektemir": 0.75, "Sergeli": 1.2, "Yangihayot": 0.35,
+    "Bo'stonliq": 1.25, "Parkent": 0.3,
+}

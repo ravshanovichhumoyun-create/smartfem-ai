@@ -11,7 +11,7 @@ from app.db import Base, SessionLocal, engine, get_db
 from app.models import District, Farmer, Field
 from app import config
 from app.routers import ai, auth, bot, diagnoses, district, district_agronomist, district_messages, farmer_data, farmers, locations, profile, reports, today, water, workers
-from app.services import geo
+from app.services import geo, water as water_service
 from app.water_data import DISTRICT_CANAL
 from app.services.gemini import AIError
 
@@ -31,6 +31,7 @@ def add_missing_columns() -> None:
     add_column("alerts", "updated_at", "DATETIME")
     add_column("districts", "basin", "VARCHAR(50)")
     add_column("districts", "canal_system", "VARCHAR(100)")
+    add_column("districts", "canal_limit_m3_day", "INTEGER")
     add_column("fields", "lat", "FLOAT")
     add_column("fields", "lon", "FLOAT")
     add_column("diagnoses", "explanation", "TEXT")
@@ -60,6 +61,7 @@ def backfill_canals() -> None:
             pair = DISTRICT_CANAL.get(district.name.removesuffix(" tumani"))
             if pair:
                 district.basin, district.canal_system = pair
+        water_service.assign_canal_limits(db)
 
 
 @asynccontextmanager

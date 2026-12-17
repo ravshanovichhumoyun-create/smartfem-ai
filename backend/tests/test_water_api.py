@@ -76,6 +76,16 @@ def test_july_period_api(client):
     assert client.get("/api/republic/water?period=bad", headers=h).status_code == 422
 
 
+def test_modes(client):
+    h = login(client, "republic@agro.demo")
+    natural = client.get("/api/republic/water?mode=natural", headers=h).json()
+    canal = client.get("/api/republic/water?mode=canal", headers=h).json()
+    assert natural["recommendations"] == [] and canal["canal_note"].startswith("demo limit")
+    d = canal["districts"][0]
+    assert {"index_natural", "index_canal", "canal_limit_m3_day"} <= set(d)
+    assert client.get("/api/republic/water?mode=bad", headers=h).status_code == 422
+
+
 def test_data_firewall(client):
     blob = json.dumps([client.get("/api/republic/water", headers=login(client, "republic@agro.demo")).json(),
                        client.get("/api/district/water", headers=login(client, "qibray@agro.demo")).json()]).lower()

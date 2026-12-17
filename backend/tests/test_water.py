@@ -72,7 +72,8 @@ def test_no_fields_means_no_index():
 
 def _row(i, name, canal, status, deficit=0, surplus=0):
     return {"id": i, "name": name, "canal_system": canal,
-            "balance": {"index": 1.0, "status": status, "deficit_m3": deficit, "surplus_m3": surplus}}
+            "balance": {"index_canal": 1.0, "status_canal": status, "deficit_canal_m3": deficit, "surplus_canal_m3": surplus,
+                        "canal_m3": 10**9}}
 
 
 def test_recommend_only_green_to_red_in_same_canal():
@@ -83,6 +84,26 @@ def test_recommend_only_green_to_red_in_same_canal():
     assert (recs[0]["from_id"], recs[0]["to_id"]) == (1, 2)
     assert recs[0]["volume_m3"] == 20_000
     assert recs[0]["volume_m3_day"] == round(20_000 / 7, -1)
+
+
+def test_natural_mode_has_no_recommendations():
+    rows = [_row(1, "A", "K1", "green", surplus=50_000), _row(2, "B", "K1", "red", deficit=20_000)]
+    assert water.recommend(rows, "natural") == []
+
+
+def test_donor_gives_only_canal_water():
+    """Yashil tuman ortig'i katta bo'lsa ham, faqat o'z kanal suvidan ortig'ini beradi (yog'in/tuproqni emas)."""
+    rows = [_row(1, "A", "K1", "green", surplus=80_000), _row(2, "B", "K1", "red", deficit=60_000)]
+    rows[0]["balance"]["canal_m3"] = 10_000
+    assert water.recommend(rows)[0]["volume_m3"] == 10_000
+
+
+def test_canal_index_formula():
+    """Indeks = (samarali yog'in + tuproq zaxirasi + kanal limiti × 7 kun) / ehtiyoj."""
+    b = water.balance([5.0] * 7, [0] * 7, {"m0_7": 0.1, "m7_28": 0.1}, [("pomidor", "gullash", 1.0)], None, 20)
+    assert b["canal_m3"] == 140 and b["available_canal_m3"] == 140
+    assert b["index_canal"] == pytest.approx(140 / b["demand_m3"], abs=0.01)
+    assert b["index"] == 0 and b["status"] == "red"  # tabiiy indeks kanalsiz
 
 
 def test_recommend_never_crosses_canal_or_basin():

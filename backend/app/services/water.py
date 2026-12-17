@@ -7,12 +7,12 @@ import logging
 from datetime import datetime, timedelta
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import now_tashkent
 from app.models import District, Farmer, Field, WaterCache, WaterHistory
-from app.water_data import DEFAULT_KC, HISTORY_END, HISTORY_FROM, HISTORY_START, JULY_STAGE, KC
+from app.water_data import CANAL_FACTOR, CANAL_NORM_M3_HA_DAY, DEFAULT_KC, HISTORY_END, HISTORY_FROM, HISTORY_START, JULY_STAGE, KC
 
 log = logging.getLogger("uvicorn.error")
 
@@ -72,12 +72,13 @@ def soil_reserve_mm(m0_7: float | None, m7_28: float | None) -> float:
 
 
 def balance(et0: list[float], rain: list[float], soil: dict, fields: list[tuple[str, str | None, float]],
-            dates: list[str] | None = None) -> dict:
+            dates: list[str] | None = None, canal_m3_day: float = 0) -> dict:
     """Tuman suv balansi keyingi 7 kun uchun (m³).
     1) Ehtiyoj: ETc = ET0 × Kc (mm), ekin ehtiyoji = maydon × ETc × 10. Tuman ehtiyoji = ekinlar yig'indisi.
     2) Mavjud suv = samarali yog'in (prognoz kunlari) + tuproq namligi zaxirasi, ikkalasi ham butun maydon bo'yicha.
        O'tgan 7 kun yog'ini hisobga olinmaydi: u tuproq namligida allaqachon bor (ikki marta sanalmasin).
-    3) Suv indeksi = mavjud / ehtiyoj."""
+    3) Suv indeksi (tabiiy) = mavjud / ehtiyoj.
+    4) Kanal bilan: kanal suvi = sutkalik limit × kunlar soni; indeks = (yog'in + tuproq zaxirasi + kanal) / ehtiyoj."""
     et0_sum = sum(et0)
     crops: dict[str, dict] = {}
     for crop, stage, area in fields:
@@ -107,24 +108,35 @@ def balance(et0: list[float], rain: list[float], soil: dict, fields: list[tuple[
         rain_cum += area * effective_rain_mm(r or 0) * M3_PER_MM_HA
         daily.append({"date": dates[i] if dates else str(i), "et0": e, "rain": r or 0,
                       "demand_m3": round(day_demand), "demand_cum_m3": round(dem_cum),
-                      "available_cum_m3": round(soil_m3 + rain_cum)})
-    return {"daily": daily, "area_ha": round(area, 2), "crops": rows, "demand_m3": demand, "rain_eff_mm": round(rain_eff_mm, 1),
+                      "available_cum_m3": round(soil_m3 + rain_cum),
+                      "available_canal_cum_m3": round(soil_m3 + rain_cum + canal_m3_day * (i + 1))})
+    canal_m3 = round(canal_m3_day * len(et0))
+    avail_canal = available + canal_m3
+    index_canal = round(avail_canal / demand, 2) if demand > 0 else None
+    return {"daily": daily, "canal_limit_m3_day": round(canal_m3_day), "canal_m3": canal_m3,
+            "available_canal_m3": avail_canal, "index_canal": index_canal, "status_canal": status_of(index_canal),
+            "deficit_canal_m3": max(0, demand - avail_canal), "surplus_canal_m3": max(0, avail_canal - demand),
+            "area_ha": round(area, 2), "crops": rows, "demand_m3": demand, "rain_eff_mm": round(rain_eff_mm, 1),
             "soil_mm": round(soil_mm, 1), "rain_m3": rain_m3, "soil_m3": soil_m3, "available_m3": available,
             "index": index, "status": status_of(index), "deficit_m3": max(0, demand - available),
             "surplus_m3": max(0, available - demand)}
 
 
-def recommend(rows: list[dict]) -> list[dict]:
-    """Qayta taqsimlash tavsiyasi — FAQAT bitta kanal tizimi ichida: yashil tumandan qizil tumanga.
-    Yashil tuman ortig'ini (mavjud − ehtiyoj) beradi, qizil tuman kamchiligini (ehtiyoj − mavjud) to'ldiradi.
-    Katta ortiqcha → katta kamchilik (ochko'z usul). Hajm 7 kunlik balansdan olinadi, m³/sutkaga bo'linadi va yaxlitlanadi: bu TAXMINIY raqam.
-    Boshqa havzadagi tumanlar hech qachon bir guruhga tushmaydi (guruh = bitta kanal tizimi, kanal tizimi bitta havzada)."""
+def recommend(rows: list[dict], mode: str = "canal") -> list[dict]:
+    """Qayta taqsimlash tavsiyasi — "Kanal bilan" rejimida, FAQAT bitta kanal tizimi ichida: yashil tumandan qizil tumanga.
+    Qizil tuman kamchiligini (ehtiyoj − mavjud) oladi. Yashil tuman faqat o'z kanal ortig'ini beradi:
+    min(mavjud − ehtiyoj, kanal limiti): yog'in va tuproq namligini boshqaga berib bo'lmaydi.
+    Katta ortiqcha → katta kamchilik (ochko'z usul). Hajm 7 kunlik balansdan m³/sutkaga o'tkaziladi va yaxlitlanadi: TAXMINIY raqam.
+    Boshqa havzadagi tumanlar hech qachon bir guruhga tushmaydi (guruh = bitta kanal tizimi, u esa bitta havzada).
+    "Tabiiy ta'minot" rejimida tavsiya yo'q: kanal suvi hisobga olinmagan."""
+    if mode != "canal":
+        return []
     result = []
     for canal in {r["canal_system"] for r in rows if r["canal_system"]}:
-        group = [r for r in rows if r["canal_system"] == canal and r["balance"]["index"] is not None]
-        donors = sorted(([r["balance"]["surplus_m3"], r] for r in group if r["balance"]["status"] == "green"),
-                        key=lambda x: -x[0])
-        needs = sorted(([r["balance"]["deficit_m3"], r] for r in group if r["balance"]["status"] == "red"),
+        group = [r for r in rows if r["canal_system"] == canal and r["balance"].get("index_canal") is not None]
+        donors = sorted(([min(r["balance"]["surplus_canal_m3"], r["balance"]["canal_m3"]), r] for r in group
+                         if r["balance"]["status_canal"] == "green"), key=lambda x: -x[0])
+        needs = sorted(([r["balance"]["deficit_canal_m3"], r] for r in group if r["balance"]["status_canal"] == "red"),
                        key=lambda x: -x[0])
         for need in needs:
             for donor in donors:
@@ -139,6 +151,17 @@ def recommend(rows: list[dict]) -> list[dict]:
                 if need[0] < MIN_TRANSFER_M3:
                     break
     return sorted(result, key=lambda r: -r["volume_m3"])
+
+
+def assign_canal_limits(db: Session) -> None:
+    """DEMO kanal limiti: limiti yo'q tumanlarga = maydon (ga) × 75 m³/ga/sutka × tumanga xos koeffitsient (water_data.CANAL_FACTOR).
+    Koeffitsientlar kanal tizimi ichida ataylab turlicha (ba'zi tuman ortiqcha, ba'zisi yetishmaydi)."""
+    areas = dict(db.execute(select(Farmer.district_id, func.coalesce(func.sum(Field.area_ha), 0))
+                            .join(Field, Field.farmer_id == Farmer.id).group_by(Farmer.district_id)).all())
+    for d in db.scalars(select(District).where(District.canal_limit_m3_day.is_(None))):
+        factor = CANAL_FACTOR.get(d.name.removesuffix(" tumani"))
+        if factor is not None and areas.get(d.id):
+            d.canal_limit_m3_day = int(round(areas[d.id] * CANAL_NORM_M3_HA_DAY * factor, -1))
 
 
 # ---------- Open-Meteo va kesh ----------
@@ -276,7 +299,7 @@ def district_fields(db: Session, district_ids: list[int]) -> dict[int, list[tupl
     return out
 
 
-def district_water(climate: dict | None, fields: list, period: str = LIVE) -> dict | None:
+def district_water(climate: dict | None, fields: list, period: str = LIVE, canal_m3_day: float = 0) -> dict | None:
     """Bitta tuman: keyingi 7 kun (bugundan boshlab) bo'yicha balans; ma'lumot yo'q bo'lsa None.
     Tarixiy rejimda "bugun" = 15 iyul, Kc esa iyuldagi ekin bosqichiga qarab olinadi."""
     if climate is None:
@@ -288,7 +311,7 @@ def district_water(climate: dict | None, fields: list, period: str = LIVE) -> di
     if not ahead:
         return None
     return balance([d["et0"] for d in ahead], [d["rain"] for d in ahead], climate["soil"], fields,
-                   [d["date"] for d in ahead])
+                   [d["date"] for d in ahead], canal_m3_day or 0)
 
 
 def build_all(db: Session, districts: list[District] | None = None, period: str = LIVE) -> list[dict]:
@@ -298,9 +321,11 @@ def build_all(db: Session, districts: list[District] | None = None, period: str 
     fields = district_fields(db, [d.id for d in districts])
     rows = []
     for d in districts:
-        bal = district_water(climate[d.id], fields[d.id], period)
+        bal = district_water(climate[d.id], fields[d.id], period, d.canal_limit_m3_day or 0)
         rows.append({"id": d.id, "name": d.name, "region": d.region.name, "region_id": d.region_id, "basin": d.basin,
                      "canal_system": d.canal_system, "climate": climate[d.id],
                      "balance": bal or {"index": None, "status": "none", "demand_m3": 0, "available_m3": 0,
-                                        "deficit_m3": 0, "surplus_m3": 0}})
+                                        "deficit_m3": 0, "surplus_m3": 0, "index_canal": None, "status_canal": "none",
+                                        "canal_limit_m3_day": d.canal_limit_m3_day or 0, "canal_m3": 0,
+                                        "available_canal_m3": 0, "deficit_canal_m3": 0, "surplus_canal_m3": 0}})
     return rows

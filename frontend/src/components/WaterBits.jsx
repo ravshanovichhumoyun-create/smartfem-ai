@@ -53,6 +53,31 @@ export function PeriodSwitch({ value, onChange }) {
   )
 }
 
+/** Ta'minot rejimi (tabiiy / kanal bilan) ham eslab qolinadi. */
+export function useMode() {
+  const [mode, set] = useState(() => localStorage.getItem('water_mode') || 'canal')
+  return [mode, (m) => { localStorage.setItem('water_mode', m); set(m) }]
+}
+
+/** "Tabiiy ta'minot" | "Kanal bilan" tanlovi. */
+export function ModeSwitch({ value, onChange }) {
+  const { t } = useTranslation()
+  return (
+    <div role="radiogroup" aria-label={t('water.mode')} className="inline-grid grid-cols-2 gap-1 rounded-xl bg-ink/5 p-1 text-sm font-semibold">
+      {[['natural', 'modeNatural'], ['canal', 'modeCanal']].map(([v, k]) => (
+        <button key={v} role="radio" aria-checked={value === v} onClick={() => onChange(v)}
+          className={`rounded-lg px-3 py-2 transition ${value === v ? 'bg-surface text-text shadow-sm' : 'text-muted hover:text-text'}`}>{t(`water.${k}`)}</button>
+      ))}
+    </div>
+  )
+}
+
+/** Kanal limiti yonidagi belgi: bu limitlar demo. */
+export function DemoLimit() {
+  const { t } = useTranslation()
+  return <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[11px] font-semibold text-warn">{t('water.demoLimit')}</span>
+}
+
 /** Tarixiy rejimda aniq yozuv (ekranning yuqorisida). */
 export function HistoryBanner({ period }) {
   const { t } = useTranslation()

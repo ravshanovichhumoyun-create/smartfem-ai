@@ -7,7 +7,7 @@ import { api } from '../../api'
 import { usePoll } from '../../hooks'
 import CountUp from '../../components/CountUp'
 import { Empty, ErrorNote, Skeleton } from '../../components/ui'
-import { HistoryBanner, PeriodSwitch, RecStatus, StatusPill, usePeriod, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
+import { DemoLimit, HistoryBanner, ModeSwitch, PeriodSwitch, useMode, RecStatus, StatusPill, usePeriod, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
 
 /** Doira kattaligi maydonga qarab (piksel). */
 const radius = (ha) => Math.min(26, 7 + Math.sqrt(ha || 0) * 1.1)
@@ -20,6 +20,7 @@ function popup(d, t) {
   add(`${t('water.index')}: ${d.index ?? '–'} · ${t(`water.${d.status}`)}`)
   add(`${t('water.demand')}: ${m3(d.demand_m3)} ${t('water.m3')}`)
   add(`${t('water.available')}: ${m3(d.available_m3)} ${t('water.m3')}`)
+  add(`${t('water.indexNatural')}: ${d.index_natural ?? '–'} · ${t('water.canalLimit')}: ${m3(d.canal_limit_m3_day)} ${t('water.m3day')} (${t('water.demoLimit')})`)
   add(`${t('water.rainForecast')}: ${d.rain_next_7d ?? '–'} ${t('water.mm')}`)
   add(`${t('water.basin')}: ${d.basin} · ${d.canal_system}`)
   return box
@@ -30,7 +31,8 @@ export default function RepublicWater() {
   const { t } = useTranslation()
   const [region, setRegion] = useState('')
   const [period, setPeriod] = usePeriod()
-  const { data, error, reload } = usePoll(`/api/republic/water?period=${period}${region ? `&region_id=${region}` : ''}`, 30000)
+  const [mode, setMode] = useMode()
+  const { data, error, reload } = usePoll(`/api/republic/water?period=${period}&mode=${mode}${region ? `&region_id=${region}` : ''}`, 30000)
   const hist = period === 'july'
   const el = useRef(null)
   const map = useRef(null)
@@ -47,7 +49,7 @@ export default function RepublicWater() {
 
   useEffect(() => {
     if (!data || !map.current) return
-    const next = JSON.stringify(data.districts) + t('water.index') + region
+    const next = JSON.stringify(data.districts) + t('water.index') + region + data.mode
     if (next === sig.current) return // o'zgarmasa qayta chizilmaydi (ochiq oyna yopilmasin)
     sig.current = next
     layer.current.clearLayers()
@@ -71,6 +73,7 @@ export default function RepublicWater() {
         <h1 className="flex items-center gap-2 text-2xl"><Droplets className="text-brand" />{t('water.title')}</h1>
         <div className="flex flex-wrap items-center gap-3">
         <PeriodSwitch value={period} onChange={setPeriod} />
+        <ModeSwitch value={mode} onChange={setMode} />
         <select className="input !w-auto" value={region} onChange={(e) => setRegion(e.target.value)} aria-label={t('water.region')}>
           <option value="">{t('water.allRegions')}</option>
           {data?.regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
@@ -114,8 +117,8 @@ export default function RepublicWater() {
 
           <div className="card">
             <h2 className="text-lg">{t('water.recs')}</h2>
-            <p className="mt-1 text-xs text-muted">{t('water.recNote')}</p>
-            {!data ? <Skeleton className="mt-4 h-32" /> : data.recommendations.length === 0 ? <p className="mt-4 text-sm text-muted">{t('water.noRecs')}</p> : (
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">{t('water.recNote')}<DemoLimit /></p>
+            {!data ? <Skeleton className="mt-4 h-32" /> : data.recommendations.length === 0 ? <p className="mt-4 text-sm text-muted">{t(mode === 'natural' ? 'water.recsNatural' : 'water.noRecs')}</p> : (
               <ul className="mt-3 space-y-3">
                 {data.recommendations.map((r) => (
                   <li key={`${r.from_id}-${r.to_id}`} className="rounded-xl bg-primary-light/60 p-3 text-sm dark:bg-primary/10">
