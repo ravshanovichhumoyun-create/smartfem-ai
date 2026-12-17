@@ -8,6 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <script>
+      // Qorong'i rejimni sahifa chizilishidan oldin qo'yadi (yonib ketmasligi uchun)
+      try {
+        var m = localStorage.getItem('agro_theme') || 'system';
+        if (m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        document.documentElement.lang = localStorage.getItem('agro_lang') || 'uz';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

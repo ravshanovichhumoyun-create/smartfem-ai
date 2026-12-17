@@ -23,8 +23,8 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/farmer" element={<RequireRole role="FARMER"><Farmer /></RequireRole>} />
-        <Route path="/district" element={<RequireRole role="DISTRICT"><ComingSoon title="Tuman paneli" /></RequireRole>} />
-        <Route path="/republic" element={<RequireRole role="REPUBLIC"><ComingSoon title="Respublika paneli" /></RequireRole>} />
+        <Route path="/district" element={<RequireRole role="DISTRICT"><ComingSoon title="panel.district" /></RequireRole>} />
+        <Route path="/republic" element={<RequireRole role="REPUBLIC"><ComingSoon title="panel.republic" /></RequireRole>} />
         <Route path="*" element={<Landing />} />
       </Routes>
     </>

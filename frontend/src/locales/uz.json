@@ -1,0 +1,124 @@
+{
+  "common": {
+    "som": "so'm", "ga": "ga", "ton": "t", "save": "Saqlash", "cancel": "Bekor", "close": "Yopish", "edit": "Tahrirlash",
+    "delete": "O'chirish", "optional": "Ixtiyoriy", "choose": "Tanlang", "date": "Sana", "field": "Dala", "saving": "Saqlanmoqda..."
+  },
+  "months": ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"],
+  "monthLong": "{{year}}-yil, {{month}}",
+  "nav": { "today": "Bugun", "works": "Ishlar", "money": "Xarajat", "staff": "Xodimlar", "doctor": "Diagnoz", "deals": "Chegirma", "report": "Hisobot", "profile": "Profil" },
+  "panel": { "logout": "Chiqish", "collapse": "Menyuni yig'ish", "soon": "Tez orada.", "district": "Tuman paneli", "republic": "Respublika paneli", "openProfile": "Profilni ochish" },
+  "landing": {
+    "heroTitle": "Fermer gapiradi, dala yoziladi",
+    "heroText": "Ovoz va rasm — Telegramda. Natija — panelda.",
+    "login": "Kirish", "bot": "Telegram bot",
+    "problem": "Muammo",
+    "p1": "Hosil zararkunanda va kasallik tufayli yo'qoladi (FAO)",
+    "p2": "Suv taqchilligi o'sishi kutilmoqda (Qishloq xo'jaligi vaziri, 2025)",
+    "p3": "Qishloq xo'jaligida band odamlar", "mln": "mln",
+    "solution": "Yechim",
+    "voiceTitle": "Ovoz bilan qayd", "voiceText": "Ishni aytasiz, tizim yozadi.",
+    "doctorTitle": "AI o'simlik doktori", "doctorText": "Rasm yuboring, diagnoz oling.",
+    "monitorTitle": "Davlat uchun monitoring", "monitorText": "Real vaqtda, moliyasiz.",
+    "how": "Qanday ishlaydi", "step": "{{n}}-qadam",
+    "s1": "Botga yuboring", "s2": "AI tushunadi", "s3": "Hisobot tayyor",
+    "agro": "Hisobotni Agroportalga tayyor holda beradi — fermer ikki marta yozmaydi.",
+    "f1": "Ovozli ish qaydi", "f2": "Rasm bo'yicha diagnoz", "f3": "Ertalabki ob-havo va sug'orish", "f4": "Do'konlardan chegirma",
+    "openBot": "Botni ochish", "scan": "Skanerlang"
+  },
+  "footer": {
+    "tagline": "Fermer ovoz yuboradi, davlat real vaqtda ko'radi.", "links": "Havolalar", "home": "Bosh sahifa", "login": "Kirish",
+    "bot": "Telegram bot", "help": "Yordam xizmati", "call": "Call-markaz: +998 (00) 000-00-00 (demo)",
+    "telegram": "Telegram: @agro_platforma_uz_bot", "email": "Email: support@agro.demo", "copy": "© 2026 Agro Platforma — startap prototipi"
+  },
+  "auth": {
+    "login": "Kirish", "expired": "Sessiya tugadi. Qaytadan kiring.", "tabFarmer": "Fermer", "tabStaff": "Davlat xodimi",
+    "code": "Tasdiqlash kodi", "remember": "Meni eslab qol", "changePhone": "Raqamni o'zgartirish", "phone": "Telefon raqam",
+    "needBot": "Avval botimizga kiring.", "openBot": "Botni ochish", "register": "Ro'yxatdan o'tish", "getCode": "Kod olish",
+    "email": "Email", "password": "Parol", "oneId": "OneID orqali kirish", "oneIdText": "Davlat bilan kelishuvdan keyin ulanadi.",
+    "understood": "Tushunarli", "newHere": "Yangimisiz?", "haveAccount": "Akkaunt bormi?", "done": "Tayyor", "loginPage": "Kirish sahifasi",
+    "fullName": "Ism familiya", "farm": "Xo'jalik nomi", "region": "Viloyat", "district": "Tuman", "type": "Turi"
+  },
+  "today": {
+    "irrigation": "Sug'orish", "noWeather": "Ob-havo hozircha olinmadi.", "todayWorks": "Bugungi ishlar", "fields": "Dalalar",
+    "myFields": "Dalalarim", "noFields": "Hali dalalar yo'q. Botga ovoz yuboring.", "lastWorks": "Oxirgi ishlar"
+  },
+  "advice": {
+    "rain": "Ertaga yomg'ir kutilmoqda (~{{mm}} mm), bugun sug'ormang — suv va pul tejaysiz.",
+    "heat": "Bugun {{t}}°C gacha issiq. Kechqurun yoki erta tongda sug'oring — bug'lanish kamroq.",
+    "frost": "Kechasi {{t}}°C gacha sovuq. Ko'chatlarni yoping, sug'orishni kunning iliq paytida qiling.",
+    "normal": "Yomg'ir kutilmayapti: sug'orishni odatdagi jadval bo'yicha, erta tongda qiling.",
+    "unknown": "Ob-havo ma'lumoti hozir yo'q. Sug'orishdan oldin tuproq namligini qo'lda tekshiring."
+  },
+  "weather": {
+    "Ochiq osmon": "Ochiq osmon", "Asosan ochiq": "Asosan ochiq", "Qisman bulutli": "Qisman bulutli", "Bulutli": "Bulutli",
+    "Tumanli havo": "Tumanli havo", "Mayda yomg'ir": "Mayda yomg'ir", "Muzli yomg'ir": "Muzli yomg'ir", "Yengil yomg'ir": "Yengil yomg'ir",
+    "Yomg'ir": "Yomg'ir", "Kuchli yomg'ir": "Kuchli yomg'ir", "Yengil qor": "Yengil qor", "Qor": "Qor", "Kuchli qor": "Kuchli qor",
+    "Qor donachalari": "Qor donachalari", "Jala": "Jala", "Kuchli jala": "Kuchli jala", "Qor yog'adi": "Qor yog'adi",
+    "Momaqaldiroq": "Momaqaldiroq", "Do'l bilan momaqaldiroq": "Do'l bilan momaqaldiroq", "Noma'lum": "Noma'lum"
+  },
+  "works": { "title": "Oxirgi ishlar", "add": "Ish qo'shish", "empty": "Hali ishlar yo'q. Botga ovoz yuboring." },
+  "workForm": {
+    "title": "Ish qo'shish", "unspecified": "Ko'rsatilmagan", "type": "Ish turi", "cost": "Xarajat, so'm", "qty": "Miqdor", "unit": "Birlik",
+    "what": "Nima qilindi", "placeholder": "Masalan: 2-dala sug'orildi"
+  },
+  "expenses": {
+    "title": "Xarajatlar", "add": "Xarajat qo'shish", "expense": "Xarajat", "income": "Daromad", "balance": "Qoldiq",
+    "byMonth": "Oylar bo'yicha", "empty": "Hali xarajatlar yo'q. Botga ovoz yuboring.", "byCategory": "Xarajat turlari", "recent": "Oxirgi yozuvlar"
+  },
+  "expenseForm": { "title": "Xarajat qo'shish", "category": "Kategoriya", "amount": "Summa, so'm", "note": "Izoh", "amountError": "Summani kiriting (0 dan katta)." },
+  "doctor": {
+    "title": "O'simlik doktori", "choose": "Rasm tanlang", "fieldOpt": "Dala (ixtiyoriy)", "analyze": "Tahlil qilish",
+    "analyzing": "⏳ Tahlil qilinyapti...", "history": "Tarix", "empty": "Hali diagnozlar yo'q. Botga rasm yuboring.",
+    "confidence": "{{p}} ishonch", "escalate": "Agronomga yuborish tavsiya etiladi."
+  },
+  "severity": { "low": "past", "medium": "o'rta", "high": "yuqori" },
+  "deals": { "title": "Chegirmalar", "empty": "Hozircha chegirmalar yo'q." },
+  "reports": {
+    "title": "Oylik hisobot", "create": "Hisobot yaratish", "empty": "Hali hisobotlar yo'q.", "fields": "Dalalar", "area": "Maydon, ga",
+    "works": "Ishlar", "submit": "Tasdiqlash va yuborish", "export": "Agroportal · {{format}}"
+  },
+  "reportStatus": { "draft": "Qoralama", "submitted": "Yuborilgan", "approved": "Tasdiqlangan", "returned": "Qaytarilgan" },
+  "staff": {
+    "title": "Xodimlar", "add": "Xodim qo'shish", "count": "Xodimlar", "payroll": "Oylik fond", "paid": "Shu oyda to'langan",
+    "unpaid": "To'lanmagan qoldi", "empty": "Hali xodimlar yo'q. Birinchisini qo'shing.", "inactive": "Faol emas", "paidBadge": "To'langan",
+    "unpaidBadge": "To'lanmagan", "hired": "Ishga kirgan: {{date}}", "perMonth": "/ oy", "payments": "To'lovlar:", "pay": "Oylik to'lash",
+    "edit": "Tahrirlash", "deactivate": "Faol emas", "reactivate": "Qayta faollashtirish", "editTitle": "Xodimni tahrirlash",
+    "fullName": "Ism-familiya", "phone": "Telefon", "position": "Lavozim", "salary": "Oylik maosh, so'm", "hiredAt": "Ishga kirgan sana",
+    "payTitle": "Oylik to'lash", "amount": "Summa, so'm", "payNote": "Xarajatlaringizga \"ish haqi\" bo'lib yoziladi.", "payBtn": "To'lash",
+    "offTitle": "Faol emas qilinsinmi?", "offText": "{{name}} oylik fondidan chiqadi. To'lov tarixi saqlanadi, istasangiz qayta faollashtirasiz.",
+    "offYes": "Ha, faol emas"
+  },
+  "profile": {
+    "title": "Profil", "personal": "Shaxsiy ma'lumot", "fullName": "Ism-familiya", "phone": "Telefon", "farm": "Xo'jalik nomi",
+    "region": "Viloyat", "district": "Tuman", "type": "Turi", "editBtn": "Tahrirlash", "editTitle": "Profilni tahrirlash",
+    "phoneNote": "Telefon raqam kirish uchun ishlatiladi, uni o'zgartirib bo'lmaydi.",
+    "telegram": "Telegram", "linked": "Ulangan", "notLinked": "Ulanmagan", "connect": "Botni ochish",
+    "fieldsTitle": "Dalalarim", "addField": "Dala qo'shish", "editField": "Dalani tahrirlash", "newField": "Yangi dala", "fieldName": "Dala nomi",
+    "crop": "Ekin", "areaHa": "Maydon, ga", "stage": "Bosqich", "noStage": "Ko'rsatilmagan", "deleteTitle": "Dala o'chirilsinmi?",
+    "deleteText": "{{name}} o'chiriladi. Unga bog'liq ishlar va diagnozlar saqlanadi.", "total": "Jami: {{area}} ga", "noFields": "Hali dalalar yo'q."
+  },
+  "settings": {
+    "title": "Sozlamalar", "language": "Til", "theme": "Rejim", "light": "Yorug'", "dark": "Qorong'i", "system": "Tizim bo'yicha",
+    "morning": "Ertalabki xabar (07:00)", "morningText": "Har kuni ob-havo va sug'orish maslahati Telegramda.",
+    "morningNeedsBot": "Xabar kelishi uchun Telegramni ulang."
+  },
+  "workType": {
+    "sug'orish": "sug'orish", "o'g'itlash": "o'g'itlash", "dorilash": "dorilash", "kultivatsiya": "kultivatsiya", "o'toq qilish": "o'toq qilish",
+    "ekish": "ekish", "hosil yig'ish": "hosil yig'ish", "boshqa": "boshqa"
+  },
+  "category": {
+    "o'g'it": "o'g'it", "dori": "dori", "urug'": "urug'", "yoqilg'i": "yoqilg'i", "texnika": "texnika", "ish haqi": "ish haqi", "boshqa": "boshqa",
+    "ehtiyot qism": "ehtiyot qism", "transport": "transport", "elektr energiyasi": "elektr energiyasi",
+    "sug'orish": "sug'orish", "o'g'itlash": "o'g'itlash", "dorilash": "dorilash", "kultivatsiya": "kultivatsiya", "o'toq qilish": "o'toq qilish",
+    "ekish": "ekish", "hosil yig'ish": "hosil yig'ish"
+  },
+  "source": { "voice": "Ovoz", "text": "Matn", "web": "Sayt" },
+  "stage": { "ekishga tayyorgarlik": "ekishga tayyorgarlik", "o'sish": "o'sish", "gullash": "gullash", "hosil pishishi": "hosil pishishi" },
+  "position": { "traktorchi": "traktorchi", "ishchi": "ishchi", "qorovul": "qorovul", "haydovchi": "haydovchi", "agronom": "agronom", "sug'orishchi": "sug'orishchi" },
+  "producer": { "fermer": "fermer", "dehqon xo'jaligi": "dehqon xo'jaligi", "tomorqa": "tomorqa" },
+  "crop": {
+    "paxta": "paxta", "bug'doy": "bug'doy", "piyoz": "piyoz", "sabzi": "sabzi", "pomidor": "pomidor", "kartoshka": "kartoshka",
+    "bodring": "bodring", "uzum": "uzum", "olma": "olma"
+  },
+  "unit": { "kg": "kg", "litr": "litr", "m³": "m³", "ga": "ga", "soat": "soat", "kishi-kun": "kishi-kun", "dona": "dona" }
+}

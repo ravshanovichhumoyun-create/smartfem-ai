@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Send } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import Logo from '../components/Logo'
+import LangSwitch from '../components/LangSwitch'
 import Modal from '../components/Modal'
 import Reveal from '../components/Reveal'
 import { ErrorNote } from '../components/ui'
@@ -10,6 +12,7 @@ import { useAuth } from '../auth'
 
 /** Fermer: telefon -> Telegram kodi. */
 function FarmerForm({ onDone }) {
+  const { t } = useTranslation()
   const [phone, setPhone] = useState('+998')
   const [code, setCode] = useState('')
   const [remember, setRemember] = useState(true)
@@ -35,43 +38,44 @@ function FarmerForm({ onDone }) {
       <form onSubmit={verify} className="space-y-4">
         <p className="text-sm text-muted">{info.message}</p>
         <div>
-          <label className="label" htmlFor="code">Tasdiqlash kodi</label>
+          <label className="label" htmlFor="code">{t('auth.code')}</label>
           <input id="code" className="input text-center text-xl tracking-[0.4em]" inputMode="numeric" maxLength={6} autoFocus
             value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" />
         </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Meni eslab qol</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> {t('auth.remember')}</label>
         <ErrorNote text={error} />
-        <button className="btn-primary w-full" disabled={busy || code.length !== 6}>Kirish</button>
-        <button type="button" className="w-full text-sm text-muted" onClick={() => { setStep('phone'); setCode(''); setInfo(null) }}>Raqamni o'zgartirish</button>
+        <button className="btn-primary w-full" disabled={busy || code.length !== 6}>{t('auth.login')}</button>
+        <button type="button" className="w-full text-sm text-muted" onClick={() => { setStep('phone'); setCode(''); setInfo(null) }}>{t('auth.changePhone')}</button>
       </form>
     )
   }
   return (
     <form onSubmit={requestCode} className="space-y-4">
       <div>
-        <label className="label" htmlFor="phone">Telefon raqam</label>
+        <label className="label" htmlFor="phone">{t('auth.phone')}</label>
         <input id="phone" className="input" type="tel" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+998 90 123 45 67" />
       </div>
       <ErrorNote text={error} />
       {info?.status === 'need_bot' && (
         <div className="space-y-3 rounded-xl bg-primary-light p-4 text-sm">
-          <p>Avval botimizga kiring.</p>
-          <a className="btn-primary" href={info.bot_url} target="_blank" rel="noreferrer"><Send size={16} /> Botni ochish</a>
+          <p>{t('auth.needBot')}</p>
+          <a className="btn-primary" href={info.bot_url} target="_blank" rel="noreferrer"><Send size={16} /> {t('auth.openBot')}</a>
         </div>
       )}
       {info?.status === 'not_registered' && (
         <div className="space-y-3 rounded-xl bg-primary-light p-4 text-sm">
           <p>{info.message}</p>
-          <Link className="btn-primary" to="/register">Ro'yxatdan o'tish</Link>
+          <Link className="btn-primary" to="/register">{t('auth.register')}</Link>
         </div>
       )}
-      <button className="btn-primary w-full" disabled={busy || phone.length < 9}>Kod olish</button>
+      <button className="btn-primary w-full" disabled={busy || phone.length < 9}>{t('auth.getCode')}</button>
     </form>
   )
 }
 
 /** Davlat xodimi: email + parol. */
 function StaffForm({ onDone }) {
+  const { t } = useTranslation()
   const [form, setForm] = useState({ email: '', password: '', remember_me: false })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -84,16 +88,17 @@ function StaffForm({ onDone }) {
   }
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div><label className="label" htmlFor="email">Email</label><input id="email" className="input" type="email" autoFocus value={form.email} onChange={set('email')} /></div>
-      <div><label className="label" htmlFor="pw">Parol</label><input id="pw" className="input" type="password" value={form.password} onChange={set('password')} /></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.remember_me} onChange={set('remember_me')} /> Meni eslab qol</label>
+      <div><label className="label" htmlFor="email">{t('auth.email')}</label><input id="email" className="input" type="email" autoFocus value={form.email} onChange={set('email')} /></div>
+      <div><label className="label" htmlFor="pw">{t('auth.password')}</label><input id="pw" className="input" type="password" value={form.password} onChange={set('password')} /></div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.remember_me} onChange={set('remember_me')} /> {t('auth.remember')}</label>
       <ErrorNote text={error} />
-      <button className="btn-primary w-full" disabled={busy || !form.email || !form.password}>Kirish</button>
+      <button className="btn-primary w-full" disabled={busy || !form.email || !form.password}>{t('auth.login')}</button>
     </form>
   )
 }
 
 export default function Login() {
+  const { t } = useTranslation()
   const [tab, setTab] = useState('farmer')
   const [oneId, setOneId] = useState(false)
   const [params] = useSearchParams()
@@ -111,21 +116,21 @@ export default function Login() {
   return (
     <div className="grid min-h-screen place-items-center px-4 py-10">
       <Reveal inView={false} className="w-full max-w-md space-y-6">
-        <div className="text-center"><Logo /></div>
+        <div className="flex items-center justify-between gap-3"><Logo /><LangSwitch /></div>
         <div className="card space-y-5">
-          <h1 className="text-2xl">Kirish</h1>
-          {params.get('expired') && <p className="rounded-xl bg-warn/15 px-4 py-3 text-sm">Sessiya tugadi. Qaytadan kiring.</p>}
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-black/5 p-1 text-sm font-semibold">
-            {[['farmer', 'Fermer'], ['staff', 'Davlat xodimi']].map(([id, label]) => (
+          <h1 className="text-2xl">{t('auth.login')}</h1>
+          {params.get('expired') && <p className="rounded-xl bg-warn/15 px-4 py-3 text-sm">{t('auth.expired')}</p>}
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-ink/5 p-1 text-sm font-semibold">
+            {[['farmer', t('auth.tabFarmer')], ['staff', t('auth.tabStaff')]].map(([id, label]) => (
               <button key={id} onClick={() => setTab(id)} className={`rounded-lg py-2 transition ${tab === id ? 'bg-surface shadow-sm' : 'text-muted'}`}>{label}</button>
             ))}
           </div>
           {tab === 'farmer' ? <FarmerForm onDone={done} /> : <StaffForm onDone={done} />}
-          <button className="btn-ghost w-full" onClick={() => setOneId(true)}>OneID orqali kirish</button>
+          <button className="btn-ghost w-full" onClick={() => setOneId(true)}>{t('auth.oneId')}</button>
         </div>
-        <p className="text-center text-sm text-muted">Yangimisiz? <Link to="/register" className="font-semibold text-primary">Ro'yxatdan o'tish</Link></p>
+        <p className="text-center text-sm text-muted">{t('auth.newHere')} <Link to="/register" className="font-semibold text-brand">{t('auth.register')}</Link></p>
       </Reveal>
-      {oneId && <Modal title="OneID orqali kirish" onClose={() => setOneId(false)}>Davlat bilan kelishuvdan keyin ulanadi.</Modal>}
+      {oneId && <Modal title={t('auth.oneId')} onClose={() => setOneId(false)}>{t('auth.oneIdText')}</Modal>}
     </div>
   )
 }

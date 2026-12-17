@@ -42,6 +42,7 @@ class Farmer(Base):
     producer_type: Mapped[str] = mapped_column(String(50), default="fermer")
     total_area_ha: Mapped[float] = mapped_column(default=0)
     status: Mapped[str] = mapped_column(String(10), default="green")
+    morning_enabled: Mapped[bool] = mapped_column(default=True, server_default="1")  # 07:00 ertalabki xabar
 
     district: Mapped[District] = relationship()
     fields: Mapped[list["Field"]] = relationship(order_by="Field.id")

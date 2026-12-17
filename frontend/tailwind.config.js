@@ -1,15 +1,20 @@
-/** Ranglar CLAUDE.md 9.1 bo'yicha */
+/** Ranglar CLAUDE.md 9.1 bo'yicha. Yorug' va qorong'i qiymatlar CSS o'zgaruvchilarda (src/index.css). */
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`
+
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: '#1F7A4D', light: '#E8F5EE' },
+        primary: { DEFAULT: '#1F7A4D', light: v('primary-light') },
+        brand: v('brand'), // yashil matn: qorong'i rejimda ochroq
         accent: '#F2A93B',
-        bg: '#F7F8F6',
-        surface: '#FFFFFF',
-        text: '#1C2421',
-        muted: '#6B7570',
+        bg: v('bg'),
+        surface: v('surface'),
+        text: v('text'),
+        muted: v('muted'),
+        ink: v('ink'), // yupqa chiziq va fon qatlamlari (yorug'da qora, qorong'ida oq)
         ok: '#22A06B',
         warn: '#E8A317',
         bad: '#D64545',

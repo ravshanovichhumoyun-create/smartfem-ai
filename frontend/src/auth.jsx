@@ -9,6 +9,7 @@ export const useAuth = () => useContext(AuthContext)
 export function AuthProvider({ children }) {
   const [auth, setAuthState] = useState(getAuth())
   const [me, setMe] = useState(null)
+  const reloadMe = () => api.get('/api/auth/me').then(setMe).catch(() => {})
 
   useEffect(() => {
     setMe(null)
@@ -16,7 +17,7 @@ export function AuthProvider({ children }) {
   }, [auth])
 
   const logout = () => { clearAuth(); setAuthState(null); location.assign('/login') }
-  return <AuthContext.Provider value={{ auth, me, setAuthState, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ auth, me, reloadMe, setAuthState, logout }}>{children}</AuthContext.Provider>
 }
 
 /** Faqat kerakli rol kira oladi; aks holda /login yoki o'z paneliga. */

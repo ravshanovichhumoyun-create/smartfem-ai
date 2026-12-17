@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
+import { tr } from '../../i18n'
 import { usePoll } from '../../hooks'
 import FormModal, { Row, todayStr } from '../../components/FormModal'
 import { ErrorNote } from '../../components/ui'
@@ -9,6 +11,7 @@ const UNITS = ['kg', 'litr', 'm³', 'ga', 'soat', 'kishi-kun', 'dona']
 
 /** "+ Ish qo'shish" formasi: /api/activities orqali saqlanadi. Xarajat yozilsa, moliyaga ham tushadi. */
 export default function WorkForm({ id, onClose, onSaved }) {
+  const { t } = useTranslation()
   const { data: fields } = usePoll(`/api/farmers/${id}/fields`, 60000)
   const [f, setF] = useState({ date: todayStr(), field_id: '', type: TYPES[0], description: '', quantity: '', unit: 'kg', cost: '' })
   const [err, setErr] = useState('')
@@ -29,28 +32,28 @@ export default function WorkForm({ id, onClose, onSaved }) {
   }
 
   return (
-    <FormModal title="Ish qo'shish" onClose={onClose}>
+    <FormModal title={t('workForm.title')} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Row label="Sana"><input type="date" className="input" required max={todayStr()} value={f.date} onChange={set('date')} /></Row>
-          <Row label="Dala">
+          <Row label={t('common.date')}><input type="date" className="input" required max={todayStr()} value={f.date} onChange={set('date')} /></Row>
+          <Row label={t('common.field')}>
             <select className="input" value={f.field_id} onChange={set('field_id')}>
-              <option value="">Ko'rsatilmagan</option>
-              {fields?.map((d) => <option key={d.id} value={d.id}>{d.name} · {d.crop}</option>)}
+              <option value="">{t('workForm.unspecified')}</option>
+              {fields?.map((d) => <option key={d.id} value={d.id}>{d.name} · {tr('crop', d.crop)}</option>)}
             </select>
           </Row>
-          <Row label="Ish turi">
-            <select className="input" value={f.type} onChange={set('type')}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+          <Row label={t('workForm.type')}>
+            <select className="input" value={f.type} onChange={set('type')}>{TYPES.map((x) => <option key={x} value={x}>{tr('workType', x)}</option>)}</select>
           </Row>
-          <Row label="Xarajat, so'm"><input type="number" inputMode="numeric" min="0" step="1" className="input" placeholder="Ixtiyoriy" value={f.cost} onChange={set('cost')} /></Row>
-          <Row label="Miqdor"><input type="number" inputMode="decimal" min="0" step="any" className="input" placeholder="Ixtiyoriy" value={f.quantity} onChange={set('quantity')} /></Row>
-          <Row label="Birlik">
-            <select className="input" value={f.unit} onChange={set('unit')} disabled={f.quantity === ''}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select>
+          <Row label={t('workForm.cost')}><input type="number" inputMode="numeric" min="0" step="1" className="input" placeholder={t('common.optional')} value={f.cost} onChange={set('cost')} /></Row>
+          <Row label={t('workForm.qty')}><input type="number" inputMode="decimal" min="0" step="any" className="input" placeholder={t('common.optional')} value={f.quantity} onChange={set('quantity')} /></Row>
+          <Row label={t('workForm.unit')}>
+            <select className="input" value={f.unit} onChange={set('unit')} disabled={f.quantity === ''}>{UNITS.map((u) => <option key={u} value={u}>{tr('unit', u)}</option>)}</select>
           </Row>
         </div>
-        <Row label="Nima qilindi"><input className="input" required maxLength={500} placeholder="Masalan: 2-dala sug'orildi" value={f.description} onChange={set('description')} /></Row>
+        <Row label={t('workForm.what')}><input className="input" required maxLength={500} placeholder={t('workForm.placeholder')} value={f.description} onChange={set('description')} /></Row>
         <ErrorNote text={err} />
-        <button className="btn-primary w-full" disabled={busy}>Saqlash</button>
+        <button className="btn-primary w-full" disabled={busy}>{t('common.save')}</button>
       </form>
     </FormModal>
   )

@@ -4,14 +4,22 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select, text
 from sqlalchemy.orm import Session
 
 from app.db import Base, engine, get_db
 from app.models import Farmer
 from app import config
-from app.routers import ai, auth, bot, diagnoses, farmer_data, farmers, locations, reports, today, workers
+from app.routers import ai, auth, bot, diagnoses, farmer_data, farmers, locations, profile, reports, today, workers
 from app.services.gemini import AIError
+
+
+def add_missing_columns() -> None:
+    """Eski bazaga yangi ustunlarni qo'shadi (create_all mavjud jadvalni o'zgartirmaydi)."""
+    columns = {c["name"] for c in inspect(engine).get_columns("farmers")}
+    if "morning_enabled" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE farmers ADD COLUMN morning_enabled BOOLEAN NOT NULL DEFAULT 1"))
 
 
 @asynccontextmanager
@@ -19,6 +27,7 @@ async def lifespan(_app: FastAPI):
     """Server yonganda JWT kalitini tekshiradi va yetishmayotgan jadvallarni yaratadi."""
     config.jwt_secret()
     Base.metadata.create_all(engine)
+    add_missing_columns()
     yield
 
 
@@ -26,6 +35,7 @@ app = FastAPI(title="Agro Platforma API", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(bot.router)
 app.include_router(locations.router)
+app.include_router(profile.router)  # farmers'dan oldin: /farmers/me
 app.include_router(farmers.router)
 app.include_router(ai.router)
 app.include_router(farmer_data.router)

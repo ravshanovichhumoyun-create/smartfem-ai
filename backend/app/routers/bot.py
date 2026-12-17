@@ -51,6 +51,6 @@ class BotFarmerOut(BaseModel):
 
 @router.get("/bot/farmers", response_model=list[BotFarmerOut])
 def linked_farmers(db: Session = Depends(get_db)):
-    """Telegramga ulangan fermerlar: bot har kuni ertalab shularga xabar yozadi. Faqat id va ism, boshqa narsa yo'q."""
-    farmers = db.scalars(select(Farmer).where(Farmer.telegram_id.is_not(None)).order_by(Farmer.id))
+    """Telegramga ulangan fermerlar: bot har kuni ertalab shularga xabar yozadi (xabarni o'chirib qo'yganlar kirmaydi). Faqat id va ism, boshqa narsa yo'q."""
+    farmers = db.scalars(select(Farmer).where(Farmer.telegram_id.is_not(None), Farmer.morning_enabled.is_(True)).order_by(Farmer.id))
     return [BotFarmerOut(farmer_id=f.id, telegram_id=f.telegram_id, full_name=f.full_name) for f in farmers]

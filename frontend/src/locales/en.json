@@ -1,0 +1,124 @@
+{
+  "common": {
+    "som": "UZS", "ga": "ha", "ton": "t", "save": "Save", "cancel": "Cancel", "close": "Close", "edit": "Edit",
+    "delete": "Delete", "optional": "Optional", "choose": "Choose", "date": "Date", "field": "Field", "saving": "Saving..."
+  },
+  "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  "monthLong": "{{month}} {{year}}",
+  "nav": { "today": "Today", "works": "Work", "money": "Expenses", "staff": "Staff", "doctor": "Diagnosis", "deals": "Deals", "report": "Report", "profile": "Profile" },
+  "panel": { "logout": "Log out", "collapse": "Collapse menu", "soon": "Coming soon.", "district": "District panel", "republic": "Republic panel", "openProfile": "Open profile" },
+  "landing": {
+    "heroTitle": "The farmer speaks, the field is recorded",
+    "heroText": "Voice and photos in Telegram. Results in the dashboard.",
+    "login": "Log in", "bot": "Telegram bot",
+    "problem": "The problem",
+    "p1": "Crops lost to pests and disease (FAO)",
+    "p2": "Water scarcity is expected to grow (Minister of Agriculture, 2025)",
+    "p3": "People employed in agriculture", "mln": "million",
+    "solution": "The solution",
+    "voiceTitle": "Voice logging", "voiceText": "You speak, the system writes it down.",
+    "doctorTitle": "AI plant doctor", "doctorText": "Send a photo, get a diagnosis.",
+    "monitorTitle": "Monitoring for government", "monitorText": "In real time, without finances.",
+    "how": "How it works", "step": "Step {{n}}",
+    "s1": "Send to the bot", "s2": "AI understands", "s3": "Report is ready",
+    "agro": "Reports are ready for Agroportal — farmers never write twice.",
+    "f1": "Voice work log", "f2": "Photo diagnosis", "f3": "Morning weather and irrigation", "f4": "Shop discounts",
+    "openBot": "Open the bot", "scan": "Scan me"
+  },
+  "footer": {
+    "tagline": "Farmers send a voice note, government sees it in real time.", "links": "Links", "home": "Home", "login": "Log in",
+    "bot": "Telegram bot", "help": "Support", "call": "Call center: +998 (00) 000-00-00 (demo)",
+    "telegram": "Telegram: @agro_platforma_uz_bot", "email": "Email: support@agro.demo", "copy": "© 2026 Agro Platforma — startup prototype"
+  },
+  "auth": {
+    "login": "Log in", "expired": "Session expired. Please log in again.", "tabFarmer": "Farmer", "tabStaff": "Government staff",
+    "code": "Verification code", "remember": "Remember me", "changePhone": "Change number", "phone": "Phone number",
+    "needBot": "Please open our bot first.", "openBot": "Open the bot", "register": "Sign up", "getCode": "Get code",
+    "email": "Email", "password": "Password", "oneId": "Log in with OneID", "oneIdText": "Will be connected after agreement with the government.",
+    "understood": "Got it", "newHere": "New here?", "haveAccount": "Already have an account?", "done": "Done", "loginPage": "Log in page",
+    "fullName": "Full name", "farm": "Farm name", "region": "Region", "district": "District", "type": "Type"
+  },
+  "today": {
+    "irrigation": "Irrigation", "noWeather": "Weather is not available yet.", "todayWorks": "Today's work", "fields": "Fields",
+    "myFields": "My fields", "noFields": "No fields yet. Send a voice message to the bot.", "lastWorks": "Recent work"
+  },
+  "advice": {
+    "rain": "Rain is expected tomorrow (~{{mm}} mm), don't water today — you'll save water and money.",
+    "heat": "Up to {{t}}°C today. Water in the evening or early morning — less evaporation.",
+    "frost": "Down to {{t}}°C tonight. Cover seedlings and water during the warm part of the day.",
+    "normal": "No rain expected: water on your usual schedule, early in the morning.",
+    "unknown": "No weather data right now. Check soil moisture by hand before watering."
+  },
+  "weather": {
+    "Ochiq osmon": "Clear sky", "Asosan ochiq": "Mostly clear", "Qisman bulutli": "Partly cloudy", "Bulutli": "Cloudy",
+    "Tumanli havo": "Fog", "Mayda yomg'ir": "Drizzle", "Muzli yomg'ir": "Freezing rain", "Yengil yomg'ir": "Light rain",
+    "Yomg'ir": "Rain", "Kuchli yomg'ir": "Heavy rain", "Yengil qor": "Light snow", "Qor": "Snow", "Kuchli qor": "Heavy snow",
+    "Qor donachalari": "Snow grains", "Jala": "Showers", "Kuchli jala": "Heavy showers", "Qor yog'adi": "Snow showers",
+    "Momaqaldiroq": "Thunderstorm", "Do'l bilan momaqaldiroq": "Thunderstorm with hail", "Noma'lum": "Unknown"
+  },
+  "works": { "title": "Recent work", "add": "Add work", "empty": "No work logged yet. Send a voice message to the bot." },
+  "workForm": {
+    "title": "Add work", "unspecified": "Not specified", "type": "Type of work", "cost": "Cost, UZS", "qty": "Quantity", "unit": "Unit",
+    "what": "What was done", "placeholder": "E.g.: field 2 was irrigated"
+  },
+  "expenses": {
+    "title": "Expenses", "add": "Add expense", "expense": "Expenses", "income": "Income", "balance": "Balance",
+    "byMonth": "By month", "empty": "No expenses yet. Send a voice message to the bot.", "byCategory": "Expense categories", "recent": "Recent entries"
+  },
+  "expenseForm": { "title": "Add expense", "category": "Category", "amount": "Amount, UZS", "note": "Note", "amountError": "Enter an amount (greater than 0)." },
+  "doctor": {
+    "title": "Plant doctor", "choose": "Choose a photo", "fieldOpt": "Field (optional)", "analyze": "Analyze",
+    "analyzing": "⏳ Analyzing...", "history": "History", "empty": "No diagnoses yet. Send a photo to the bot.",
+    "confidence": "{{p}} confidence", "escalate": "Consulting an agronomist is recommended."
+  },
+  "severity": { "low": "low", "medium": "medium", "high": "high" },
+  "deals": { "title": "Deals", "empty": "No deals yet." },
+  "reports": {
+    "title": "Monthly report", "create": "Create report", "empty": "No reports yet.", "fields": "Fields", "area": "Area, ha",
+    "works": "Work", "submit": "Confirm and submit", "export": "Agroportal · {{format}}"
+  },
+  "reportStatus": { "draft": "Draft", "submitted": "Submitted", "approved": "Approved", "returned": "Returned" },
+  "staff": {
+    "title": "Staff", "add": "Add worker", "count": "Workers", "payroll": "Monthly payroll", "paid": "Paid this month",
+    "unpaid": "Still unpaid", "empty": "No workers yet. Add the first one.", "inactive": "Inactive", "paidBadge": "Paid",
+    "unpaidBadge": "Unpaid", "hired": "Hired: {{date}}", "perMonth": "/ month", "payments": "Payments:", "pay": "Pay salary",
+    "edit": "Edit", "deactivate": "Inactive", "reactivate": "Reactivate", "editTitle": "Edit worker",
+    "fullName": "Full name", "phone": "Phone", "position": "Position", "salary": "Monthly salary, UZS", "hiredAt": "Hire date",
+    "payTitle": "Pay salary", "amount": "Amount, UZS", "payNote": "Recorded in your expenses as \"salary\".", "payBtn": "Pay",
+    "offTitle": "Make inactive?", "offText": "{{name}} will leave the payroll. Payment history is kept, and you can reactivate anytime.",
+    "offYes": "Yes, inactive"
+  },
+  "profile": {
+    "title": "Profile", "personal": "Personal details", "fullName": "Full name", "phone": "Phone", "farm": "Farm name",
+    "region": "Region", "district": "District", "type": "Type", "editBtn": "Edit", "editTitle": "Edit profile",
+    "phoneNote": "Your phone number is used to log in and cannot be changed.",
+    "telegram": "Telegram", "linked": "Connected", "notLinked": "Not connected", "connect": "Open the bot",
+    "fieldsTitle": "My fields", "addField": "Add field", "editField": "Edit field", "newField": "New field", "fieldName": "Field name",
+    "crop": "Crop", "areaHa": "Area, ha", "stage": "Stage", "noStage": "Not specified", "deleteTitle": "Delete this field?",
+    "deleteText": "{{name}} will be deleted. Related work and diagnoses are kept.", "total": "Total: {{area}} ha", "noFields": "No fields yet."
+  },
+  "settings": {
+    "title": "Settings", "language": "Language", "theme": "Theme", "light": "Light", "dark": "Dark", "system": "System",
+    "morning": "Morning message (07:00)", "morningText": "Weather and irrigation advice in Telegram every day.",
+    "morningNeedsBot": "Connect Telegram to receive messages."
+  },
+  "workType": {
+    "sug'orish": "irrigation", "o'g'itlash": "fertilizing", "dorilash": "spraying", "kultivatsiya": "cultivation", "o'toq qilish": "weeding",
+    "ekish": "sowing", "hosil yig'ish": "harvesting", "boshqa": "other"
+  },
+  "category": {
+    "o'g'it": "fertilizer", "dori": "pesticides", "urug'": "seeds", "yoqilg'i": "fuel", "texnika": "machinery", "ish haqi": "salary", "boshqa": "other",
+    "ehtiyot qism": "spare parts", "transport": "transport", "elektr energiyasi": "electricity",
+    "sug'orish": "irrigation", "o'g'itlash": "fertilizing", "dorilash": "spraying", "kultivatsiya": "cultivation", "o'toq qilish": "weeding",
+    "ekish": "sowing", "hosil yig'ish": "harvesting"
+  },
+  "source": { "voice": "Voice", "text": "Text", "web": "Website" },
+  "stage": { "ekishga tayyorgarlik": "pre-sowing", "o'sish": "growth", "gullash": "flowering", "hosil pishishi": "ripening" },
+  "position": { "traktorchi": "tractor driver", "ishchi": "laborer", "qorovul": "guard", "haydovchi": "driver", "agronom": "agronomist", "sug'orishchi": "irrigator" },
+  "producer": { "fermer": "farmer", "dehqon xo'jaligi": "smallholder farm", "tomorqa": "household plot" },
+  "crop": {
+    "paxta": "cotton", "bug'doy": "wheat", "piyoz": "onion", "sabzi": "carrot", "pomidor": "tomato", "kartoshka": "potato",
+    "bodring": "cucumber", "uzum": "grapes", "olma": "apple"
+  },
+  "unit": { "kg": "kg", "litr": "L", "m³": "m³", "ga": "ha", "soat": "h", "kishi-kun": "person-day", "dona": "pcs" }
+}
