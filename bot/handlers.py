@@ -88,7 +88,7 @@ async def contact(message: Message):
             return
         raise
     api._sessions.pop(message.from_user.id, None)
-    await message.answer(f"✅ Ulandi, <b>{t.e(result['full_name'])}</b>!\nEndi saytga qayting va kodni so'rang.",
+    await message.answer(f"✅ Ulandi, <b>{t.e(result['full_name'])}</b>!\nMenyudan foydalaning 👇",
                          reply_markup=t.main_menu())
 
 
@@ -220,16 +220,35 @@ async def cancel(query: CallbackQuery):
 
 # --- rasm: diagnoz ---
 
-@router.message(F.photo)
-async def photo(message: Message, bot: Bot, state: FSMContext):
-    """Rasm -> AI diagnoz (saqlanadi)."""
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+IMAGE_MIME = {"image/jpeg", "image/png"}
+
+
+async def diagnose_file(message: Message, bot: Bot, state: FSMContext, file, size: int | None):
+    """Rasm faylini yuklab, AI diagnozini ko'rsatadi (diagnoz saqlanadi)."""
     await api.session(message.from_user.id)
+    if size and size > MAX_IMAGE_BYTES:
+        await message.answer("📦 Rasm juda katta. 10 MB dan kichik rasm yuboring.")
+        return
     await state.clear()
     async with progress(message):
         buffer = BytesIO()
-        await bot.download(message.photo[-1], destination=buffer)
+        await bot.download(file, destination=buffer)
         result = await api.diagnose(message.from_user.id, buffer.getvalue())
     await message.answer(t.diagnosis_text(result))
+
+
+@router.message(F.photo)
+async def photo(message: Message, bot: Bot, state: FSMContext):
+    """Oddiy rasm -> AI diagnoz."""
+    largest = message.photo[-1]
+    await diagnose_file(message, bot, state, largest, largest.file_size)
+
+
+@router.message(F.document.mime_type.in_(IMAGE_MIME))
+async def image_document(message: Message, bot: Bot, state: FSMContext):
+    """Fayl sifatida yuborilgan rasm (JPG/PNG) -> AI diagnoz."""
+    await diagnose_file(message, bot, state, message.document, message.document.file_size)
 
 
 # --- agronomga savol ---
