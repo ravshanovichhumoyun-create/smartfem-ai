@@ -4,6 +4,7 @@ import json
 from datetime import datetime
 from typing import Annotated
 
+from app.schemas_shop import ProductOfferOut
 from pydantic import AliasChoices, BaseModel, BeforeValidator, ConfigDict, Field
 
 
@@ -118,6 +119,7 @@ class DiagnosisSavedOut(DiagnosisOut):
     local: DiagnosisLocal | None = None  # fermer tilidagi matnlar (uz bo'lmasa)
     alert: AlertOut | None = None
     partner_offer: PartnerOfferOut | None = None
+    product_offers: list[ProductOfferOut] = []  # diagnozga mos mahsulotlar (do'kon fermerni ko'rmaydi)
 
 
 class ReportOut(OrmModel):

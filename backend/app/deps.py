@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 
 from app import config
 from app.db import get_db
-from app.models import Farmer, StaffUser
-from app.security import DISTRICT, FARMER, REPUBLIC, decode_token
+from app.models import Farmer, Shop, StaffUser
+from app.security import DISTRICT, FARMER, REPUBLIC, SHOP, decode_token
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -22,11 +22,14 @@ class CurrentUser:
     role: str
     farmer: Farmer | None = None
     staff: StaffUser | None = None
+    shop: Shop | None = None
     via_bot: bool = False  # token Telegram bot uchun berilgan
 
     @property
     def district_id(self) -> int | None:
         """Foydalanuvchi tumani (Respublika xodimida None)."""
+        if self.shop:
+            return self.shop.district_id
         return self.farmer.district_id if self.farmer else self.staff.district_id
 
 
@@ -58,6 +61,10 @@ def current_user(
         staff = db.get(StaffUser, claims["user_id"])
         if staff is not None and staff.role == role:
             return CurrentUser(role, staff=staff)
+    elif role == SHOP:
+        shop = db.get(Shop, claims["user_id"])
+        if shop is not None:
+            return CurrentUser(role, shop=shop)
     raise _unauthorized("Foydalanuvchi topilmadi. Qaytadan kiring.")
 
 
@@ -65,6 +72,13 @@ def require_farmer(user: CurrentUser = Depends(current_user)) -> CurrentUser:
     """Faqat fermer."""
     if user.role != FARMER:
         raise HTTPException(403, "Bu bo'lim faqat fermerlar uchun.")
+    return user
+
+
+def require_shop(user: CurrentUser = Depends(current_user)) -> CurrentUser:
+    """Faqat do'kon (SHOP). Do'kon har doim token'dagi o'z do'koni bilan ishlaydi."""
+    if user.role != SHOP or user.shop is None:
+        raise HTTPException(403, "Bu bo'lim faqat do'konlar uchun.")
     return user
 
 

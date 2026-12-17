@@ -12,6 +12,7 @@ from app.db import Base, SessionLocal, engine, now_tashkent
 from app.models import (Activity, Alert, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, Report,
                         StaffUser)
 from app.security import hash_password
+from app.seed_shops import add_demo_shops
 from app.seed_survey_subsidy import add_survey_demo
 from app.seed_workers import add_demo_workers
 from app.services import geo, water as water_service
@@ -239,6 +240,8 @@ def seed() -> None:
         add_crop_plans(db, farmers)
         add_staff(db, districts)
         add_partners(db, districts)
+        db.flush()
+        add_demo_shops(db)
         add_demo_workers(db)
         add_demo_reports(db, qibray)
         db.flush()

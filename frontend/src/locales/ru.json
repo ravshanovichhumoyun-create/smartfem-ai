@@ -52,7 +52,11 @@
     "subsidy": "Субсидии",
     "dSurvey": "Опрос",
     "dSubsidy": "Субсидии",
-    "rSurvey": "Опрос"
+    "rSurvey": "Опрос",
+    "shop": "Препараты и удобрения",
+    "sProducts": "Товары",
+    "sOrders": "Заказы",
+    "sDemand": "Спрос"
   },
   "panel": {
     "logout": "Выйти",
@@ -130,7 +134,8 @@
     "farm": "Название хозяйства",
     "region": "Область",
     "district": "Район",
-    "type": "Тип"
+    "type": "Тип",
+    "tabShop": "Магазин"
   },
   "today": {
     "irrigation": "Полив",
@@ -748,5 +753,63 @@
     "d_water": "Субсидия по результату за капельный полив: выплата зависит от объёма сэкономленной воды.",
     "d_diesel": "Часть расходов на топливо для полевых работ возмещается.",
     "d_seed": "Часть стоимости сертифицированных семян возмещается."
+  },
+  "shop": {
+    "title": "Препараты и удобрения",
+    "empty": "Пока нет товаров.",
+    "all": "Все",
+    "kind": "Тип",
+    "crop": "Культура",
+    "order": "Заказать",
+    "qty": "Количество",
+    "total": "Итого",
+    "confirm": "Заказать",
+    "inStock": "Остаток: {{n}} {{unit}}",
+    "sameDistrict": "Ваш район",
+    "myOrders": "Мои заказы",
+    "noOrders": "Заказов пока нет.",
+    "code": "Код",
+    "ordered": "Заказ принят. Код: {{code}}",
+    "showCode": "Назовите этот код в магазине.",
+    "offers": "Подходящие товары",
+    "forTargets": "Для: {{t}}",
+    "st": {
+      "new": "Новый",
+      "ready": "Готов",
+      "given": "Выдан"
+    },
+    "myProducts": "Мои товары",
+    "add": "Добавить",
+    "edit": "Изменить",
+    "name": "Название",
+    "targets": "Для какой болезни или культуры",
+    "targetsHint": "Через запятую: фитофтороз, помидор",
+    "price": "Цена, сум",
+    "discount": "Скидка, %",
+    "stock": "Остаток",
+    "unit": "Единица",
+    "delete": "Удалить?",
+    "ordersTitle": "Заказы",
+    "noShopOrders": "Заказов пока нет. Они появятся здесь, когда фермеры сделают заказ.",
+    "markReady": "Готов",
+    "markGiven": "Выдан",
+    "demandTitle": "Спрос в районе",
+    "demandEmpty": "Признаков спроса пока нет.",
+    "demandLine": "{{district}}: за {{days}} дн. {{n}} случаев «{{disease}}» → спрос: {{hint}}",
+    "demandProducts": "У вас подходящих товаров: {{n}}",
+    "noProductsMatch": "Подходящих товаров нет",
+    "privacy": "Личность фермера не показывается: только общие числа.",
+    "newOrders": "Новые заказы",
+    "pcs": "шт"
+  },
+  "hint": {
+    "mis preparatlariga": "препараты меди",
+    "mis va kontakt fungitsidlarga": "медь и контактные фунгициды",
+    "oltingugurt va tizimli fungitsidlarga": "сера и системные фунгициды",
+    "oltingugurt preparatlariga": "препараты серы",
+    "tuproq fungitsidlari va biopreparatlarga": "почвенные фунгициды и биопрепараты",
+    "tizimli fungitsidlarga": "системные фунгициды",
+    "kontakt fungitsidlarga": "контактные фунгициды",
+    "tegishli preparatlarga": "подходящие препараты"
   }
 }

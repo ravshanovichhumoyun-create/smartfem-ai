@@ -408,3 +408,55 @@ class SubsidyApplication(Base):
 
     program: Mapped[SubsidyProgram] = relationship()
     farmer: Mapped[Farmer] = relationship()
+
+
+class Shop(Base):
+    """Dori/o'g'it do'koni (SHOP roli): o'z email+paroli bor, faqat o'z tumani va mahsulotlari bilan ishlaydi."""
+    __tablename__ = "shops"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), index=True)
+    name: Mapped[str] = mapped_column(String(150))
+    email: Mapped[str] = mapped_column(String(150), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    phone: Mapped[str] = mapped_column(String(30), default="")
+
+    district: Mapped[District] = relationship()
+
+
+class Product(Base):
+    """Do'kon mahsuloti. targets: qaysi kasallik/ekin uchun (vergul bilan, kichik harfda)."""
+    __tablename__ = "products"
+    __table_args__ = (CheckConstraint("kind IN ('dori', 'o''g''it', 'urug''')", name="ck_product_kind"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), index=True)
+    name: Mapped[str] = mapped_column(String(150))
+    kind: Mapped[str] = mapped_column(String(20))
+    targets: Mapped[str] = mapped_column(String(300), default="")
+    price_uzs: Mapped[int]
+    discount_percent: Mapped[int] = mapped_column(default=0)
+    stock: Mapped[int] = mapped_column(default=0)
+    unit: Mapped[str] = mapped_column(String(20), default="dona")
+
+    shop: Mapped[Shop] = relationship()
+
+
+class Order(Base):
+    """Fermer buyurtmasi. Do'konga faqat code (masalan SF-1042), mahsulot va miqdor ko'rinadi, fermer shaxsi emas."""
+    __tablename__ = "orders"
+    __table_args__ = (CheckConstraint("status IN ('new','ready','given')", name="ck_order_status"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(12), unique=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)  # do'konga ko'rsatilmaydi
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), index=True)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
+    product_name: Mapped[str] = mapped_column(String(150))  # buyurtma paytidagi nom (mahsulot o'chsa ham qoladi)
+    quantity: Mapped[int]
+    unit_price_uzs: Mapped[int]  # chegirmadan keyingi narx
+    status: Mapped[str] = mapped_column(String(10), default="new")
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+    updated_at: Mapped[datetime | None]
+
+    shop: Mapped[Shop] = relationship()

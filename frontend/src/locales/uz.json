@@ -52,7 +52,11 @@
     "subsidy": "Subsidiya",
     "dSurvey": "So'rovnoma",
     "dSubsidy": "Subsidiya",
-    "rSurvey": "So'rovnoma"
+    "rSurvey": "So'rovnoma",
+    "shop": "Dori va o'g'it",
+    "sProducts": "Mahsulotlar",
+    "sOrders": "Buyurtmalar",
+    "sDemand": "Talab"
   },
   "panel": {
     "logout": "Chiqish",
@@ -130,7 +134,8 @@
     "farm": "Xo'jalik nomi",
     "region": "Viloyat",
     "district": "Tuman",
-    "type": "Turi"
+    "type": "Turi",
+    "tabShop": "Do'kon"
   },
   "today": {
     "irrigation": "Sug'orish",
@@ -748,5 +753,54 @@
     "d_water": "Tomchilatib sug'orish uchun natijaviy subsidiya: tejalgan suv hajmiga qarab to'lanadi.",
     "d_diesel": "Dala ishlari uchun yoqilg'i xarajatining bir qismi qoplanadi.",
     "d_seed": "Sertifikatlangan urug' narxining bir qismi qoplanadi."
-  }
+  },
+  "shop": {
+    "title": "Dori va o'g'itlar",
+    "empty": "Hozircha mahsulotlar yo'q.",
+    "all": "Hammasi",
+    "kind": "Turi",
+    "crop": "Ekin",
+    "order": "Buyurtma berish",
+    "qty": "Miqdor",
+    "total": "Jami",
+    "confirm": "Buyurtma berish",
+    "inStock": "Qoldiq: {{n}} {{unit}}",
+    "sameDistrict": "Sizning tumaningiz",
+    "myOrders": "Buyurtmalarim",
+    "noOrders": "Hali buyurtmalar yo'q.",
+    "code": "Kod",
+    "ordered": "Buyurtma qabul qilindi. Kod: {{code}}",
+    "showCode": "Do'konda shu kodni ayting.",
+    "offers": "Mos mahsulotlar",
+    "forTargets": "Mos: {{t}}",
+    "st": {
+      "new": "Yangi",
+      "ready": "Tayyor",
+      "given": "Berildi"
+    },
+    "myProducts": "Mahsulotlarim",
+    "add": "Qo'shish",
+    "edit": "Tahrirlash",
+    "name": "Nomi",
+    "targets": "Qaysi kasallik yoki ekin uchun",
+    "targetsHint": "Vergul bilan: fitoftoroz, pomidor",
+    "price": "Narx, so'm",
+    "discount": "Chegirma, %",
+    "stock": "Qoldiq",
+    "unit": "O'lchov",
+    "delete": "O'chirilsinmi?",
+    "ordersTitle": "Buyurtmalar",
+    "noShopOrders": "Hali buyurtmalar yo'q. Fermerlar buyurtma bersa shu yerda chiqadi.",
+    "markReady": "Tayyor",
+    "markGiven": "Berildi",
+    "demandTitle": "Tumanda talab",
+    "demandEmpty": "Hozircha talab belgilari yo'q.",
+    "demandLine": "{{district}}: {{days}} kunda {{n}} ta {{disease}} → {{hint}} talab",
+    "demandProducts": "Sizda mos mahsulot: {{n}} ta",
+    "noProductsMatch": "Sizda mos mahsulot yo'q",
+    "privacy": "Fermer shaxsi ko'rsatilmaydi: faqat umumiy raqam.",
+    "newOrders": "Yangi buyurtmalar",
+    "pcs": "dona"
+  },
+  "hint": {}
 }

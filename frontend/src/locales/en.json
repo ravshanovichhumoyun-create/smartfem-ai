@@ -52,7 +52,11 @@
     "subsidy": "Subsidies",
     "dSurvey": "Survey",
     "dSubsidy": "Subsidies",
-    "rSurvey": "Survey"
+    "rSurvey": "Survey",
+    "shop": "Medicines & fertilizer",
+    "sProducts": "Products",
+    "sOrders": "Orders",
+    "sDemand": "Demand"
   },
   "panel": {
     "logout": "Log out",
@@ -130,7 +134,8 @@
     "farm": "Farm name",
     "region": "Region",
     "district": "District",
-    "type": "Type"
+    "type": "Type",
+    "tabShop": "Shop"
   },
   "today": {
     "irrigation": "Irrigation",
@@ -748,5 +753,63 @@
     "d_water": "Result-based subsidy for drip irrigation: paid according to the volume of water saved.",
     "d_diesel": "Part of the fuel cost for field work is reimbursed.",
     "d_seed": "Part of the price of certified seed is reimbursed."
+  },
+  "shop": {
+    "title": "Medicines & fertilizer",
+    "empty": "No products yet.",
+    "all": "All",
+    "kind": "Type",
+    "crop": "Crop",
+    "order": "Order",
+    "qty": "Quantity",
+    "total": "Total",
+    "confirm": "Place order",
+    "inStock": "In stock: {{n}} {{unit}}",
+    "sameDistrict": "Your district",
+    "myOrders": "My orders",
+    "noOrders": "No orders yet.",
+    "code": "Code",
+    "ordered": "Order placed. Code: {{code}}",
+    "showCode": "Tell the shop this code.",
+    "offers": "Matching products",
+    "forTargets": "For: {{t}}",
+    "st": {
+      "new": "New",
+      "ready": "Ready",
+      "given": "Handed over"
+    },
+    "myProducts": "My products",
+    "add": "Add",
+    "edit": "Edit",
+    "name": "Name",
+    "targets": "For which disease or crop",
+    "targetsHint": "Comma separated: late blight, tomato",
+    "price": "Price, UZS",
+    "discount": "Discount, %",
+    "stock": "Stock",
+    "unit": "Unit",
+    "delete": "Delete?",
+    "ordersTitle": "Orders",
+    "noShopOrders": "No orders yet. They appear here when farmers order.",
+    "markReady": "Ready",
+    "markGiven": "Handed over",
+    "demandTitle": "Demand in the district",
+    "demandEmpty": "No demand signals yet.",
+    "demandLine": "{{district}}: {{n}} cases of {{disease}} in {{days}} days → demand: {{hint}}",
+    "demandProducts": "Matching products you have: {{n}}",
+    "noProductsMatch": "You have no matching products",
+    "privacy": "Farmer identity is never shown: only totals.",
+    "newOrders": "New orders",
+    "pcs": "pcs"
+  },
+  "hint": {
+    "mis preparatlariga": "copper products",
+    "mis va kontakt fungitsidlarga": "copper and contact fungicides",
+    "oltingugurt va tizimli fungitsidlarga": "sulfur and systemic fungicides",
+    "oltingugurt preparatlariga": "sulfur products",
+    "tuproq fungitsidlari va biopreparatlarga": "soil fungicides and biologicals",
+    "tizimli fungitsidlarga": "systemic fungicides",
+    "kontakt fungitsidlarga": "contact fungicides",
+    "tegishli preparatlarga": "matching products"
   }
 }

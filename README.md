@@ -47,6 +47,8 @@ venv/bin/python main.py        # backend ishlab turishi kerak (uvicorn, 8000-por
 | qibray@agro.demo | Demo2026! | Tuman (Qibray) |
 | zangiota@agro.demo | Demo2026! | Tuman (Zangiota) |
 | respublika@agro.demo | Demo2026! | Respublika |
+| qibray.dori@agro.demo | Demo2026! | Do'kon (Qibray, dorilar) |
+| qibray.ogit@agro.demo | Demo2026! | Do'kon (Qibray, o'g'it va urug') |
 | republic@agro.demo | Demo2026! | Respublika (suv moduli) |
 
 `POST /api/auth/staff-login` → `{"email": "...", "password": "..."}`.

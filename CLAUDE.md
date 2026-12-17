@@ -47,6 +47,9 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - crop_plans(id, farmer_id, season_year, crop, area_ha)        -- ekin balansi uchun
 - workers(id, farmer_id, full_name, phone, position, monthly_salary_uzs, hired_at, is_active)   -- fermer xodimlari (SHAXSIY)
 - salary_payments(id, worker_id, month, amount_uzs, paid_at, finance_id)   -- oylik to'lovlari (SHAXSIY; to'langanda finance ga "ish haqi" ham yoziladi)
+- shops(id, district_id, name, email, password_hash, phone)   -- dori/o'g'it do'konlari (SHOP roli)
+- products(id, shop_id, name, kind: dori/o'g'it/urug', targets, price_uzs, discount_percent, stock, unit)
+- orders(id, code, farmer_id, shop_id, product_id, product_name, quantity, unit_price_uzs, status: new/ready/given, created_at)
 - staff_users(id, full_name, email, password_hash, role: DISTRICT/REPUBLIC, district_id NULL)   -- davlat xodimlari
 - login_codes(id, phone, code_hash, expires_at, used bool, attempts int)                        -- bir martalik kirish kodlari
 
@@ -55,6 +58,7 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - Tuman va Respublika API endpointlari `finance` ma'lumotini HECH QACHON qaytarmaydi (hatto summasini ham).
 - Tuman va Respublika endpointlari activities.raw_text, cost_uzs va finance ma'lumotlarini hech qachon qaytarmaydi.
 - `workers` (xodimlar) va `salary_payments` (maoshlar) FAQAT fermerning o'ziga ko'rinadi. Tuman va Respublika endpointlari xodimlar sonini, ismini, maoshini va to'lovlarini HECH QACHON qaytarmaydi (hisobotlar va CSV/PDF ga ham kirmaydi). Endpointlar faqat `own_farmer` bilan himoyalanadi.
+- DO'KON (SHOP) FERMERNI HECH QACHON KO'RMAYDI: do'kon endpointlari (/api/shop/*) fermer ismi, telefoni, id'si, xo'jaligi yoki dalasini qaytarmaydi. Buyurtmada faqat kod (SF-1042), mahsulot, miqdor va holat ko'rinadi. "Tumanda talab" kartasi faqat umumiy raqam (kamida 2 ta holat, masalan "Qibray: 14 kunda 3 ta fitoftoroz → mis preparatlariga talab"). Do'kon faqat o'z mahsulotlari va buyurtmalarini ko'radi (shop_id bo'yicha filtr backend'da). Diagnozga mos mahsulot taklifini platforma fermerga ko'rsatadi, do'konga fermer haqida xabar bormaydi.
 - Tuman faqat o'z tumanidagi fermerlarni ko'radi (district_id bo'yicha filtr backend'da qilinadi, frontend'da emas).
 
 ## 7. AI qoidalari (o'yinchoq bo'lmasligi uchun)

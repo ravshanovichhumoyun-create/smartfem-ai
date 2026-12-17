@@ -122,6 +122,10 @@ def diagnosis_text(result: dict) -> str:
         lines.append("\n⚠️ Ishonch past: diagnoz tuman agronomiga yuborildi. Javob shu yerga keladi.")
     if result.get("partner_offer"):
         lines.append(f"\n🎁 {e(result['partner_offer']['message'])}")
+    if result.get("product_offers"):
+        lines.append("\n🛒 <b>Mos mahsulotlar</b> (buyurtma — saytda, «Dori va o'g'it» bo'limida):")
+        lines += [f"• {e(o['name'])} — {e(o['shop_name'])}, {o['final_price_uzs']:,} so'm".replace(",", " ")
+                  + (f" (-{o['discount_percent']}%)" if o["discount_percent"] else "") for o in result["product_offers"]]
     if result.get("alert"):
         lines.append(f"\n🚨 {e(result['alert']['message'])}")
     return "\n".join(lines)

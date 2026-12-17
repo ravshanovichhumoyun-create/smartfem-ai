@@ -78,14 +78,14 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int
-    role: Literal["FARMER", "DISTRICT", "REPUBLIC"]
+    role: Literal["FARMER", "DISTRICT", "REPUBLIC", "SHOP"]
     farmer_id: int | None = None
     district_id: int | None = None
 
 
 class MeOut(BaseModel):
     """Joriy foydalanuvchi (panel yuqorisidagi ism va rol uchun)."""
-    role: Literal["FARMER", "DISTRICT", "REPUBLIC"]
+    role: Literal["FARMER", "DISTRICT", "REPUBLIC", "SHOP"]
     user_id: int
     full_name: str
     farmer_id: int | None = None

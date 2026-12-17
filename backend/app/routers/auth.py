@@ -8,13 +8,13 @@ from sqlalchemy.orm import Session
 from app import config
 from app.db import get_db, now_tashkent
 from app.deps import CurrentUser, current_user, is_bot
-from app.models import District, Farmer, LoginCode, StaffUser
+from app.models import District, Farmer, LoginCode, Shop, StaffUser
 from app.schemas_auth import (CodeRequestOut, MeOut, PhoneIn, RegisterIn, RegisterOut, StaffLoginIn, TokenOut,
                               VerifyCodeIn)
 from app.security import (REMEMBER_TTL, TOKEN_TTL, hash_code, hmac_equal, new_login_code, normalize_phone,
                           verify_password)
 from app.services import telegram
-from app.services.accounts import attach_telegram, farmer_by_phone, farmer_token, staff_token
+from app.services.accounts import attach_telegram, farmer_by_phone, farmer_token, shop_token, staff_token
 
 router = APIRouter(prefix="/api/auth", tags=["kirish"])
 
@@ -130,6 +130,10 @@ def register(body: RegisterIn, from_bot: bool = Depends(is_bot), db: Session = D
 def staff_login(body: StaffLoginIn, db: Session = Depends(get_db)):
     """Davlat xodimi email va parol bilan kiradi."""
     staff = db.scalar(select(StaffUser).where(StaffUser.email == body.email))
+    if staff is None:  # do'kon akkaunti ham shu yerdan kiradi
+        shop = db.scalar(select(Shop).where(Shop.email == body.email))
+        if shop is not None and verify_password(body.password, shop.password_hash):
+            return shop_token(shop, REMEMBER_TTL if body.remember_me else TOKEN_TTL)
     if not verify_password(body.password, staff.password_hash if staff else None):
         raise HTTPException(401, "Email yoki parol noto'g'ri.")
     return staff_token(staff, REMEMBER_TTL if body.remember_me else TOKEN_TTL)
@@ -144,6 +148,11 @@ def me(user: CurrentUser = Depends(current_user)):
                      farm_name=farmer.farm_name, phone=farmer.phone, telegram_linked=farmer.telegram_id is not None,
                      district_id=farmer.district_id, district_name=farmer.district.name,
                      region_id=farmer.district.region_id, region_name=farmer.district.region.name)
+    if user.shop:
+        shop = user.shop
+        return MeOut(role=user.role, user_id=shop.id, full_name=shop.name, email=shop.email,
+                     district_id=shop.district_id, district_name=shop.district.name,
+                     region_id=shop.district.region_id, region_name=shop.district.region.name)
     staff = user.staff
     district = staff.district
     return MeOut(role=user.role, user_id=staff.id, full_name=staff.full_name, email=staff.email,

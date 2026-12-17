@@ -117,15 +117,15 @@ export default function Login() {
         <div className="card space-y-5 !shadow-2xl !shadow-black/20">
           <h1 className="text-2xl">{t('auth.login')}</h1>
           {params.get('expired') && <p className="rounded-xl bg-warn/15 px-4 py-3 text-sm">{t('auth.expired')}</p>}
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-primary-light p-1 text-sm font-semibold">
-            {[['farmer', t('auth.tabFarmer')], ['staff', t('auth.tabStaff')]].map(([id, label]) => (
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-primary-light p-1 text-sm font-semibold">
+            {[['farmer', t('auth.tabFarmer')], ['staff', t('auth.tabStaff')], ['shop', t('auth.tabShop')]].map(([id, label]) => (
               <button key={id} onClick={() => setTab(id)} className={`relative rounded-lg py-2 transition-colors ${tab === id ? 'text-white' : 'text-muted'}`}>
                 {tab === id && <motion.span layoutId="login-tab" className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary to-forest shadow-sm" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
                 <span className="relative">{label}</span>
               </button>
             ))}
           </div>
-          {tab === 'farmer' ? <FarmerForm onDone={done} /> : <StaffForm onDone={done} />}
+          {tab === 'farmer' ? <FarmerForm onDone={done} /> : <StaffForm key={tab} onDone={done} />}
           <button className="btn-ghost w-full" onClick={() => setOneId(true)}>{t('auth.oneId')}</button>
         </div>
       {oneId && <Modal title={t('auth.oneId')} onClose={() => setOneId(false)}>{t('auth.oneIdText')}</Modal>}

@@ -4,9 +4,9 @@ from datetime import timedelta
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models import Farmer, StaffUser
+from app.models import Farmer, Shop, StaffUser
 from app.schemas_auth import TokenOut
-from app.security import FARMER, create_token
+from app.security import FARMER, SHOP, create_token
 
 
 def attach_telegram(db: Session, farmer: Farmer, telegram_id: int) -> None:
@@ -38,3 +38,9 @@ def staff_token(staff: StaffUser, ttl: timedelta) -> TokenOut:
     token, expires_in = create_token(
         {"user_id": staff.id, "role": staff.role, "district_id": staff.district_id}, ttl)
     return TokenOut(access_token=token, expires_in=expires_in, role=staff.role, district_id=staff.district_id)
+
+
+def shop_token(shop: Shop, ttl: timedelta) -> TokenOut:
+    """Do'kon uchun token."""
+    token, expires_in = create_token({"user_id": shop.id, "role": SHOP, "district_id": shop.district_id}, ttl)
+    return TokenOut(access_token=token, expires_in=expires_in, role=SHOP, district_id=shop.district_id)

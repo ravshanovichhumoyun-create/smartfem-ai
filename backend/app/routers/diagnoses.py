@@ -18,6 +18,7 @@ from app.models import Field
 from app.schemas import AlertOut, DiagnosisLocal, DiagnosisOut, DiagnosisSavedOut
 from app.services import gemini, outbreaks
 from app.services.partners import medicine_offer
+from app.services.shop import offers_for_disease
 
 router = APIRouter(prefix="/api/farmers/{farmer_id}/diagnoses", tags=["fermer kabineti"])
 
@@ -83,14 +84,15 @@ def run_diagnosis(db: Session, farmer: Farmer, content: bytes, field: Field | No
     db.add(diagnosis)
     db.flush()
 
-    alert, offer = None, None
+    alert, offer, products = None, None, []
     if outbreaks.is_disease(result.disease):
         outbreaks.raise_farmer_status(farmer, result.severity)
         alert = outbreaks.check_outbreak(db, farmer.district, result.disease)
         offer = medicine_offer(db, farmer, lang)
+        products = offers_for_disease(db, farmer, result.disease)
     db.commit()
     local = (DiagnosisLocal(crop=result.crop_local, disease=result.disease_local, actions=result.actions_local,
                             explanation=result.explanation_local) if hasattr(result, "disease_local") else None)
     return DiagnosisSavedOut(**DiagnosisOut.model_validate(diagnosis).model_dump(),
                              explanation=result.explanation, local=local,
-                             alert=AlertOut.model_validate(alert) if alert else None, partner_offer=offer)
+                             alert=AlertOut.model_validate(alert) if alert else None, partner_offer=offer, product_offers=products)

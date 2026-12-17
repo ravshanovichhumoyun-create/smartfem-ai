@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { tr } from '../i18n'
 import { pct } from '../format'
 import { Badge } from './ui'
+import ProductOffers from './ProductOffers'
 
 const SEV = { low: 'ok', medium: 'warn', high: 'bad' }
 const BAR = { low: 'bg-ok', medium: 'bg-warn', high: 'bg-bad' }
@@ -31,6 +32,7 @@ export default function DiagnosisCard({ d }) {
       )}
       {d.escalate && <p className="flex items-start gap-2 rounded-xl bg-warn/10 p-3 text-warn"><Send size={16} className="mt-0.5 shrink-0" />{t('doctor.escalate')}</p>}
       {d.alert && <p className="text-bad">{d.alert.message}</p>}
+      {d.product_offers?.length > 0 && <ProductOffers offers={d.product_offers} />}
       {d.partner_offer && <p className="flex items-center gap-2 rounded-xl bg-primary-light p-3"><Gift size={16} className="shrink-0 text-brand" />{d.partner_offer.message}</p>}
     </div>
   )
