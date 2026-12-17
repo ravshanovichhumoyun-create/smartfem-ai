@@ -1,0 +1,191 @@
+"""Bazani TOZALAB, demo ma'lumot bilan qaytadan to'ldiradi: python -m app.seed"""
+import json
+import random
+from collections import defaultdict
+from datetime import timedelta
+
+from sqlalchemy.orm import Session
+
+from app import seed_data as data
+from app.crop_targets import CROP_TARGETS_HA
+from app.db import Base, SessionLocal, engine, now_tashkent
+from app.models import Activity, CropPlan, Diagnosis, District, Farmer, Field, Finance, Region
+
+FARMERS_PER_DISTRICT = 2
+QIBRAY_FARMERS = 10
+rng = random.Random(42)  # har safar bir xil demo ma'lumot chiqadi
+NOW = now_tashkent()
+
+
+def random_time(max_days: int = 29):
+    """Kechadan max_days kun oldingacha bo'lgan tasodifiy ish vaqti (6:00-19:59)."""
+    day = NOW - timedelta(days=rng.randint(1, max_days))
+    return day.replace(hour=rng.randint(6, 19), minute=rng.randint(0, 59), second=0)
+
+
+def make_names(count: int) -> list[str]:
+    """Takrorlanmaydigan ism-familiyalar."""
+    names: set[str] = set()
+    result = []
+    while len(result) < count:
+        female = rng.random() < 0.15
+        first = rng.choice(data.FEMALE_NAMES if female else data.MALE_NAMES)
+        name = f"{first} {rng.choice(data.SURNAMES)}{'a' if female else ''}"
+        if name not in names:
+            names.add(name)
+            result.append(name)
+    return result
+
+
+def add_locations(db: Session) -> list[District]:
+    """14 hudud va tumanlarni qo'shadi."""
+    districts = []
+    for region_name, district_names in data.REGIONS.items():
+        region = Region(name=region_name)
+        db.add(region)
+        db.flush()
+        districts += [District(region_id=region.id, name=f"{name} tumani") for name in district_names]
+    db.add_all(districts)
+    db.flush()
+    return districts
+
+
+def add_farmer(db: Session, district: District, name: str, number: int, producer: str) -> Farmer:
+    """Fermer va uning dalalarini qo'shadi. Telefon raqamlar sun'iy: +998900000001, ..."""
+    surname = name.split()[-1]
+    suffix = {"fermer": "fermer xo'jaligi", "dehqon xo'jaligi": "dehqon xo'jaligi", "tomorqa": "tomorqasi"}
+    field_count, area_range, crops = data.PRODUCERS[producer]
+    crops = rng.sample(crops, rng.randint(*field_count))
+    fields = [
+        Field(name=f"{i}-dala", crop=crop, area_ha=round(rng.uniform(*area_range), 2), stage=rng.choice(data.STAGES))
+        for i, crop in enumerate(crops, start=1)
+    ]
+    farmer = Farmer(
+        district_id=district.id, full_name=name, farm_name=f"{surname} {suffix[producer]}",
+        phone=f"+99890{number:07d}", producer_type=producer, fields=fields,
+        total_area_ha=round(sum(f.area_ha for f in fields), 2),
+    )
+    db.add(farmer)
+    db.flush()
+    return farmer
+
+
+def add_activity(db: Session, farmer: Farmer) -> None:
+    """Bitta dala ishi va unga mos moliya yozuvi."""
+    field = rng.choice(farmer.fields)
+    created_at = random_time()
+    source = rng.choices(["voice", "text", "web"], weights=[6, 2, 2])[0]
+    harvest = data.HARVEST.get(field.crop) if rng.random() < 0.2 else None
+
+    if harvest:
+        price_range, yield_range = harvest
+        work, unit, result = "hosil yig'ish", "kg", "hosil yig'ildi"
+        quantity = round(rng.uniform(*yield_range) * field.area_ha)
+        cost = quantity * 300  # terimchilar haqi
+    else:
+        work = rng.choice(list(data.WORKS))
+        unit, per_ha, price, result = data.WORKS[work]
+        quantity = round(rng.uniform(*per_ha) * field.area_ha, 1)
+        cost = quantity * rng.uniform(*price)
+    cost = max(round(cost, -3), 10_000)
+
+    description = f"{field.name} ({field.crop}) {result}"
+    raw_text = None
+    if source != "web":
+        raw_text = f"Bugun {field.name}da {field.crop} {result}, {quantity:g} {unit}, {int(cost)} so'm ketdi"
+    activity = Activity(
+        farmer_id=farmer.id, field_id=field.id, type=work, description=description, quantity=quantity,
+        unit=unit, cost_uzs=int(cost), source=source, raw_text=raw_text, created_at=created_at,
+    )
+    db.add(activity)
+    db.flush()
+    db.add(Finance(farmer_id=farmer.id, kind="expense", category=work, amount_uzs=int(cost),
+                   note=description, activity_id=activity.id, created_at=created_at))
+    if harvest:
+        income = int(round(quantity * rng.uniform(*price_range), -3))
+        db.add(Finance(farmer_id=farmer.id, kind="income", category="hosil sotuvi", amount_uzs=income,
+                       note=f"{field.crop}, {quantity:g} kg", activity_id=activity.id, created_at=created_at))
+
+
+def add_other_expenses(db: Session, farmer: Farmer) -> None:
+    """Dala ishiga bog'lanmagan xarajatlar (yoqilg'i, transport va h.k.)."""
+    for category, amount in rng.sample(data.OTHER_EXPENSES, rng.randint(1, 2)):
+        db.add(Finance(farmer_id=farmer.id, kind="expense", category=category,
+                       amount_uzs=int(round(rng.uniform(*amount), -3)), created_at=random_time()))
+
+
+def add_diagnosis(db: Session, farmer: Farmer, field: Field, disease: str, severity: str,
+                  confidence: float, created_at) -> None:
+    """AI diagnoz yozuvi. Ishonch 0.75 dan past bo'lsa agronomga yuboriladi (escalate)."""
+    db.add(Diagnosis(
+        farmer_id=farmer.id, field_id=field.id, crop=field.crop, disease=disease, confidence=confidence,
+        severity=severity, actions_json=json.dumps(data.DISEASE_ACTIONS, ensure_ascii=False),
+        escalate=confidence < 0.75, created_at=created_at,
+    ))
+
+
+def add_health(db: Session, farmer: Farmer) -> None:
+    """Fermer holati (yashil/sariq/qizil) va unga mos kasallik diagnozi."""
+    farmer.status = rng.choices(["green", "yellow", "red"], weights=[70, 20, 10])[0]
+    if farmer.status != "green":
+        field = rng.choice(farmer.fields)
+        severity = "high" if farmer.status == "red" else "medium"
+        add_diagnosis(db, farmer, field, data.DISEASES[field.crop], severity,
+                      round(rng.uniform(0.62, 0.96), 2), random_time(20))
+
+
+def add_qibray_blight(db: Session, farmers: list[Farmer]) -> None:
+    """Qibray'da aynan 2 ta fitoftoroz: 3-chisi botdan kelganda ogohlantirish chiqadi."""
+    for farmer, days_ago, confidence in zip(farmers, (2, 4), (0.91, 0.87), strict=True):
+        field = farmer.fields[0]
+        field.crop, field.stage = "pomidor", "gullash"
+        farmer.status = "red"
+        add_diagnosis(db, farmer, field, "fitoftoroz", "high", confidence, NOW - timedelta(days=days_ago))
+
+
+def add_crop_plans(db: Session, farmers: list[Farmer]) -> None:
+    """Ekin rejalari: dala maydonlari asosida, jami foiz CROP_PLAN_PERCENT ga moslanadi."""
+    by_crop = defaultdict(list)
+    for farmer in farmers:
+        for field in farmer.fields:
+            by_crop[field.crop].append(field)
+    for crop, fields in by_crop.items():
+        planned = CROP_TARGETS_HA[crop] * data.CROP_PLAN_PERCENT[crop] / 100
+        scale = planned / sum(f.area_ha for f in fields)
+        for field in fields:
+            db.add(CropPlan(farmer_id=field.farmer_id, season_year=NOW.year, crop=crop,
+                            area_ha=round(field.area_ha * scale, 3)))
+
+
+def seed() -> None:
+    """Hamma jadvalni o'chirib, qaytadan yaratadi va to'ldiradi."""
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    with SessionLocal.begin() as db:
+        districts = add_locations(db)
+        plan = [d for d in districts
+                for _ in range(QIBRAY_FARMERS if d.name == "Qibray tumani" else FARMERS_PER_DISTRICT)]
+        tashkent_city_id = districts[-1].region_id
+        farmers, qibray = [], []
+        for number, (district, name) in enumerate(zip(plan, make_names(len(plan)), strict=True), start=1):
+            # Toshkent shahrida yirik fermer xo'jaligi bo'lmaydi
+            weights = [0, 4, 6] if district.region_id == tashkent_city_id else [6, 3, 1]
+            producer = rng.choices(list(data.PRODUCERS), weights=weights)[0]
+            farmer = add_farmer(db, district, name, number, producer)
+            farmers.append(farmer)
+            if district.name == "Qibray tumani":
+                qibray.append(farmer)
+
+        add_qibray_blight(db, qibray[:2])
+        for farmer in farmers:
+            if farmer not in qibray[:2]:
+                add_health(db, farmer)
+            for _ in range(rng.randint(4, 9)):
+                add_activity(db, farmer)
+            add_other_expenses(db, farmer)
+        add_crop_plans(db, farmers)
+    print(f"Tayyor: {len(districts)} tuman, {len(farmers)} fermer")
+
+
+if __name__ == "__main__":
+    seed()
