@@ -1,6 +1,6 @@
 """FAQAT fermerning o'z endpointlari uchun: bu yerda pul (cost_uzs, finance) va raw_text bor.
 Tuman va Respublika endpointlarida bu sxemalarni ISHLATMANG (Data Firewall, CLAUDE.md 6-bo'lim)."""
-from datetime import datetime
+from datetime import date as Date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
@@ -22,6 +22,9 @@ class ActivityIn(BaseModel):
     cost_uzs: Annotated[int | None, Field(ge=0, le=100_000_000_000)] = None
     source: Literal["voice", "text", "web"] = "web"  # voice/text faqat botdan qabul qilinadi
     raw_text: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=2000)] = None
+    # Saytdagi forma uchun: ish sanasi (bo'sh bo'lsa hozir) va moliyadagi xarajat turi (bo'sh bo'lsa ish turi)
+    date: Date | None = None
+    category: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=50)] = None
 
 
 class ActivityOut(OrmModel):

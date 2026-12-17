@@ -1,6 +1,6 @@
 """Fermerning SHAXSIY kabineti: dalalar, ishlar (xarajati bilan), moliya.
 Faqat fermerning o'zi (token bo'yicha). Tuman va Respublika bu yerga KIRA OLMAYDI (Data Firewall)."""
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -31,6 +31,18 @@ def own_field(farmer: Farmer, field_id: int | None = None, name: str | None = No
     return None
 
 
+def activity_time(day) -> datetime:
+    """Ish vaqti: sana berilmasa hozir; berilsa o'sha kun (bugun bo'lsa hozirgi soat, o'tgan kun bo'lsa 12:00)."""
+    now = now_tashkent()
+    if day is None or day == now.date():
+        return now
+    if day > now.date():
+        raise HTTPException(422, "Sana kelajakda bo'lishi mumkin emas.")
+    if day < now.date() - timedelta(days=366):
+        raise HTTPException(422, "Sana juda eski: eng ko'pi bilan 1 yil oldin.")
+    return datetime.combine(day, time(12, 0))
+
+
 @router.post("/activities", response_model=ActivityOut, status_code=201)
 def create_activity(body: ActivityIn, user: CurrentUser = Depends(require_farmer), db: Session = Depends(get_db)):
     """Dala ishini saqlaydi. Xarajat (cost_uzs) bo'lsa, fermerning moliyasiga ham yoziladi."""
@@ -40,16 +52,18 @@ def create_activity(body: ActivityIn, user: CurrentUser = Depends(require_farmer
     # Saytdan kelgani doim "web"; ovoz/matn manbasini faqat bot ko'rsata oladi
     source = (body.source if body.source != "web" else "text") if user.via_bot else "web"
     field = own_field(farmer, body.field_id, body.field_name)
+    created_at = activity_time(body.date)
 
     activity = Activity(farmer_id=farmer.id, field_id=field.id if field else None, type=body.type,
                         description=body.description, quantity=body.quantity,
                         unit=body.unit if body.quantity is not None else None,
-                        cost_uzs=body.cost_uzs or None, source=source, raw_text=body.raw_text)
+                        cost_uzs=body.cost_uzs or None, source=source, raw_text=body.raw_text, created_at=created_at)
     db.add(activity)
     db.flush()
     if body.cost_uzs:
-        db.add(Finance(farmer_id=farmer.id, kind="expense", category=body.type, amount_uzs=body.cost_uzs,
-                       note=body.description, activity_id=activity.id, created_at=activity.created_at))
+        db.add(Finance(farmer_id=farmer.id, kind="expense", category=body.category or body.type,
+                       amount_uzs=body.cost_uzs, note=body.description, activity_id=activity.id,
+                       created_at=activity.created_at))
     db.commit()
     return activity
 

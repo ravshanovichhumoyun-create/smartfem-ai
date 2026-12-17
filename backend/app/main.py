@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.db import Base, engine, get_db
 from app.models import Farmer
 from app import config
-from app.routers import ai, auth, bot, diagnoses, farmer_data, farmers, locations, reports, today
+from app.routers import ai, auth, bot, diagnoses, farmer_data, farmers, locations, reports, today, workers
 from app.services.gemini import AIError
 
 
@@ -32,6 +32,7 @@ app.include_router(farmer_data.router)
 app.include_router(diagnoses.router)
 app.include_router(reports.router)
 app.include_router(today.router)
+app.include_router(workers.router)
 
 
 @app.exception_handler(RequestValidationError)

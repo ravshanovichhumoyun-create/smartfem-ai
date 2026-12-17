@@ -136,7 +136,12 @@ async def discount_button(message: Message, state: FSMContext):
 async def expenses_button(message: Message, state: FSMContext):
     """💰 Shu oydagi xarajatlar."""
     await state.clear()
-    await message.answer(t.expenses_text(await api.finance(message.from_user.id)))
+    finance = await api.finance(message.from_user.id)
+    try:
+        workers = (await api.workers(message.from_user.id))["summary"]
+    except Exception:  # xodimlar ma'lumoti chiqmasa ham xarajatlar ko'rsatilaveradi
+        workers = None
+    await message.answer(t.expenses_text(finance, workers))
 
 
 @router.message(F.text == t.BTN_CABINET)

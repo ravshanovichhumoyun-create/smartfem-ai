@@ -21,7 +21,7 @@ npm run dev        # http://localhost:5173  (backend 8000-portda ishlab turishi 
 `/api` so'rovlari vite orqali backend'ga yo'naltiriladi (CORS kerak emas). Botdagi "🌐 Kabinet" havolasi `.env` dagi `SITE_URL` (`http://localhost:5173`) ga ulangan.
 
 - `/` landing, `/login` (fermer: Telegram kodi; davlat xodimi: email + parol), `/register`.
-- `/farmer` — ob-havo va sug'orish, ishlar, xarajat grafigi, diagnoz, chegirmalar, hisobot (CSV/PDF).
+- `/farmer` — ob-havo va sug'orish, ishlar, xarajat grafigi va formasi, xodimlar va oylik, diagnoz, chegirmalar, hisobot (CSV/PDF).
 - `/district`, `/republic` — hozircha "Tez orada" (rolga qarab yo'naltiriladi).
 - Hero videolari: `frontend/public/videos/video1..4.mp4` (siqilgan, har biri <5 MB).
 

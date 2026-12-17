@@ -149,13 +149,19 @@ def partners_text(partners: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def expenses_text(finance: dict) -> str:
-    """Shu oydagi xarajatlar: jami va turlari."""
+def expenses_text(finance: dict, workers: dict | None = None) -> str:
+    """Shu oydagi xarajatlar: jami, turlari (ish haqi ham shu yerda) va xodimlar oyligi holati."""
     total = finance["total"]["expense_uzs"]
     if not total:
-        return "💰 Shu oyda xarajat yozilmagan.\nIsh yozganda summani ayting, u shu yerda ko'rinadi."
-    lines = [f"💰 <b>Shu oydagi xarajatlar:</b> {money(total)}"]
-    lines += [f"• {e(c['category'])}: {money(c['amount_uzs'])}" for c in finance["expense_by_category"][:6]]
+        lines = ["💰 Shu oyda xarajat yozilmagan.\nIsh yozganda summani ayting, u shu yerda ko'rinadi."]
+    else:
+        lines = [f"💰 <b>Shu oydagi xarajatlar:</b> {money(total)}"]
+        lines += [f"• {e(c['category'])}: {money(c['amount_uzs'])}" for c in finance["expense_by_category"][:6]]
+    if workers and workers["count"]:
+        lines.append(f"\n👷 <b>Xodimlar ({workers['count']} ta)</b>\n"
+                     f"• Oylik fond: {money(workers['payroll_uzs'])}\n"
+                     f"• Shu oyda to'langan: {money(workers['paid_uzs'])}\n"
+                     f"• To'lanmagan: {money(workers['unpaid_uzs'])}")
     return "\n".join(lines)
 
 

@@ -45,6 +45,8 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - reports(id, farmer_id, period, summary_json, status: draft/submitted/approved/returned, created_at)
 - alerts(id, district_id, type, message, level, created_at)   -- masalan bir tumanda 3+ bir xil kasallik
 - crop_plans(id, farmer_id, season_year, crop, area_ha)        -- ekin balansi uchun
+- workers(id, farmer_id, full_name, phone, position, monthly_salary_uzs, hired_at, is_active)   -- fermer xodimlari (SHAXSIY)
+- salary_payments(id, worker_id, month, amount_uzs, paid_at, finance_id)   -- oylik to'lovlari (SHAXSIY; to'langanda finance ga "ish haqi" ham yoziladi)
 - staff_users(id, full_name, email, password_hash, role: DISTRICT/REPUBLIC, district_id NULL)   -- davlat xodimlari
 - login_codes(id, phone, code_hash, expires_at, used bool, attempts int)                        -- bir martalik kirish kodlari
 
@@ -52,6 +54,7 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - `finance` jadvalini FAQAT fermerning o'zi ko'radi.
 - Tuman va Respublika API endpointlari `finance` ma'lumotini HECH QACHON qaytarmaydi (hatto summasini ham).
 - Tuman va Respublika endpointlari activities.raw_text, cost_uzs va finance ma'lumotlarini hech qachon qaytarmaydi.
+- `workers` (xodimlar) va `salary_payments` (maoshlar) FAQAT fermerning o'ziga ko'rinadi. Tuman va Respublika endpointlari xodimlar sonini, ismini, maoshini va to'lovlarini HECH QACHON qaytarmaydi (hisobotlar va CSV/PDF ga ham kirmaydi). Endpointlar faqat `own_farmer` bilan himoyalanadi.
 - Tuman faqat o'z tumanidagi fermerlarni ko'radi (district_id bo'yicha filtr backend'da qilinadi, frontend'da emas).
 
 ## 7. AI qoidalari (o'yinchoq bo'lmasligi uchun)

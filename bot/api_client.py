@@ -111,6 +111,10 @@ class Api:
         """Shu oylik moliya (months=1)."""
         return await self._farmer(telegram_id, "GET", "/api/farmers/{fid}/finance", params={"months": 1})
 
+    async def workers(self, telegram_id: int) -> dict:
+        """Xodimlar va shu oydagi ish haqi yig'indisi."""
+        return await self._farmer(telegram_id, "GET", "/api/farmers/{fid}/workers")
+
     async def parse_text(self, telegram_id: int, text: str) -> dict:
         """Matndan dala ishini ajratadi."""
         return await self._farmer(telegram_id, "POST", "/api/ai/parse-activity", data={"text": text})

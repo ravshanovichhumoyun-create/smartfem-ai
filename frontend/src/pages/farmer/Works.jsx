@@ -1,16 +1,23 @@
-import { ClipboardList, Mic, Type, Globe } from 'lucide-react'
+import { useState } from 'react'
+import { ClipboardList, Globe, Mic, Plus, Type } from 'lucide-react'
 import { usePoll } from '../../hooks'
 import { Skeleton, Empty, ErrorNote, Badge } from '../../components/ui'
 import { dateTime, money } from '../../format'
+import WorkForm from './WorkForm'
 
 const SOURCE = { voice: [Mic, 'Ovoz'], text: [Type, 'Matn'], web: [Globe, 'Sayt'] }
 
 /** Oxirgi ishlar (botdan kelganlari ham o'zi paydo bo'ladi). */
 export default function Works({ id }) {
-  const { data, error } = usePoll(`/api/farmers/${id}/activities?limit=30`)
+  const { data, error, reload } = usePoll(`/api/farmers/${id}/activities?limit=30`)
+  const [adding, setAdding] = useState(false)
   return (
     <div className="card">
-      <h2 className="text-lg">Oxirgi ishlar</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg">Oxirgi ishlar</h2>
+        <button className="btn-primary" onClick={() => setAdding(true)}><Plus size={16} />Ish qo'shish</button>
+      </div>
+      {adding && <WorkForm id={id} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload() }} />}
       <ErrorNote text={error} />
       {!data ? <Skeleton className="mt-4 h-40" /> : data.length === 0 ? (
         <Empty icon={ClipboardList} text="Hali ishlar yo'q. Botga ovoz yuboring." />

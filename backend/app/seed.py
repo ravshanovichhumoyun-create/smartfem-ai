@@ -11,6 +11,7 @@ from app.crop_targets import CROP_TARGETS_HA
 from app.db import Base, SessionLocal, engine, now_tashkent
 from app.models import Activity, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, StaffUser
 from app.security import hash_password
+from app.seed_workers import add_demo_workers
 
 FARMERS_PER_DISTRICT = 2
 QIBRAY_FARMERS = 10
@@ -206,6 +207,7 @@ def seed() -> None:
         add_crop_plans(db, farmers)
         add_staff(db, districts)
         add_partners(db, districts)
+        add_demo_workers(db)
     print(f"Tayyor: {len(districts)} tuman, {len(farmers)} fermer, "
           f"{len(data.STAFF_USERS)} xodim, {len(data.PARTNERS)} hamkor do'kon")
 

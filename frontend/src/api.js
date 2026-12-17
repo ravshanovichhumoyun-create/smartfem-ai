@@ -63,6 +63,8 @@ const json = async (path, opts) => (await request(path, opts)).json()
 export const api = {
   get: (path) => json(path),
   post: (path, body, opts) => json(path, { method: 'POST', body, ...opts }),
+  patch: (path, body) => json(path, { method: 'PATCH', body }),
+  del: (path) => json(path, { method: 'DELETE' }),
   /** Faylni (CSV/PDF) token bilan olib, brauzerga yuklab beradi. */
   async download(path, fallbackName) {
     const res = await request(path)

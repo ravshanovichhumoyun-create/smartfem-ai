@@ -1,7 +1,7 @@
 """Ma'lumotlar bazasi jadvallari (CLAUDE.md, 5-bo'lim)."""
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, String, Text
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base, now_tashkent
@@ -210,3 +210,31 @@ class Partner(Base):
     phone: Mapped[str] = mapped_column(String(30))
 
     district: Mapped[District] = relationship()
+
+
+class Worker(Base):
+    """Fermerning xodimi (traktorchi, ishchi, qorovul...). SHAXSIY: faqat fermerning o'zi ko'radi.
+    O'chirilganda yozuv saqlanadi, faqat is_active=False bo'ladi (to'lov tarixi yo'qolmasin)."""
+    __tablename__ = "workers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)
+    full_name: Mapped[str] = mapped_column(String(150))
+    phone: Mapped[str | None] = mapped_column(String(30))
+    position: Mapped[str] = mapped_column(String(50))
+    monthly_salary_uzs: Mapped[int] = mapped_column(BigInteger)
+    hired_at: Mapped[date]
+    is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class SalaryPayment(Base):
+    """Xodimga to'langan oylik. Har oyga bitta to'lov. finance_id: moliyadagi "ish haqi" yozuvi."""
+    __tablename__ = "salary_payments"
+    __table_args__ = (UniqueConstraint("worker_id", "month", name="uq_salary_worker_month"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    worker_id: Mapped[int] = mapped_column(ForeignKey("workers.id"), index=True)
+    month: Mapped[str] = mapped_column(String(7), index=True)  # "2026-12"
+    amount_uzs: Mapped[int] = mapped_column(BigInteger)
+    paid_at: Mapped[datetime] = mapped_column(default=now_tashkent)
+    finance_id: Mapped[int | None] = mapped_column(ForeignKey("finance.id"))
