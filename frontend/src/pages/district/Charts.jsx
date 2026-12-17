@@ -9,10 +9,10 @@ import { Badge, Empty, Skeleton } from '../../components/ui'
 function useChart() {
   const { dark } = useTheme()
   return {
-    grid: dark ? '#ffffff1a' : '#00000010', cursor: dark ? '#ffffff10' : '#00000008', tick: dark ? '#9AA7A0' : '#6B7570',
-    bar: dark ? '#5FCB98' : '#1F7A4D', warn: '#E8A317',
-    tip: { contentStyle: { background: dark ? '#18211D' : '#fff', border: `1px solid ${dark ? '#ffffff1a' : '#00000010'}`, borderRadius: 12, color: dark ? '#E6ECE8' : '#1C2421' },
-      itemStyle: { color: dark ? '#E6ECE8' : '#1C2421' }, labelStyle: { color: dark ? '#9AA7A0' : '#6B7570' } },
+    grid: dark ? '#ffffff1a' : '#00000010', cursor: dark ? '#ffffff10' : '#00000008', tick: dark ? '#96AA9D' : '#6B7570',
+    bar: dark ? '#6ED39C' : '#1F7A4D', warn: '#E8A317',
+    tip: { contentStyle: { background: dark ? '#102017' : '#fff', border: `1px solid ${dark ? '#ffffff1a' : '#00000010'}`, borderRadius: 12, color: dark ? '#E8F0EA' : '#1C2421' },
+      itemStyle: { color: dark ? '#E8F0EA' : '#1C2421' }, labelStyle: { color: dark ? '#96AA9D' : '#6B7570' } },
   }
 }
 
@@ -33,7 +33,7 @@ export function CropsChart({ crops }) {
                 <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} tick={{ fill: c.tick }} />
                 <YAxis type="category" dataKey="name" width={80} tickLine={false} axisLine={false} fontSize={12} interval={0} tick={{ fill: c.tick }} />
                 <Tooltip cursor={{ fill: c.cursor }} {...c.tip} />
-                <Bar dataKey="area_ha" name={t('district.cropArea')} radius={[0, 6, 6, 0]} barSize={18}>
+                <Bar animationDuration={900} animationEasing="ease-out" dataKey="area_ha" name={t('district.cropArea')} radius={[0, 6, 6, 0]} barSize={18}>
                   {rows.map((r) => <Cell key={r.crop} fill={r.surplus ? c.warn : c.bar} />)}
                 </Bar>
               </BarChart>
@@ -78,7 +78,7 @@ export function DiseasesChart({ diag }) {
               <YAxis type="category" dataKey="name" width={96} tickLine={false} axisLine={false} fontSize={12} tick={{ fill: c.tick }} />
               <Tooltip cursor={{ fill: c.cursor }} {...c.tip}
                 formatter={(v, _n, p) => [`${v} ${t('district.cases')} · ${p.payload.farmers} ${t('district.farmersWord')}`, '']} />
-              <Bar dataKey="cases" fill={c.bar} radius={[0, 6, 6, 0]} barSize={22} />
+              <Bar animationDuration={900} animationEasing="ease-out" dataKey="cases" fill={c.bar} radius={[0, 6, 6, 0]} barSize={22} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -36,4 +36,4 @@ def send_login_code(telegram_id: int, code: str) -> bool:
     """Saytga kirish kodini fermerning Telegramiga yuboradi."""
     if config.LOG_LOGIN_CODES:
         log.warning("[SINOV] Kirish kodi (telegram %s): %s", telegram_id, code)
-    return send_message(telegram_id, f"🔐 Agro Platforma kirish kodi: {code} (5 daqiqa). Hech kimga bermang.")
+    return send_message(telegram_id, f"🔐 SmartFem AI kirish kodi: {code} (5 daqiqa). Hech kimga bermang.")

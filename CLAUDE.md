@@ -1,4 +1,4 @@
-# Agro Platforma — loyiha qoidalari (Claude Code shu faylni har safar o'qiydi)
+# SmartFem AI — loyiha qoidalari (Claude Code shu faylni har safar o'qiydi)
 
 ## 1. Loyiha nima
 Fermerlar uchun aqlli yordamchi + davlat (Tuman, Respublika) uchun monitoring paneli.
@@ -78,7 +78,7 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - Rasm -> AI diagnoz -> chiroyli javob (kasallik, ishonch %, nima qilish kerak) -> diagnoses ga yoziladi.
 - Har bir uzoq jarayonda "⏳ Tahlil qilinyapti..." xabari chiqsin.
 - /start login (saytdan kelgan deep link): raqamni so'raydi, ulaydi, "Endi saytga qayting va kodni so'rang" deydi.
-- Saytdan kod so'ralganda backend bot orqali fermerga yuboradi: "🔐 Agro Platforma kirish kodi: 123456 (5 daqiqa). Hech kimga bermang."
+- Saytdan kod so'ralganda backend bot orqali fermerga yuboradi: "🔐 SmartFem AI kirish kodi: 123456 (5 daqiqa). Hech kimga bermang."
 - /start da chiroyli xush kelibsiz xabari + bot imkoniyatlari (4 qator) — bot o'zi ham reklama vazifasini bajaradi.
 
 ## 8.1. HAQIQIY KIRISH VA RO'YXATDAN O'TISH (soxta emas!)
@@ -111,7 +111,7 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
   * Telegram bot reklama bloki: bot nomi, QR kod (t.me/agro_platforma_uz_bot), [Botni ochish] tugmasi.
   * FOOTER: logo, qisqa tavsif (1 jumla), havolalar (Bosh sahifa, Kirish, Bot), Yordam xizmati:
     Call-markaz: "+998 (00) 000-00-00 (demo)" — haqiqiy kishining raqami bo'lmasin, "demo" deb belgilansin,
-    Telegram: @agro_platforma_uz_bot, Email: support@agro.demo. "© 2026 Agro Platforma — startap prototipi".
+    Telegram: @agro_platforma_uz_bot, Email: support@agro.demo. "© 2026 SmartFem AI — startap prototipi".
     Davlat organi ekanmiz deb yozilmasin.
 - /login : 2 ta tab — [Fermer] (telefon + Telegram kodi) | [Davlat xodimi] (email + parol). Pastda "OneID orqali kirish" (8.1 ga qarang).
 - /register : yangi fermer ro'yxatdan o'tishi (8.1).
@@ -123,13 +123,11 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - Interfeys tili: o'zbek (lotin).
 
 ## 9.1. DIZAYN QOIDALARI (qat'iy)
-- Ranglar (tailwind.config'da nomlab qo'y):
-  primary   #1F7A4D (to'q yashil — asosiy tugmalar, sarlavha urg'usi)
-  primary-light #E8F5EE (yumshoq yashil fon)
-  accent    #F2A93B (iliq sariq — faqat eng muhim 1 ta tugma yoki belgi)
-  bg        #F7F8F6 (sahifa foni), surface #FFFFFF (kartalar)
-  text      #1C2421, muted #6B7570
-  status: yashil #22A06B, sariq #E8A317, qizil #D64545
+- Brend: "SmartFem AI", logo frontend/public/logo.png (dumaloq varianti: logo-round.png). Ranglar (tailwind.config'da nomlab qo'y):
+  forest #14532D (sidebar, footer), primary #1F7A4D (tugmalar), primary-light #DCFCE7 (ikonka foni),
+  accent #E8A93B (oltin, faqat eng muhim 1 ta tugma/belgi), bg #FAF7EF (krem fon), surface #FFFFFF (kartalar),
+  text, muted, status: yashil #22A06B, sariq #E8A317, qizil #D64545.
+  Qorong'i rejim: yashil-qora fon (#08140D), brend yashil saqlanadi.
   Ranglar oz va tinch bo'lsin, ko'zni charchatmasin. Neon, keskin gradient, ko'p rang ishlatma.
 - Shrift: "Manrope" yoki "Inter" (o' g' harflarini to'g'ri ko'rsatadi). Sarlavhalar 600-700, matn 400.
 - Kartalar: oq fon, rounded-2xl, juda yumshoq soya (shadow-sm), ichida bo'sh joy (p-6). Kartalar orasi keng.

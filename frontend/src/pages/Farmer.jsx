@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Camera, ClipboardList, FileText, Gift, Home, UserRound, Users, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PanelLayout from '../components/PanelLayout'
-import Reveal from '../components/Reveal'
+import TabView from '../components/TabView'
 import { useAuth } from '../auth'
 import Today from './farmer/Today'
 import Works from './farmer/Works'
@@ -37,7 +37,7 @@ export default function Farmer() {
     <PanelLayout items={ITEMS.map((i) => ({ ...i, label: t(`nav.${i.key}`) }))}
       footerItems={[{ id: 'profile', label: t('nav.profile'), icon: UserRound }]}
       active={tab} onSelect={setTab} onProfile={() => setTab('profile')}>
-      <Reveal key={tab} inView={false}>{views[tab]}</Reveal>
+      <TabView id={tab}>{views[tab]}</TabView>
     </PanelLayout>
   )
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { FileText, LayoutDashboard, Map as MapIcon, Megaphone, Sprout, Stethoscope, TriangleAlert, UserRound, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PanelLayout from '../components/PanelLayout'
-import Reveal from '../components/Reveal'
+import TabView from '../components/TabView'
 import { usePoll } from '../hooks'
 import Overview from './district/Overview'
 import FarmersTable from './district/FarmersTable'
@@ -46,7 +46,7 @@ export default function District() {
   return (
     <PanelLayout items={items} footerItems={[{ id: 'profile', label: t('nav.profile'), icon: UserRound }]}
       active={tab} onSelect={setTab} onProfile={() => setTab('profile')} wide>
-      <Reveal key={tab} inView={false}>{views[tab]}</Reveal>
+      <TabView id={tab}>{views[tab]}</TabView>
       {bc && <Broadcast initial={bc} onClose={() => setBc(null)} onDone={() => setTab('messages')} />}
       {cardId && <FarmerCard id={cardId} onClose={() => setCardId(null)} notify={go.notify} />}
     </PanelLayout>

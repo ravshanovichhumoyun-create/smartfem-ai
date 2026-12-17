@@ -7,9 +7,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: '#1F7A4D', light: v('primary-light') },
+        primary: { DEFAULT: '#1F7A4D', light: v('primary-light'), dark: '#14532D' },
+        forest: '#14532D', // logodagi to'q yashil
         brand: v('brand'), // yashil matn: qorong'i rejimda ochroq
-        accent: '#F2A93B',
+        accent: '#E8A93B', // oltin aksent (logodan)
         bg: v('bg'),
         surface: v('surface'),
         text: v('text'),
@@ -19,6 +20,13 @@ export default {
         warn: '#E8A317',
         bad: '#D64545',
       },
+      keyframes: {
+        shimmer: { '100%': { transform: 'translateX(100%)' } },
+        breathe: { '0%,100%': { transform: 'scale(1)' }, '50%': { transform: 'scale(1.05)' } },
+        rise: { from: { opacity: 0, transform: 'translateY(10px)' }, to: { opacity: 1, transform: 'none' } },
+        ripple: { to: { transform: 'scale(4)', opacity: 0 } },
+      },
+      animation: { breathe: 'breathe 4s ease-in-out infinite', ripple: 'ripple 500ms ease-out forwards' },
       fontFamily: { sans: ['Manrope', 'Inter', 'system-ui', 'sans-serif'] },
     },
   },

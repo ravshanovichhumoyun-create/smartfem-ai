@@ -6,7 +6,10 @@ import App from './App'
 import { AuthProvider } from './auth'
 import { ThemeProvider } from './theme'
 import './i18n'
+import { initRipple } from './ripple'
 import './index.css'
+
+initRipple()
 
 // reducedMotion="user": tizimda "harakatni kamaytirish" yoqilgan bo'lsa, animatsiyalar o'chadi
 createRoot(document.getElementById('root')).render(

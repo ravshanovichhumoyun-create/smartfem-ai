@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Send } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import Logo from '../components/Logo'
-import LangSwitch from '../components/LangSwitch'
+import { motion } from 'framer-motion'
+import AuthShell from '../components/AuthShell'
 import Modal from '../components/Modal'
-import Reveal from '../components/Reveal'
 import { ErrorNote } from '../components/ui'
 import { api, setAuth, homeFor, getAuth } from '../api'
 import { useAuth } from '../auth'
@@ -114,23 +113,22 @@ export default function Login() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center px-4 py-10">
-      <Reveal inView={false} className="w-full max-w-md space-y-6">
-        <div className="flex items-center justify-between gap-3"><Logo /><LangSwitch /></div>
-        <div className="card space-y-5">
+    <AuthShell footer={<>{t('auth.newHere')} <Link to="/register" className="font-semibold text-accent">{t('auth.register')}</Link></>}>
+        <div className="card space-y-5 !shadow-2xl !shadow-black/20">
           <h1 className="text-2xl">{t('auth.login')}</h1>
           {params.get('expired') && <p className="rounded-xl bg-warn/15 px-4 py-3 text-sm">{t('auth.expired')}</p>}
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-ink/5 p-1 text-sm font-semibold">
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-primary-light p-1 text-sm font-semibold">
             {[['farmer', t('auth.tabFarmer')], ['staff', t('auth.tabStaff')]].map(([id, label]) => (
-              <button key={id} onClick={() => setTab(id)} className={`rounded-lg py-2 transition ${tab === id ? 'bg-surface shadow-sm' : 'text-muted'}`}>{label}</button>
+              <button key={id} onClick={() => setTab(id)} className={`relative rounded-lg py-2 transition-colors ${tab === id ? 'text-white' : 'text-muted'}`}>
+                {tab === id && <motion.span layoutId="login-tab" className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary to-forest shadow-sm" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+                <span className="relative">{label}</span>
+              </button>
             ))}
           </div>
           {tab === 'farmer' ? <FarmerForm onDone={done} /> : <StaffForm onDone={done} />}
           <button className="btn-ghost w-full" onClick={() => setOneId(true)}>{t('auth.oneId')}</button>
         </div>
-        <p className="text-center text-sm text-muted">{t('auth.newHere')} <Link to="/register" className="font-semibold text-brand">{t('auth.register')}</Link></p>
-      </Reveal>
       {oneId && <Modal title={t('auth.oneId')} onClose={() => setOneId(false)}>{t('auth.oneIdText')}</Modal>}
-    </div>
+    </AuthShell>
   )
 }

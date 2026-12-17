@@ -3,30 +3,57 @@
 @tailwind utilities;
 
 @layer base {
+  /* SmartFem AI ranglari (logodan). Qorong'i rejimda ham yashil brend: yashil-qora fon. */
   :root {
-    --c-bg: 247 248 246; --c-surface: 255 255 255; --c-text: 28 36 33; --c-muted: 107 117 112;
-    --c-primary-light: 232 245 238; --c-brand: 31 122 77; --c-ink: 0 0 0;
+    --c-bg: 250 247 239; --c-surface: 255 255 255; --c-text: 24 36 28; --c-muted: 98 112 102;
+    --c-primary-light: 220 252 231; --c-brand: 31 122 77; --c-ink: 20 83 45;
   }
   .dark {
-    --c-bg: 15 21 18; --c-surface: 24 33 29; --c-text: 230 236 232; --c-muted: 154 167 160;
-    --c-primary-light: 28 51 40; --c-brand: 95 203 152; --c-ink: 255 255 255;
+    --c-bg: 8 20 13; --c-surface: 16 32 23; --c-text: 232 240 234; --c-muted: 150 170 157;
+    --c-primary-light: 22 56 37; --c-brand: 110 211 156; --c-ink: 255 255 255;
     color-scheme: dark;
   }
   body { @apply bg-bg font-sans text-text antialiased transition-colors duration-200 motion-reduce:transition-none; }
   h1, h2, h3 { @apply font-bold; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 ease-out hover:-translate-y-px hover:shadow-md disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:hover:translate-y-0; }
-  .btn-primary { @apply btn bg-primary text-white; }
-  .btn-accent { @apply btn bg-accent text-[#1C2421]; }
-  .btn-ghost { @apply btn border border-ink/10 bg-surface text-text; }
-  .card { @apply rounded-2xl bg-surface p-6 shadow-sm; }
-  .input { @apply w-full rounded-xl border border-ink/10 bg-surface px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20; }
+  .btn { @apply relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 ease-out hover:-translate-y-px hover:shadow-md active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100; }
+  .btn-primary { @apply btn bg-gradient-to-br from-primary to-forest text-white shadow-sm shadow-forest/20 hover:brightness-110; }
+  .btn-accent { @apply btn bg-gradient-to-br from-[#F0B955] to-accent text-forest shadow-sm shadow-accent/30 hover:brightness-105; }
+  .btn-ghost { @apply btn border border-primary/20 bg-surface text-text hover:border-primary/40 hover:bg-primary-light; }
+  .card { @apply rounded-2xl border border-primary/15 bg-surface p-6 shadow-sm shadow-forest/5 transition-shadow duration-200 hover:shadow-lg hover:shadow-forest/10 dark:border-primary/25; }
+  .input { @apply w-full rounded-xl border border-primary/20 bg-surface px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25; }
   .label { @apply mb-1.5 block text-sm font-semibold; }
+  /* Ikonka foni: yumshoq yashil kvadrat */
+  .icon-chip { @apply grid shrink-0 place-items-center rounded-xl bg-primary-light text-brand; }
 }
+
+/* Kartalar hover'da yengil ko'tariladi. "translate" xossasi framer-motion'ning transform'iga xalaqit bermaydi. */
+.card { transition: box-shadow 0.2s ease-out, translate 0.2s ease-out; }
+.card:hover { translate: 0 -2px; }
+@media (prefers-reduced-motion: reduce) { .card:hover { translate: none; } }
+
+/* Panel bo'limidagi kartalar ketma-ket paydo bo'ladi (stagger) */
+.stagger > *, .stagger > * > * { animation: rise 0.34s ease-out both; }
+.stagger > *:nth-child(2), .stagger > * > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3), .stagger > * > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4), .stagger > * > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(n+5), .stagger > * > *:nth-child(n+5) { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) { .stagger > *, .stagger > * > * { animation: none; } }
+
+/* Skeleton: yorug' chiziq o'tib turadi */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(var(--c-primary-light) / 0.9), transparent); animation: shimmer 1.4s infinite; }
+@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
+
+/* Tugma bosilganda ripple */
+.ripple-dot { position: absolute; border-radius: 9999px; pointer-events: none; background: rgb(255 255 255 / 0.35); transform: scale(0); animation: ripple 500ms ease-out forwards; }
 
 /* Xarita: qorong'i rejimda OpenStreetMap plitkalari ham qorong'ilashadi */
 .dark .map-box .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
-.dark .map-box .leaflet-popup-content-wrapper, .dark .map-box .leaflet-popup-tip { background: #18211D; color: #E6ECE8; }
+.dark .map-box .leaflet-popup-content-wrapper, .dark .map-box .leaflet-popup-tip { background: #102017; color: #E8F0EA; }
 .map-box { z-index: 0; }

@@ -15,7 +15,7 @@ BTN_CABINET = "🌐 Kabinet"
 MENU_BUTTONS = {BTN_WORK, BTN_DOCTOR, BTN_WATER, BTN_DISCOUNT, BTN_EXPENSES, BTN_ASK, BTN_CABINET}
 
 WELCOME = (
-    "🌱 <b>Agro Platforma</b>ga xush kelibsiz!\n\n"
+    "🌱 <b>SmartFem AI</b>ga xush kelibsiz!\n\n"
     "🎤 Ovoz yuboring — ishlaringiz o'zi yoziladi\n"
     "📸 Rasm yuboring — AI kasallikni aniqlaydi\n"
     "💧 Ob-havo va sug'orish maslahati — har kuni 07:00 da\n"

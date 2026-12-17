@@ -14,7 +14,7 @@ import ExpenseForm from './ExpenseForm'
 export default function Expenses({ id }) {
   const { t } = useTranslation()
   const { dark } = useTheme()
-  const chart = { grid: dark ? '#ffffff1a' : '#00000010', cursor: dark ? '#ffffff10' : '#00000008', income: dark ? '#4B9972' : '#9BCDB3', tick: dark ? '#9AA7A0' : '#6B7570' }
+  const chart = { grid: dark ? '#ffffff1a' : '#00000010', cursor: dark ? '#ffffff10' : '#00000008', income: dark ? '#4B9972' : '#9BCDB3', tick: dark ? '#96AA9D' : '#6B7570' }
   const { data, error, reload } = usePoll(`/api/farmers/${id}/finance?months=6`)
   const [adding, setAdding] = useState(false)
   const rows = data?.months.map((m) => ({ ...m, name: monthLabel(m.month) }))
@@ -45,10 +45,10 @@ export default function Expenses({ id }) {
                     <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} tick={{ fill: chart.tick }} />
                     <YAxis tickLine={false} axisLine={false} fontSize={12} tick={{ fill: chart.tick }} tickFormatter={(v) => (v >= 1e6 ? `${v / 1e6}M` : v >= 1e3 ? `${v / 1e3}k` : v)} />
                     <Tooltip formatter={(v) => money(v)} cursor={{ fill: chart.cursor }}
-                      contentStyle={{ background: dark ? '#18211D' : '#fff', border: `1px solid ${chart.grid}`, borderRadius: 12, color: dark ? '#E6ECE8' : '#1C2421' }}
-                      itemStyle={{ color: dark ? '#E6ECE8' : '#1C2421' }} labelStyle={{ color: chart.tick }} />
-                    <Bar dataKey="expense_uzs" name={t('expenses.expense')} fill="#1F7A4D" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="income_uzs" name={t('expenses.income')} fill={chart.income} radius={[6, 6, 0, 0]} />
+                      contentStyle={{ background: dark ? '#102017' : '#fff', border: `1px solid ${chart.grid}`, borderRadius: 12, color: dark ? '#E8F0EA' : '#1C2421' }}
+                      itemStyle={{ color: dark ? '#E8F0EA' : '#1C2421' }} labelStyle={{ color: chart.tick }} />
+                    <Bar animationDuration={900} animationEasing="ease-out" dataKey="expense_uzs" name={t('expenses.expense')} fill="#1F7A4D" radius={[6, 6, 0, 0]} />
+                    <Bar animationDuration={900} animationEasing="ease-out" dataKey="income_uzs" name={t('expenses.income')} fill={chart.income} radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -1,15 +1,15 @@
 import { AlertCircle } from 'lucide-react'
 
-/** Yuklanish skeleti. */
+/** Yuklanish skeleti (yorug' chiziq o'tib turadi). */
 export function Skeleton({ className = 'h-24' }) {
-  return <div className={`animate-pulse rounded-2xl bg-ink/5 motion-reduce:animate-none ${className}`} />
+  return <div className={`skeleton rounded-2xl bg-primary/10 ${className}`} />
 }
 
 /** Bo'sh holat: ikonka + 1 jumla. */
 export function Empty({ icon: Icon, text }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center text-muted">
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-primary-light text-brand"><Icon size={22} /></span>
+      <span className="icon-chip h-12 w-12 !rounded-full"><Icon size={22} /></span>
       <p className="text-sm">{text}</p>
     </div>
   )

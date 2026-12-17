@@ -40,7 +40,7 @@ export default function Broadcast({ initial = {}, onClose, onDone }) {
     if ((audience === 'manual' && ids.length === 0) || (audience === 'crop' && !crop)) { setPreview({ total: 0, linked: 0, unlinked: 0 }); return undefined }
     let alive = true
     const timer = setTimeout(() => {
-      api.post('/api/district/broadcast/preview', target).then((p) => alive && (setPreview(p), setError(''))).catch((e) => alive && setError(e.message))
+      api.post('/api/district/broadcast/preview', target, { quiet: true }).then((p) => alive && (setPreview(p), setError(''))).catch((e) => alive && setError(e.message))
     }, 250)
     return () => { alive = false; clearTimeout(timer) }
   }, [target, audience, ids.length, crop])
@@ -51,7 +51,7 @@ export default function Broadcast({ initial = {}, onClose, onDone }) {
   const send = async (e) => {
     e.preventDefault()
     setError(''); setBusy(true)
-    try { setResult(await api.post('/api/district/broadcast', { ...target, message })) } catch (err) { setError(err.message) } finally { setBusy(false) }
+    try { setResult(await api.post('/api/district/broadcast', { ...target, message }, { ok: 'toast.sent' })) } catch (err) { setError(err.message) } finally { setBusy(false) }
   }
 
   if (result) {

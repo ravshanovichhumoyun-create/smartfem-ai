@@ -12,8 +12,8 @@ export default function Crops({ notify }) {
   const { dark } = useTheme()
   const { data, error } = usePoll('/api/district/crops')
   const rows = data?.items.map((i) => ({ ...i, name: tr('crop', i.crop) })) || []
-  const tick = dark ? '#9AA7A0' : '#6B7570'
-  const tip = { contentStyle: { background: dark ? '#18211D' : '#fff', border: `1px solid ${dark ? '#ffffff1a' : '#00000010'}`, borderRadius: 12, color: dark ? '#E6ECE8' : '#1C2421' }, itemStyle: { color: dark ? '#E6ECE8' : '#1C2421' } }
+  const tick = dark ? '#96AA9D' : '#6B7570'
+  const tip = { contentStyle: { background: dark ? '#102017' : '#fff', border: `1px solid ${dark ? '#ffffff1a' : '#00000010'}`, borderRadius: 12, color: dark ? '#E8F0EA' : '#1C2421' }, itemStyle: { color: dark ? '#E8F0EA' : '#1C2421' } }
   const totalYield = rows.reduce((n, r) => n + (r.expected_yield_t || 0), 0)
   const risky = rows.filter((r) => r.surplus || r.shortage)
 
@@ -38,8 +38,8 @@ export default function Crops({ notify }) {
                   <YAxis tickLine={false} axisLine={false} fontSize={12} tick={{ fill: tick }} />
                   <Tooltip cursor={{ fill: dark ? '#ffffff10' : '#00000008' }} {...tip} />
                   <Legend wrapperStyle={{ fontSize: 12, color: tick }} />
-                  <Bar dataKey="planned_ha" name={t('dp.planned')} fill={dark ? '#5FCB98' : '#1F7A4D'} radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="area_ha" name={t('dp.fact')} fill="#F2A93B" radius={[6, 6, 0, 0]} />
+                  <Bar animationDuration={900} animationEasing="ease-out" dataKey="planned_ha" name={t('dp.planned')} fill={dark ? '#6ED39C' : '#1F7A4D'} radius={[6, 6, 0, 0]} />
+                  <Bar animationDuration={900} animationEasing="ease-out" dataKey="area_ha" name={t('dp.fact')} fill="#E8A93B" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

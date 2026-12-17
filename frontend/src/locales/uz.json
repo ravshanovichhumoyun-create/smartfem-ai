@@ -95,7 +95,7 @@
     "call": "Call-markaz: +998 (00) 000-00-00 (demo)",
     "telegram": "Telegram: @agro_platforma_uz_bot",
     "email": "Email: support@agro.demo",
-    "copy": "© 2026 Agro Platforma — startap prototipi"
+    "copy": "© 2026 SmartFem AI — startap prototipi"
   },
   "auth": {
     "login": "Kirish",
@@ -544,5 +544,9 @@
     "rs_failed": "yetmadi",
     "rs_no_telegram": "Telegram yo'q",
     "role": "Lavozim"
+  },
+  "toast": {
+    "saved": "Saqlandi",
+    "sent": "Yuborildi"
   }
 }

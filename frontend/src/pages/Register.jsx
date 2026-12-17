@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Send, CheckCircle2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import Logo from '../components/Logo'
-import LangSwitch from '../components/LangSwitch'
-import Reveal from '../components/Reveal'
+import AuthShell from '../components/AuthShell'
 import { ErrorNote } from '../components/ui'
 import { api } from '../api'
 import { tr } from '../i18n'
@@ -38,10 +36,8 @@ export default function Register() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center px-4 py-10">
-      <Reveal inView={false} className="w-full max-w-md space-y-6">
-        <div className="flex items-center justify-between gap-3"><Logo /><LangSwitch /></div>
-        <div className="card">
+    <AuthShell footer={!result && <>{t('auth.haveAccount')} <Link to="/login" className="font-semibold text-accent">{t('auth.login')}</Link></>}>
+        <div className="card !shadow-2xl !shadow-black/20">
           {result ? (
             <div className="space-y-4 text-center">
               <CheckCircle2 className="mx-auto text-ok" size={40} />
@@ -73,8 +69,6 @@ export default function Register() {
             </form>
           )}
         </div>
-        {!result && <p className="text-center text-sm text-muted">{t('auth.haveAccount')} <Link to="/login" className="font-semibold text-brand">{t('auth.login')}</Link></p>}
-      </Reveal>
-    </div>
+    </AuthShell>
   )
 }

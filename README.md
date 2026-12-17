@@ -1,4 +1,4 @@
-# Agro Platforma
+# SmartFem AI
 
 Fermerlar uchun aqlli yordamchi (Telegram bot + AI) va davlat uchun monitoring paneli. Startap prototipi.
 

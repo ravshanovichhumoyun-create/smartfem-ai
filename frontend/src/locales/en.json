@@ -95,7 +95,7 @@
     "call": "Call center: +998 (00) 000-00-00 (demo)",
     "telegram": "Telegram: @agro_platforma_uz_bot",
     "email": "Email: support@agro.demo",
-    "copy": "© 2026 Agro Platforma — startup prototype"
+    "copy": "© 2026 SmartFem AI — startup prototype"
   },
   "auth": {
     "login": "Log in",
@@ -544,5 +544,9 @@
     "rs_failed": "failed",
     "rs_no_telegram": "no Telegram",
     "role": "Role"
+  },
+  "toast": {
+    "saved": "Saved",
+    "sent": "Sent"
   }
 }

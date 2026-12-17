@@ -102,7 +102,7 @@ def to_pdf(summary: dict, status: str) -> bytes:
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=16 * mm,
                             bottomMargin=16 * mm, title=f"Oylik hisobot {summary['period']}",
-                            author="Agro Platforma")
+                            author="SmartFem AI")
     story = [
         _p(f"Oylik hisobot: {summary['period']}", s["title"]),
         _p(f"Agroportal formati  |  Holati: {STATUS_TEXT.get(status, status)}  |  "
@@ -132,7 +132,7 @@ def to_pdf(summary: dict, status: str) -> bytes:
     story += [Spacer(1, 8 * mm),
               _p("Kutilayotgan hosil o'rtacha hosildorlik bo'yicha taxminiy hisoblangan. "
                  "Moliya ma'lumotlari hisobotga kiritilmaydi.", s["note"]),
-              _p("Agro Platforma - startap prototipi", s["note"])]
+              _p("SmartFem AI - startap prototipi", s["note"])]
     doc.build(story)
     return buffer.getvalue()
 

@@ -53,7 +53,7 @@ export default function Reports({ id }) {
               ))}
             </ul>
             <div className="flex flex-wrap gap-3">
-              {canSubmit && <button className="btn-accent" disabled={busy === `s${r.id}`} onClick={act(`s${r.id}`, () => api.post(`/api/reports/${r.id}/submit`, {}))}><Send size={16} />{t('reports.submit')}</button>}
+              {canSubmit && <button className="btn-accent" disabled={busy === `s${r.id}`} onClick={act(`s${r.id}`, () => api.post(`/api/reports/${r.id}/submit`, {}, { ok: 'toast.sent' }))}><Send size={16} />{t('reports.submit')}</button>}
               {['csv', 'pdf'].map((f) => (
                 <button key={f} className="btn-ghost" disabled={busy === `${f}${r.id}`}
                   onClick={act(`${f}${r.id}`, () => api.download(`/api/reports/${r.id}/export?format=${f}`, `hisobot_${r.period}.${f}`))}>

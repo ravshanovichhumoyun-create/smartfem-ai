@@ -1,4 +1,4 @@
-"""Agro Platforma backend: kirish nuqtasi."""
+"""SmartFem AI backend: kirish nuqtasi."""
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request
@@ -60,7 +60,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Agro Platforma API", lifespan=lifespan)
+app = FastAPI(title="SmartFem AI API", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(bot.router)
 app.include_router(locations.router)

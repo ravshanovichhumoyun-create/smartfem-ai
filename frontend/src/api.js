@@ -1,4 +1,6 @@
 // Backend bilan ishlash: token saqlash va so'rovlar. Hamma narsa /api orqali (vite proxy).
+import { toast } from 'sonner'
+import i18n from './i18n'
 const KEY = 'agro_auth'
 
 /** Saqlangan kirish ma'lumoti yoki null (muddati tugagan bo'lsa ham null). */
@@ -29,7 +31,21 @@ export function clearAuth() {
 /** Rolga mos bosh sahifa. */
 export const homeFor = (role) => ({ FARMER: '/farmer', DISTRICT: '/district', REPUBLIC: '/republic' })[role] || '/login'
 
-async function request(path, { method = 'GET', body, auth = true } = {}) {
+/** Yozish amallari (POST/PATCH/DELETE) natijasi toast bilan ko'rsatiladi. Kirish so'rovlari va jim (quiet) so'rovlar — yo'q. */
+async function request(path, opts = {}) {
+  const { method = 'GET', auth = true, quiet = false, ok } = opts
+  const show = method !== 'GET' && auth && !quiet
+  try {
+    const res = await rawRequest(path, opts)
+    if (show) toast.success(i18n.t(ok || 'toast.saved'))
+    return res
+  } catch (e) {
+    if (show) toast.error(e.message)
+    throw e
+  }
+}
+
+async function rawRequest(path, { method = 'GET', body, auth = true } = {}) {
   const headers = {}
   const a = getAuth()
   if (auth && a) headers.Authorization = `Bearer ${a.token}`
@@ -63,11 +79,11 @@ const json = async (path, opts) => (await request(path, opts)).json()
 export const api = {
   get: (path) => json(path),
   post: (path, body, opts) => json(path, { method: 'POST', body, ...opts }),
-  patch: (path, body) => json(path, { method: 'PATCH', body }),
-  del: (path) => json(path, { method: 'DELETE' }),
+  patch: (path, body, opts) => json(path, { method: 'PATCH', body, ...opts }),
+  del: (path, opts) => json(path, { method: 'DELETE', ...opts }),
   /** Faylni (CSV/PDF) token bilan olib, brauzerga yuklab beradi. */
   async download(path, fallbackName) {
-    const res = await request(path)
+    const res = await rawRequest(path)
     const m = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')
     const url = URL.createObjectURL(await res.blob())
     const link = Object.assign(document.createElement('a'), { href: url, download: m ? m[1] : fallbackName })

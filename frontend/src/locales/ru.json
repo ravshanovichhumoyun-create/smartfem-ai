@@ -95,7 +95,7 @@
     "call": "Колл-центр: +998 (00) 000-00-00 (демо)",
     "telegram": "Telegram: @agro_platforma_uz_bot",
     "email": "Email: support@agro.demo",
-    "copy": "© 2026 Agro Platforma — прототип стартапа"
+    "copy": "© 2026 SmartFem AI — прототип стартапа"
   },
   "auth": {
     "login": "Вход",
@@ -544,5 +544,9 @@
     "rs_failed": "не доставлено",
     "rs_no_telegram": "нет Telegram",
     "role": "Должность"
+  },
+  "toast": {
+    "saved": "Сохранено",
+    "sent": "Отправлено"
   }
 }

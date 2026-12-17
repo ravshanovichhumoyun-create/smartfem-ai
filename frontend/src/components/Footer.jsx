@@ -7,7 +7,7 @@ import { BOT_URL } from '../api'
 export default function Footer() {
   const { t } = useTranslation()
   return (
-    <footer className="bg-[#141B18] text-white/80">
+    <footer className="bg-gradient-to-b from-[#14532D] to-[#0B2E18] text-white/80">
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
         <div className="space-y-3">
           <Logo light />
