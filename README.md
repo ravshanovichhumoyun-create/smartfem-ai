@@ -11,6 +11,20 @@ venv/bin/python -m app.seed                          # bazani tozalab, demo ma'l
 venv/bin/uvicorn app.main:app --reload --port 8000   # API hujjati: http://127.0.0.1:8000/docs
 ```
 
+## Telegram bot
+
+```
+cd bot && python3.12 -m venv venv && venv/bin/pip install -r requirements.txt
+venv/bin/python main.py        # backend ishlab turishi kerak (uvicorn, 8000-port)
+```
+
+`.env` da `TELEGRAM_BOT_TOKEN`, `BOT_API_KEY` (backend bilan bir xil), `BACKEND_URL` bo'lishi shart; `SITE_URL` — botdagi "🌐 Kabinet" havolasi uchun.
+
+- `/start` — raqamni "Raqamni ulashish" tugmasi bilan ulaydi. `/start login` (saytdan kelgan havola) ham shu oqim.
+- 🎤 ovozli yoki matnli xabar → AI tushunadi → "Saqlash / Bekor"; 📸 rasm → diagnoz; 💧 ob-havo va sug'orish; 🎁 chegirmalar; 💰 shu oydagi xarajatlar; ❓ agronomga savol; 🌐 sayt.
+- Har kuni 07:00 (Toshkent vaqti) ulangan fermerlarga ertalabki xabar. Sinash: `/test_morning`.
+- Sayt kirish kodini backend o'zi botga yuboradi (`TELEGRAM_BOT_TOKEN` orqali), botdan alohida amal talab qilinmaydi.
+
 ## Demo akkauntlar (davlat xodimlari)
 
 | Email | Parol | Rol |

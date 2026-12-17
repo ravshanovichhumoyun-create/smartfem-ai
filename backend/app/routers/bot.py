@@ -1,5 +1,6 @@
 """Faqat Telegram bot chaqiradigan endpointlar (X-Bot-Key sarlavhasi bilan)."""
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -39,3 +40,17 @@ def bot_token(body: BotTokenIn, db: Session = Depends(get_db)):
     if farmer is None:
         raise HTTPException(404, "Bu Telegram akkaunt hech bir fermerga ulanmagan.")
     return farmer_token(farmer, BOT_TOKEN_TTL, via_bot=True)
+
+
+class BotFarmerOut(BaseModel):
+    """Telegramga ulangan fermer (ertalabki xabar uchun)."""
+    farmer_id: int
+    telegram_id: int
+    full_name: str
+
+
+@router.get("/bot/farmers", response_model=list[BotFarmerOut])
+def linked_farmers(db: Session = Depends(get_db)):
+    """Telegramga ulangan fermerlar: bot har kuni ertalab shularga xabar yozadi. Faqat id va ism, boshqa narsa yo'q."""
+    farmers = db.scalars(select(Farmer).where(Farmer.telegram_id.is_not(None)).order_by(Farmer.id))
+    return [BotFarmerOut(farmer_id=f.id, telegram_id=f.telegram_id, full_name=f.full_name) for f in farmers]
