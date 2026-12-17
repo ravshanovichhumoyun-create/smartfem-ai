@@ -57,6 +57,7 @@ def create_diagnosis(
         farmer_id=farmer.id, field_id=field.id if field else None, crop=result.crop, disease=result.disease,
         confidence=result.confidence, severity=result.severity,
         actions_json=json.dumps(result.actions, ensure_ascii=False), escalate=result.escalate,
+        explanation=result.explanation,
         image_path=save_image(content, mime_type))
     db.add(diagnosis)
     db.flush()

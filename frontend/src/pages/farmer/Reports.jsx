@@ -46,6 +46,7 @@ export default function Reports({ id }) {
                 <div key={k} className="rounded-xl bg-primary-light p-3"><p className="text-xl font-bold">{v}</p><p className="text-xs text-muted">{k}</p></div>
               ))}
             </div>
+            {r.review_note && <p className="rounded-xl bg-warn/15 p-3 text-sm"><b>{t('reports.districtNote')}:</b> {r.review_note}</p>}
             <ul className="divide-y divide-ink/5 text-sm">
               {s.fields.map((f) => (
                 <li key={f.name} className="flex justify-between gap-3 py-2"><span>{f.name} · {tr('crop', f.crop)}</span><span className="text-muted">{f.area_ha} {t('common.ga')} · {f.expected_yield_t ?? '–'} {t('common.ton')}</span></li>

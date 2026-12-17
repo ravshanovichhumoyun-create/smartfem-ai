@@ -57,6 +57,7 @@ def _parse(data: dict) -> dict:
         "condition": CONDITIONS.get(current["weather_code"], "Noma'lum"),
         "today": _day(daily, 0),
         "tomorrow": _day(daily, 1),
+        "days": [_day(daily, i) for i in range(len(daily["time"]))],  # 3 kunlik prognoz (tuman xavfi uchun)
         "rain_next_48h_mm": round(rain_48h, 1),
     }
 

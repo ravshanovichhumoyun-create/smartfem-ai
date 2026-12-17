@@ -4,27 +4,35 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { usePoll } from '../../hooks'
 import { tr } from '../../i18n'
+import FormModal, { Row } from '../../components/FormModal'
 import { Badge, Empty, ErrorNote, Skeleton } from '../../components/ui'
-import { monthLong } from '../../format'
+import { dateTime, monthLong } from '../../format'
 
 const TONE = { submitted: 'warn', approved: 'ok', returned: 'bad' }
 
-/** Fermerlardan kelgan hisobotlar (moliyasiz): tasdiqlash, qaytarish, CSV/PDF yuklab olish. */
+/** Fermerlardan kelgan hisobotlar (moliyasiz): tasdiqlash, izoh bilan qaytarish, CSV/PDF va tasdiqlanganlar CSV si. */
 export default function DistrictReports() {
   const { t } = useTranslation()
   const { data, error, reload } = usePoll('/api/district/reports')
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
+  const [returning, setReturning] = useState(null)
 
   const act = (key, fn) => async () => {
     setErr(''); setBusy(key)
     try { await fn(); reload() } catch (e) { setErr(e.message) } finally { setBusy('') }
   }
-  const review = (r, action) => act(`${action}${r.id}`, () => api.post(`/api/district/reports/${r.id}/review`, { action }))
+  const approved = data?.filter((r) => r.status === 'approved').length || 0
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg">{t('district.reports')}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg">{t('district.reports')}</h2>
+        <button className="btn-primary" disabled={approved === 0 || busy === 'all'}
+          onClick={act('all', () => api.download('/api/district/reports/export', 'agroportal_tuman.csv'))}>
+          <Download size={16} />{t('dp.exportApproved', { n: approved })}
+        </button>
+      </div>
       <ErrorNote text={err || error} />
       {!data ? <Skeleton className="h-40" /> : data.length === 0 ? (
         <div className="card"><Empty icon={FileText} text={t('district.noReports')} /></div>
@@ -39,11 +47,12 @@ export default function DistrictReports() {
               <div key={k} className="rounded-xl bg-primary-light p-3"><p className="text-xl font-bold">{v}</p><p className="text-xs text-muted">{k}</p></div>
             ))}
           </div>
+          {r.review_note && <p className="rounded-xl bg-ink/5 p-3 text-sm"><b>{t('dp.note')}:</b> {r.review_note}{r.reviewed_at && <span className="text-muted"> · {dateTime(r.reviewed_at)}</span>}</p>}
           <div className="flex flex-wrap gap-3">
             {r.status === 'submitted' && (
               <>
-                <button className="btn-primary" disabled={busy === `approve${r.id}`} onClick={review(r, 'approve')}><Check size={16} />{t('district.approve')}</button>
-                <button className="btn-ghost" disabled={busy === `return${r.id}`} onClick={review(r, 'return')}><Undo2 size={16} />{t('district.return')}</button>
+                <button className="btn-primary" disabled={busy === `a${r.id}`} onClick={act(`a${r.id}`, () => api.post(`/api/district/reports/${r.id}/review`, { action: 'approve' }))}><Check size={16} />{t('district.approve')}</button>
+                <button className="btn-ghost" onClick={() => setReturning(r)}><Undo2 size={16} />{t('district.return')}</button>
               </>
             )}
             {['csv', 'pdf'].map((f) => (
@@ -55,6 +64,30 @@ export default function DistrictReports() {
           </div>
         </div>
       ))}
+      {returning && <ReturnForm r={returning} onClose={() => setReturning(null)} onDone={() => { setReturning(null); reload() }} />}
     </div>
+  )
+}
+
+/** Hisobotni izoh bilan qaytarish: izoh fermerga Telegramda boradi. */
+function ReturnForm({ r, onClose, onDone }) {
+  const { t } = useTranslation()
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const submit = async (e) => {
+    e.preventDefault()
+    setErr(''); setBusy(true)
+    try { await api.post(`/api/district/reports/${r.id}/review`, { action: 'return', note }); onDone() } catch (x) { setErr(x.message); setBusy(false) }
+  }
+  return (
+    <FormModal title={`${t('district.return')}: ${r.farmer_name}`} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <Row label={t('dp.note')}><textarea className="input min-h-28" value={note} maxLength={500} required minLength={3} autoFocus onChange={(e) => setNote(e.target.value)} placeholder={t('dp.returnPlaceholder')} /></Row>
+        <p className="text-xs text-muted">{t('dp.returnHint')}</p>
+        <ErrorNote text={err} />
+        <button className="btn-primary w-full" disabled={busy || note.trim().length < 3}><Undo2 size={16} />{t('district.return')}</button>
+      </form>
+    </FormModal>
   )
 }

@@ -10,14 +10,16 @@ function SideButton({ item, active, open, onSelect }) {
   return (
     <button onClick={() => onSelect(id)} title={label} aria-current={active === id}
       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${active === id ? 'bg-primary-light text-brand' : 'text-muted hover:bg-ink/5'} ${open ? '' : 'justify-center'}`}>
-      <Icon size={20} className="shrink-0" /><span className={open ? 'truncate' : 'sr-only'}>{label}</span>
+      <span className="relative shrink-0"><Icon size={20} />{item.badge > 0 && <i className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-bad ring-2 ring-surface" />}</span>
+      <span className={open ? 'min-w-0 flex-1 truncate text-left' : 'sr-only'}>{label}</span>
+      {open && item.badge > 0 && <span className="rounded-full bg-bad px-1.5 text-[11px] font-bold leading-5 text-white">{item.badge}</span>}
     </button>
   )
 }
 
 /** Panel qobig'i: chapda yig'iladigan sidebar (pastida footerItems, masalan Profil), mobilda pastki menyu,
  * yuqorida ism (bosilsa profil) + chiqish. */
-export default function PanelLayout({ items, footerItems = [], active, onSelect, onProfile, children }) {
+export default function PanelLayout({ items, footerItems = [], active, onSelect, onProfile, wide = false, children }) {
   const { t } = useTranslation()
   const { me, logout } = useAuth()
   const [open, setOpen] = useState(true)
@@ -57,14 +59,15 @@ export default function PanelLayout({ items, footerItems = [], active, onSelect,
             <button onClick={logout} className="btn-ghost !px-3 !py-2" aria-label={t('panel.logout')}><LogOut size={16} /><span className="hidden sm:inline">{t('panel.logout')}</span></button>
           </div>
         </header>
-        <main className="mx-auto max-w-5xl px-4 py-6 md:px-8">{children}</main>
+        <main className={`mx-auto px-4 py-6 md:px-8 ${wide ? 'max-w-6xl' : 'max-w-5xl'}`}>{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-ink/5 bg-surface md:hidden">
-        {items.map(({ id, label, icon: Icon }) => (
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex overflow-x-auto border-t border-ink/5 bg-surface md:hidden">
+        {items.map(({ id, label, icon: Icon, badge }) => (
           <button key={id} onClick={() => onSelect(id)} aria-current={active === id}
-            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-2 text-[10px] font-semibold ${active === id ? 'text-brand' : 'text-muted'}`}>
-            <Icon size={20} /><span className="w-full truncate text-center">{label}</span>
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-2 text-[10px] font-semibold ${items.length > 7 ? 'min-w-[68px]' : ''} ${active === id ? 'text-brand' : 'text-muted'}`}>
+            <span className="relative"><Icon size={20} />{badge > 0 && <i className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-bad ring-2 ring-surface" />}</span>
+            <span className="w-full truncate text-center">{label}</span>
           </button>
         ))}
       </nav>

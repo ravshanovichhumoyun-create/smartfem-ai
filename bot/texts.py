@@ -105,7 +105,7 @@ def diagnosis_text(result: dict) -> str:
         lines.append("\n✅ <b>Nima qilish kerak:</b>")
         lines += [f"{i}. {e(a)}" for i, a in enumerate(result["actions"], 1)]
     if result.get("escalate"):
-        lines.append("\n⚠️ Ishonch past: agronomga yuborish tavsiya etiladi. Diagnoz shu belgi bilan saqlandi.")
+        lines.append("\n⚠️ Ishonch past: diagnoz tuman agronomiga yuborildi. Javob shu yerga keladi.")
     if result.get("partner_offer"):
         lines.append(f"\n🎁 {e(result['partner_offer']['message'])}")
     if result.get("alert"):

@@ -1,4 +1,5 @@
 """SQLite ulanishi va sessiyalar."""
+import os
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -7,7 +8,8 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 # Baza fayli doim backend/agro.db (qaysi papkadan ishga tushirilishidan qat'i nazar)
-DB_PATH = Path(__file__).resolve().parent.parent / "agro.db"
+# (sinov uchun AGRO_DB_PATH bilan boshqa fayl ko'rsatish mumkin)
+DB_PATH = Path(os.getenv("AGRO_DB_PATH") or Path(__file__).resolve().parent.parent / "agro.db")
 
 engine = create_engine(f"sqlite:///{DB_PATH}", connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)

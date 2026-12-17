@@ -7,22 +7,47 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, inspect, select, text
 from sqlalchemy.orm import Session
 
-from app.db import Base, engine, get_db
-from app.models import Farmer
+from app.db import Base, SessionLocal, engine, get_db
+from app.models import Farmer, Field
 from app import config
-from app.routers import ai, auth, bot, diagnoses, district, farmer_data, farmers, locations, profile, reports, today, workers
+from app.routers import ai, auth, bot, diagnoses, district, district_agronomist, district_messages, farmer_data, farmers, locations, profile, reports, today, workers
+from app.services import geo
 from app.services.gemini import AIError
 
 
+def add_column(table: str, name: str, ddl: str) -> None:
+    """Jadvalda ustun yo'q bo'lsa qo'shadi (create_all mavjud jadvalni o'zgartirmaydi)."""
+    if name not in {c["name"] for c in inspect(engine).get_columns(table)}:
+        with engine.begin() as conn:
+            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+
+
 def add_missing_columns() -> None:
-    """Eski bazaga yangi ustunlarni qo'shadi (create_all mavjud jadvalni o'zgartirmaydi)."""
-    columns = {c["name"] for c in inspect(engine).get_columns("farmers")}
-    if "morning_enabled" not in columns:
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE farmers ADD COLUMN morning_enabled BOOLEAN NOT NULL DEFAULT 1"))
-    if "status" not in {c["name"] for c in inspect(engine).get_columns("alerts")}:
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE alerts ADD COLUMN status VARCHAR(10) NOT NULL DEFAULT 'open'"))
+    """Eski bazaga yangi ustunlarni qo'shadi va eski qiymatlarni yangilaydi."""
+    add_column("farmers", "morning_enabled", "BOOLEAN NOT NULL DEFAULT 1")
+    add_column("alerts", "status", "VARCHAR(10) NOT NULL DEFAULT 'open'")
+    add_column("alerts", "note", "TEXT")
+    add_column("alerts", "updated_at", "DATETIME")
+    add_column("fields", "lat", "FLOAT")
+    add_column("fields", "lon", "FLOAT")
+    add_column("diagnoses", "explanation", "TEXT")
+    add_column("diagnoses", "agronomist_reply", "TEXT")
+    add_column("diagnoses", "agronomist_confirmed", "BOOLEAN NOT NULL DEFAULT 0")
+    add_column("diagnoses", "reviewed_by", "INTEGER REFERENCES staff_users(id)")
+    add_column("diagnoses", "reviewed_at", "DATETIME")
+    add_column("reports", "review_note", "TEXT")
+    add_column("reports", "reviewed_at", "DATETIME")
+    with engine.begin() as conn:  # eski "resolved" holati endi "chora ko'rildi" (action)
+        conn.execute(text("UPDATE alerts SET status = 'action' WHERE status = 'resolved'"))
+
+
+def backfill_field_coords() -> None:
+    """Koordinatasiz dalalarga tuman markazi atrofida nuqta beradi (xaritada ko'rinsin)."""
+    with SessionLocal.begin() as db:
+        for field in db.scalars(select(Field).where(Field.lat.is_(None))):
+            district = db.get(Farmer, field.farmer_id).district
+            if district.lat is not None:
+                field.lat, field.lon = geo.field_point(field.id, district.lat, district.lon)
 
 
 @asynccontextmanager
@@ -31,6 +56,7 @@ async def lifespan(_app: FastAPI):
     config.jwt_secret()
     Base.metadata.create_all(engine)
     add_missing_columns()
+    backfill_field_coords()
     yield
 
 
@@ -47,6 +73,8 @@ app.include_router(reports.router)
 app.include_router(today.router)
 app.include_router(workers.router)
 app.include_router(district.router)
+app.include_router(district_messages.router)
+app.include_router(district_agronomist.router)
 
 
 @app.exception_handler(RequestValidationError)

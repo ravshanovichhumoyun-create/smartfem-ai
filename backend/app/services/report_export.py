@@ -135,3 +135,13 @@ def to_pdf(summary: dict, status: str) -> bytes:
               _p("Agro Platforma - startap prototipi", s["note"])]
     doc.build(story)
     return buffer.getvalue()
+
+
+def to_csv_many(summaries: list[dict]) -> str:
+    """Bir nechta hisobot bitta CSV da (tumanning tasdiqlangan hisobotlari). Moliyasiz."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(CSV_HEADERS)
+    for summary in summaries:
+        writer.writerows(csv_rows(summary))
+    return buffer.getvalue()

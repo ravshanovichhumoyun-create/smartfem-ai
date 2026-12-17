@@ -25,7 +25,7 @@ def today(farmer: Farmer = Depends(own_farmer), db: Session = Depends(get_db)):
     midnight = now.replace(hour=0, minute=0, second=0)
     activities_today = db.scalar(select(func.count(Activity.id))
                                  .where(Activity.farmer_id == farmer.id, Activity.created_at >= midnight))
-    alerts = db.scalars(select(Alert).where(Alert.district_id == district.id, Alert.created_at >= now - WINDOW)
+    alerts = db.scalars(select(Alert).where(Alert.district_id == district.id, Alert.status != "closed", Alert.created_at >= now - WINDOW)
                         .order_by(Alert.created_at.desc())).all()
     return TodayOut(date=f"{now:%Y-%m-%d}", district_name=district.name, region_name=district.region.name,
                     weather=forecast, advice=weather.irrigation_advice(forecast),

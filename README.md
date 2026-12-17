@@ -67,8 +67,16 @@ Bot backend'ga `X-Bot-Key: <BOT_API_KEY>` sarlavhasi bilan murojaat qiladi:
 - `POST /api/auth/register` (+ `telegram_id`) — botda yangi fermer;
 - `POST /api/auth/bot-token` `{"telegram_id"}` — fermer nomidan ishlash uchun token.
 
+## Tuman paneli (`/district`)
+
+Umumiy ko'rinish (ob-havo xavfi bilan), fermerlar (belgilab xabar, kartochka, nofaollar), ogohlantirishlar (tarix, holat, izoh),
+agronom navbati, ekinlar va hosil, xarita (Leaflet + OpenStreetMap), hisobotlar (izoh bilan qaytarish, tasdiqlanganlar CSV),
+xabarlar tarixi, profil va sozlamalar (til, qorong'i rejim). Hammasi `/api/district/*` orqali, faqat DISTRICT roli.
+Eski bazaga yangi ustunlar server yonganda avtomatik qo'shiladi. To'liq demo ma'lumot (nofaollar, agronom navbati, koordinatalar): `cd backend && python -m app.seed` (bazani tozalaydi).
+
 ## Ma'lumot himoyasi
 
 - Fermerning moliyasi, ish xarajatlari va `raw_text` faqat fermerning o'ziga ko'rinadi.
 - Tuman xodimi faqat o'z tumanini ko'radi; tekshiruv backend'da.
 - Agroportal hisobotida (CSV/PDF) moliya yo'q.
+- Tuman endpointlari moliya, `cost_uzs`, `raw_text`, xodimlar va maoshlarni qaytarmaydi (fermer kartochkasida ishlar summasiz va matnsiz).

@@ -79,9 +79,15 @@ export default function Diagnoses({ id }) {
         ) : (
           <ul className="mt-4 divide-y divide-ink/5">
             {history.data.map((d) => (
-              <li key={d.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <div><p className="font-semibold">{d.disease}</p><p className="text-muted">{tr('crop', d.crop)} · {dateTime(d.created_at)}</p></div>
-                <Badge tone={SEV[d.severity]}>{pct(d.confidence)}</Badge>
+              <li key={d.id} className="py-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <div><p className="font-semibold">{d.disease}</p><p className="text-muted">{tr('crop', d.crop)} · {dateTime(d.created_at)}</p></div>
+                  <span className="flex items-center gap-2">
+                    {d.agronomist_confirmed ? <Badge tone="ok">{t('doctor.confirmed')}</Badge> : d.escalate && <Badge tone="warn">{t('doctor.sentToAgro')}</Badge>}
+                    <Badge tone={SEV[d.severity]}>{pct(d.confidence)}</Badge>
+                  </span>
+                </div>
+                {d.agronomist_reply && <p className="mt-2 rounded-xl bg-primary-light p-3"><b>{t('doctor.agroReply')}:</b> {d.agronomist_reply}</p>}
               </li>
             ))}
           </ul>

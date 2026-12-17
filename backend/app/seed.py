@@ -9,10 +9,11 @@ from sqlalchemy.orm import Session
 from app import seed_data as data
 from app.crop_targets import CROP_TARGETS_HA
 from app.db import Base, SessionLocal, engine, now_tashkent
-from app.models import (Activity, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, Report,
+from app.models import (Activity, Alert, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, Report,
                         StaffUser)
 from app.security import hash_password
 from app.seed_workers import add_demo_workers
+from app.services import geo
 from app.services.reports import build_summary
 
 FARMERS_PER_DISTRICT = 2
@@ -21,9 +22,9 @@ rng = random.Random(42)  # har safar bir xil demo ma'lumot chiqadi
 NOW = now_tashkent()
 
 
-def random_time(max_days: int = 29):
-    """Kechadan max_days kun oldingacha bo'lgan tasodifiy ish vaqti (6:00-19:59)."""
-    day = NOW - timedelta(days=rng.randint(1, max_days))
+def random_time(max_days: int = 29, min_days: int = 1):
+    """min_days..max_days kun oldingi tasodifiy ish vaqti (6:00-19:59)."""
+    day = NOW - timedelta(days=rng.randint(min_days, max_days))
     return day.replace(hour=rng.randint(6, 19), minute=rng.randint(0, 59), second=0)
 
 
@@ -72,13 +73,15 @@ def add_farmer(db: Session, district: District, name: str, number: int, producer
     )
     db.add(farmer)
     db.flush()
+    for field in farmer.fields:  # dalalar tuman markazi atrofida (xarita uchun; Qibray'da Qibray atrofida)
+        field.lat, field.lon = geo.field_point(field.id, district.lat, district.lon)
     return farmer
 
 
-def add_activity(db: Session, farmer: Farmer) -> None:
+def add_activity(db: Session, farmer: Farmer, min_days: int = 1) -> None:
     """Bitta dala ishi va unga mos moliya yozuvi."""
     field = rng.choice(farmer.fields)
-    created_at = random_time()
+    created_at = random_time(min_days=min_days)
     source = rng.choices(["voice", "text", "web"], weights=[6, 2, 2])[0]
     harvest = data.HARVEST.get(field.crop) if rng.random() < 0.2 else None
 
@@ -126,6 +129,7 @@ def add_diagnosis(db: Session, farmer: Farmer, field: Field, disease: str, sever
         farmer_id=farmer.id, field_id=field.id, crop=field.crop, disease=disease, confidence=confidence,
         severity=severity, actions_json=json.dumps(data.DISEASE_ACTIONS, ensure_ascii=False),
         escalate=confidence < 0.75, created_at=created_at,
+        explanation=f"Bargdagi belgilar {disease} ga mos keladi. Aniq xulosa uchun dalani tekshirish tavsiya etiladi.",
     ))
 
 
@@ -146,6 +150,19 @@ def add_qibray_blight(db: Session, farmers: list[Farmer]) -> None:
         field.crop, field.stage = "pomidor", "gullash"
         farmer.status = "red"
         add_diagnosis(db, farmer, field, "fitoftoroz", "high", confidence, NOW - timedelta(days=days_ago))
+
+
+def add_qibray_extras(db: Session, qibray: list[Farmer]) -> None:
+    """Qibray demo: agronom navbati uchun 2 ta ishonchi past diagnoz va ogohlantirishlar tarixi uchun yopilgan holat."""
+    for farmer, disease, confidence, days_ago in ((qibray[3], "un shudring", 0.58, 1), (qibray[4], "vilt (so'lish)", 0.66, 3)):
+        add_diagnosis(db, farmer, farmer.fields[-1], disease, "medium", confidence, NOW - timedelta(days=days_ago))
+    for farmer, days_ago in zip(qibray[5:8], (26, 25, 24), strict=True):  # yopilgan ogohlantirish asosi
+        add_diagnosis(db, farmer, farmer.fields[0], "alternarioz", "medium", 0.84, NOW - timedelta(days=days_ago))
+    db.add(Alert(district_id=qibray[0].district_id, type="disease", disease="alternarioz", level="medium",
+                 message="Qibray tumani: so'nggi 14 kunda 3 ta fermerda alternarioz aniqlandi. "
+                         "Dalalarni tekshirish va profilaktika tavsiya etiladi.",
+                 status="closed", note="Dalalar ko'zdan kechirildi, fungitsid sepildi.",
+                 created_at=NOW - timedelta(days=23), updated_at=NOW - timedelta(days=20)))
 
 
 def add_crop_plans(db: Session, farmers: list[Farmer]) -> None:
@@ -208,12 +225,14 @@ def seed() -> None:
                 qibray.append(farmer)
 
         add_qibray_blight(db, qibray[:2])
+        inactive = qibray[6:9]  # Qibray'da 3 ta nofaol fermer (14 kundan beri ish yozmagan)
         for farmer in farmers:
-            if farmer not in qibray[:2]:
+            if farmer not in qibray[:2] and farmer not in inactive:
                 add_health(db, farmer)
             for _ in range(rng.randint(4, 9)):
-                add_activity(db, farmer)
+                add_activity(db, farmer, min_days=15 if farmer in inactive else 1)
             add_other_expenses(db, farmer)
+        add_qibray_extras(db, qibray)
         add_crop_plans(db, farmers)
         add_staff(db, districts)
         add_partners(db, districts)

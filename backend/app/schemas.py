@@ -76,6 +76,9 @@ class DiagnosisOut(OrmModel):
     severity: str
     actions: JsonList = Field(validation_alias=AliasChoices("actions", "actions_json"))
     escalate: bool
+    agronomist_reply: str | None = None
+    agronomist_confirmed: bool = False
+    reviewed_at: datetime | None = None
     created_at: datetime
 
 
@@ -113,6 +116,7 @@ class ReportOut(OrmModel):
     farmer_id: int
     period: str
     status: str
+    review_note: str | None = None  # tuman izohi (hisobot qaytarilganda)
     summary: JsonDict = Field(validation_alias=AliasChoices("summary", "summary_json"))
     created_at: datetime
 

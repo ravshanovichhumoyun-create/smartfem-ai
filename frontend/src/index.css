@@ -25,3 +25,8 @@
   .input { @apply w-full rounded-xl border border-ink/10 bg-surface px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20; }
   .label { @apply mb-1.5 block text-sm font-semibold; }
 }
+
+/* Xarita: qorong'i rejimda OpenStreetMap plitkalari ham qorong'ilashadi */
+.dark .map-box .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+.dark .map-box .leaflet-popup-content-wrapper, .dark .map-box .leaflet-popup-tip { background: #18211D; color: #E6ECE8; }
+.map-box { z-index: 0; }

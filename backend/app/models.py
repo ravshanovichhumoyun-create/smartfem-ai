@@ -58,6 +58,8 @@ class Field(Base):
     crop: Mapped[str] = mapped_column(String(50))
     area_ha: Mapped[float]
     stage: Mapped[str | None] = mapped_column(String(50))
+    lat: Mapped[float | None]  # dala nuqtasi (xarita uchun)
+    lon: Mapped[float | None]
 
 
 class Activity(Base):
@@ -115,6 +117,11 @@ class Diagnosis(Base):
     actions_json: Mapped[str] = mapped_column(Text, default="[]")
     escalate: Mapped[bool] = mapped_column(default=False)
     image_path: Mapped[str | None] = mapped_column(String(255))
+    explanation: Mapped[str | None] = mapped_column(Text)  # AI ning qisqa izohi (agronom navbatida ko'rinadi)
+    agronomist_reply: Mapped[str | None] = mapped_column(Text)  # tuman agronomining javobi
+    agronomist_confirmed: Mapped[bool] = mapped_column(default=False, server_default="0")
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("staff_users.id"))
+    reviewed_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
 
     field: Mapped[Field | None] = relationship()
@@ -137,6 +144,8 @@ class Report(Base):
     period: Mapped[str] = mapped_column(String(20))
     summary_json: Mapped[str] = mapped_column(Text, default="{}")
     status: Mapped[str] = mapped_column(String(10), default="draft")
+    review_note: Mapped[str | None] = mapped_column(Text)  # tuman xodimining izohi (qaytarilganda)
+    reviewed_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=now_tashkent)
 
 
@@ -150,7 +159,10 @@ class Alert(Base):
     disease: Mapped[str | None] = mapped_column(String(100))  # kasallik ogohlantirishida kasallik nomi
     message: Mapped[str] = mapped_column(Text)
     level: Mapped[str] = mapped_column(String(10))
-    status: Mapped[str] = mapped_column(String(10), default="open", server_default="open")  # open / seen / resolved
+    # open (yangi) / seen (ko'rildi) / action (chora ko'rildi) / closed (yopildi)
+    status: Mapped[str] = mapped_column(String(10), default="open", server_default="open")
+    note: Mapped[str | None] = mapped_column(Text)  # tuman xodimining izohi
+    updated_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
 
 
@@ -240,3 +252,31 @@ class SalaryPayment(Base):
     amount_uzs: Mapped[int] = mapped_column(BigInteger)
     paid_at: Mapped[datetime] = mapped_column(default=now_tashkent)
     finance_id: Mapped[int | None] = mapped_column(ForeignKey("finance.id"))
+
+
+class Broadcast(Base):
+    """Tuman xodimi fermerlarga yuborgan xabar (tarix). audience: all/crop/alerted/inactive/manual."""
+    __tablename__ = "broadcasts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), index=True)
+    staff_id: Mapped[int] = mapped_column(ForeignKey("staff_users.id"))
+    audience: Mapped[str] = mapped_column(String(20))
+    audience_detail: Mapped[str | None] = mapped_column(String(100))  # ekin yoki kasallik nomi
+    text: Mapped[str] = mapped_column(Text)
+    total: Mapped[int]  # tanlangan fermerlar
+    linked: Mapped[int]  # shulardan Telegramga ulanganlari
+    sent: Mapped[int]  # yetib borgani
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
+
+    staff: Mapped[StaffUser] = relationship()
+
+
+class BroadcastRecipient(Base):
+    """Xabar kimga ketgani. status: sent / failed / no_telegram."""
+    __tablename__ = "broadcast_recipients"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    broadcast_id: Mapped[int] = mapped_column(ForeignKey("broadcasts.id"), index=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)
+    status: Mapped[str] = mapped_column(String(12))
