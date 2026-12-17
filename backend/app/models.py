@@ -150,6 +150,7 @@ class Alert(Base):
     disease: Mapped[str | None] = mapped_column(String(100))  # kasallik ogohlantirishida kasallik nomi
     message: Mapped[str] = mapped_column(Text)
     level: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(10), default="open", server_default="open")  # open / seen / resolved
     created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
 
 

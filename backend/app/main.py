@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.db import Base, engine, get_db
 from app.models import Farmer
 from app import config
-from app.routers import ai, auth, bot, diagnoses, farmer_data, farmers, locations, profile, reports, today, workers
+from app.routers import ai, auth, bot, diagnoses, district, farmer_data, farmers, locations, profile, reports, today, workers
 from app.services.gemini import AIError
 
 
@@ -20,6 +20,9 @@ def add_missing_columns() -> None:
     if "morning_enabled" not in columns:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE farmers ADD COLUMN morning_enabled BOOLEAN NOT NULL DEFAULT 1"))
+    if "status" not in {c["name"] for c in inspect(engine).get_columns("alerts")}:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE alerts ADD COLUMN status VARCHAR(10) NOT NULL DEFAULT 'open'"))
 
 
 @asynccontextmanager
@@ -43,6 +46,7 @@ app.include_router(diagnoses.router)
 app.include_router(reports.router)
 app.include_router(today.router)
 app.include_router(workers.router)
+app.include_router(district.router)
 
 
 @app.exception_handler(RequestValidationError)

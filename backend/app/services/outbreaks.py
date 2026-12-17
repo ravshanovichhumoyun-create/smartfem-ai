@@ -53,6 +53,7 @@ def check_outbreak(db: Session, district: District, disease: str) -> Alert | Non
     if alert.message != message:  # yangi fermer qo'shildi: ogohlantirish yangilanadi va yuqoriga chiqadi
         alert.message = message
         alert.level = "high" if farmers >= HIGH_FROM else "medium"
+        alert.status = "open"  # yangi holat chiqdi: tuman xodimi qaytadan ko'rishi kerak
         alert.created_at = now_tashkent()
     db.flush()
     return alert

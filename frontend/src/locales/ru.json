@@ -5,7 +5,7 @@
   },
   "months": ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"],
   "monthLong": "{{month}} {{year}}",
-  "nav": { "today": "Сегодня", "works": "Работы", "money": "Расходы", "staff": "Штат", "doctor": "Диагноз", "deals": "Скидки", "report": "Отчёт", "profile": "Профиль" },
+  "nav": { "today": "Сегодня", "works": "Работы", "money": "Расходы", "staff": "Штат", "doctor": "Диагноз", "deals": "Скидки", "report": "Отчёт", "dOverview": "Обзор", "dFarmers": "Фермеры", "dReports": "Отчёты", "profile": "Профиль" },
   "panel": { "logout": "Выйти", "collapse": "Свернуть меню", "soon": "Скоро.", "district": "Панель района", "republic": "Панель республики", "openProfile": "Открыть профиль" },
   "landing": {
     "heroTitle": "Фермер говорит — поле записывается",
@@ -120,5 +120,7 @@
     "paxta": "хлопок", "bug'doy": "пшеница", "piyoz": "лук", "sabzi": "морковь", "pomidor": "помидоры", "kartoshka": "картофель",
     "bodring": "огурцы", "uzum": "виноград", "olma": "яблоки"
   },
-  "unit": { "kg": "кг", "litr": "л", "m³": "м³", "ga": "га", "soat": "ч", "kishi-kun": "чел.-день", "dona": "шт." }
+  "unit": { "kg": "кг", "litr": "л", "m³": "м³", "ga": "га", "soat": "ч", "kishi-kun": "чел.-день", "dona": "шт." },
+  "district": {"kpiFarmers": "Фермеры", "kpiActive": "Активные (7 дн.)", "kpiArea": "Общая площадь, га", "kpiDiagnoses": "Диагнозы (14 дн.)", "kpiAlerts": "Открытые оповещения", "alerts": "Оповещения", "noAlerts": "Пока оповещений нет.", "alertText": "{{district}}: за 14 дней {{disease}} выявлен у {{count}} фермеров. Рекомендуется проверить поля.", "watch": "Под наблюдением", "watchText": "{{disease}}: {{count}} фермера (порог: {{limit}})", "seen": "Просмотрено", "resolved": "Меры приняты", "markSeen": "Отметить просмотренным", "markResolved": "Меры приняты", "notify": "Отправить сообщение", "statusOpen": "Новое", "statusSeen": "Просмотрено", "statusResolved": "Решено", "crops": "Культуры", "cropArea": "Площадь, га", "cropBalance": "Баланс по республике", "surplus": "Избыток посевов", "cropYield": "Урожай, т", "noCrops": "Нет данных о культурах.", "diseases": "Болезни (14 дн.)", "noDiseases": "Болезней не выявлено.", "cases": "случаев", "farmersWord": "фермеров", "farmers": "Фермеры", "search": "Поиск по имени или хозяйству", "colName": "Фермер", "colCrops": "Культура", "colArea": "Площадь", "colStatus": "Статус", "colLast": "Последняя активность", "noFarmers": "Фермеры не найдены.", "never": "нет", "green": "Хорошо", "yellow": "Внимание", "red": "Нужна помощь", "help": "Нужна помощь", "helpNone": "У всех фермеров всё хорошо.", "reports": "Отчёты", "noReports": "Отчётов пока нет.", "approve": "Утвердить", "return": "Вернуть", "fields": "Поля", "area": "Площадь", "works": "Работы", "broadcast": "Сообщение фермерам", "broadcastTitle": "Отправить сообщение", "msgLabel": "Текст сообщения", "msgPlaceholder": "Например: риск фитофтороза, проверьте рассаду", "send": "Отправить", "sendResult": "Отправлено: {{sent}} из {{linked}}. Не подключены к Telegram: {{rest}}.", "sendFailed": "Не доставлено: {{failed}}", "sendHint": "Получат только фермеры, подключённые к Telegram."},
+  "disease": {"fitoftoroz": "фитофтороз", "vilt (so'lish)": "вилт (увядание)", "sariq zang": "жёлтая ржавчина", "peronosporoz": "пероноспороз", "alternarioz": "альтернариоз", "parsha (qo'tir)": "парша", "un shudring": "мучнистая роса", "oidium": "оидиум"}
 }

@@ -5,7 +5,7 @@
   },
   "months": ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"],
   "monthLong": "{{year}}-yil, {{month}}",
-  "nav": { "today": "Bugun", "works": "Ishlar", "money": "Xarajat", "staff": "Xodimlar", "doctor": "Diagnoz", "deals": "Chegirma", "report": "Hisobot", "profile": "Profil" },
+  "nav": { "today": "Bugun", "works": "Ishlar", "money": "Xarajat", "staff": "Xodimlar", "doctor": "Diagnoz", "deals": "Chegirma", "report": "Hisobot", "dOverview": "Umumiy", "dFarmers": "Fermerlar", "dReports": "Hisobotlar", "profile": "Profil" },
   "panel": { "logout": "Chiqish", "collapse": "Menyuni yig'ish", "soon": "Tez orada.", "district": "Tuman paneli", "republic": "Respublika paneli", "openProfile": "Profilni ochish" },
   "landing": {
     "heroTitle": "Fermer gapiradi, dala yoziladi",
@@ -120,5 +120,7 @@
     "paxta": "paxta", "bug'doy": "bug'doy", "piyoz": "piyoz", "sabzi": "sabzi", "pomidor": "pomidor", "kartoshka": "kartoshka",
     "bodring": "bodring", "uzum": "uzum", "olma": "olma"
   },
-  "unit": { "kg": "kg", "litr": "litr", "m³": "m³", "ga": "ga", "soat": "soat", "kishi-kun": "kishi-kun", "dona": "dona" }
+  "unit": { "kg": "kg", "litr": "litr", "m³": "m³", "ga": "ga", "soat": "soat", "kishi-kun": "kishi-kun", "dona": "dona" },
+  "district": {"kpiFarmers": "Fermerlar", "kpiActive": "Faol (7 kun)", "kpiArea": "Jami maydon, ga", "kpiDiagnoses": "Diagnozlar (14 kun)", "kpiAlerts": "Ochiq ogohlantirish", "alerts": "Ogohlantirishlar", "noAlerts": "Hozircha ogohlantirish yo'q.", "alertText": "{{district}}: 14 kunda {{count}} ta fermerda {{disease}} aniqlandi. Dalalarni tekshirish tavsiya etiladi.", "watch": "Kuzatuvda", "watchText": "{{disease}}: {{count}} ta fermer (chegara: {{limit}})", "seen": "Ko'rildi", "resolved": "Chora ko'rildi", "markSeen": "Ko'rildi deb belgilash", "markResolved": "Chora ko'rildi", "notify": "Xabar yuborish", "statusOpen": "Yangi", "statusSeen": "Ko'rilgan", "statusResolved": "Hal qilingan", "crops": "Ekinlar", "cropArea": "Maydon, ga", "cropBalance": "Respublika balansi", "surplus": "Ortiqcha ekilgan", "cropYield": "Hosil, t", "noCrops": "Ekin ma'lumoti yo'q.", "diseases": "Kasalliklar (14 kun)", "noDiseases": "Kasallik aniqlanmagan.", "cases": "holat", "farmersWord": "fermer", "farmers": "Fermerlar", "search": "Ism yoki xo'jalik bo'yicha qidirish", "colName": "Fermer", "colCrops": "Ekin", "colArea": "Maydon", "colStatus": "Holat", "colLast": "Oxirgi faollik", "noFarmers": "Fermer topilmadi.", "never": "yo'q", "green": "Yaxshi", "yellow": "Diqqat", "red": "Yordam kerak", "help": "Yordam kerak", "helpNone": "Hamma fermer yaxshi.", "reports": "Hisobotlar", "noReports": "Hali hisobot kelmagan.", "approve": "Tasdiqlash", "return": "Qaytarish", "fields": "Dala", "area": "Maydon", "works": "Ish", "broadcast": "Fermerlarga xabar yuborish", "broadcastTitle": "Xabar yuborish", "msgLabel": "Xabar matni", "msgPlaceholder": "Masalan: fitoftoroz xavfi, ko'chatlarni tekshiring", "send": "Yuborish", "sendResult": "Yuborildi: {{sent}} / {{linked}}. Telegramga ulanmagan: {{rest}}.", "sendFailed": "Yuborilmadi: {{failed}}", "sendHint": "Faqat Telegramga ulangan fermerlar oladi."},
+  "disease": {"fitoftoroz": "fitoftoroz", "vilt (so'lish)": "vilt (so'lish)", "sariq zang": "sariq zang", "peronosporoz": "peronosporoz", "alternarioz": "alternarioz", "parsha (qo'tir)": "parsha (qo'tir)", "un shudring": "un shudring", "oidium": "oidium"}
 }

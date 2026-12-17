@@ -9,9 +9,11 @@ from sqlalchemy.orm import Session
 from app import seed_data as data
 from app.crop_targets import CROP_TARGETS_HA
 from app.db import Base, SessionLocal, engine, now_tashkent
-from app.models import Activity, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, StaffUser
+from app.models import (Activity, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, Report,
+                        StaffUser)
 from app.security import hash_password
 from app.seed_workers import add_demo_workers
+from app.services.reports import build_summary
 
 FARMERS_PER_DISTRICT = 2
 QIBRAY_FARMERS = 10
@@ -178,6 +180,14 @@ def add_partners(db: Session, districts: list[District]) -> None:
                        discount_percent=discount, promo_code=promo, phone=f"+998 (00) 000-01-{number:02d}"))
 
 
+def add_demo_reports(db: Session, qibray: list[Farmer]) -> None:
+    """Qibray fermerlaridan joriy oy uchun tayyor hisobotlar: 3 ta yuborilgan, 1 ta tasdiqlangan (moliyasiz)."""
+    period = f"{NOW:%Y-%m}"
+    for farmer, status in zip(qibray[2:6], ("submitted", "submitted", "submitted", "approved")):
+        db.add(Report(farmer_id=farmer.id, period=period, status=status,
+                      summary_json=json.dumps(build_summary(db, farmer, period), ensure_ascii=False)))
+
+
 def seed() -> None:
     """Hamma jadvalni o'chirib, qaytadan yaratadi va to'ldiradi."""
     Base.metadata.drop_all(engine)
@@ -208,6 +218,7 @@ def seed() -> None:
         add_staff(db, districts)
         add_partners(db, districts)
         add_demo_workers(db)
+        add_demo_reports(db, qibray)
     print(f"Tayyor: {len(districts)} tuman, {len(farmers)} fermer, "
           f"{len(data.STAFF_USERS)} xodim, {len(data.PARTNERS)} hamkor do'kon")
 

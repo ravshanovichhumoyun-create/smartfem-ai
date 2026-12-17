@@ -75,6 +75,13 @@ def require_staff(user: CurrentUser = Depends(current_user)) -> CurrentUser:
     return user
 
 
+def require_district(user: CurrentUser = Depends(current_user)) -> CurrentUser:
+    """Faqat TUMAN xodimi. Tuman har doim token'dagi xodimning o'z tumani (so'rovdan olinmaydi)."""
+    if user.role != DISTRICT or user.staff is None or user.staff.district_id is None:
+        raise HTTPException(403, "Bu bo'lim faqat tuman xodimlari uchun.")
+    return user
+
+
 def own_farmer(farmer_id: int, user: CurrentUser = Depends(current_user)) -> Farmer:
     """Fermerning SHAXSIY ma'lumoti: faqat fermerning o'zi. Tuman va Respublika ham kira olmaydi."""
     if user.role != FARMER:

@@ -5,7 +5,7 @@
   },
   "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   "monthLong": "{{month}} {{year}}",
-  "nav": { "today": "Today", "works": "Work", "money": "Expenses", "staff": "Staff", "doctor": "Diagnosis", "deals": "Deals", "report": "Report", "profile": "Profile" },
+  "nav": { "today": "Today", "works": "Work", "money": "Expenses", "staff": "Staff", "doctor": "Diagnosis", "deals": "Deals", "report": "Report", "dOverview": "Overview", "dFarmers": "Farmers", "dReports": "Reports", "profile": "Profile" },
   "panel": { "logout": "Log out", "collapse": "Collapse menu", "soon": "Coming soon.", "district": "District panel", "republic": "Republic panel", "openProfile": "Open profile" },
   "landing": {
     "heroTitle": "The farmer speaks, the field is recorded",
@@ -120,5 +120,7 @@
     "paxta": "cotton", "bug'doy": "wheat", "piyoz": "onion", "sabzi": "carrot", "pomidor": "tomato", "kartoshka": "potato",
     "bodring": "cucumber", "uzum": "grapes", "olma": "apple"
   },
-  "unit": { "kg": "kg", "litr": "L", "m³": "m³", "ga": "ha", "soat": "h", "kishi-kun": "person-day", "dona": "pcs" }
+  "unit": { "kg": "kg", "litr": "L", "m³": "m³", "ga": "ha", "soat": "h", "kishi-kun": "person-day", "dona": "pcs" },
+  "district": {"kpiFarmers": "Farmers", "kpiActive": "Active (7 days)", "kpiArea": "Total area, ha", "kpiDiagnoses": "Diagnoses (14 days)", "kpiAlerts": "Open alerts", "alerts": "Alerts", "noAlerts": "No alerts yet.", "alertText": "{{district}}: {{disease}} found on {{count}} farms in 14 days. Field checks recommended.", "watch": "Watchlist", "watchText": "{{disease}}: {{count}} farms (threshold: {{limit}})", "seen": "Seen", "resolved": "Action taken", "markSeen": "Mark as seen", "markResolved": "Action taken", "notify": "Send message", "statusOpen": "New", "statusSeen": "Seen", "statusResolved": "Resolved", "crops": "Crops", "cropArea": "Area, ha", "cropBalance": "National balance", "surplus": "Oversupplied", "cropYield": "Yield, t", "noCrops": "No crop data.", "diseases": "Diseases (14 days)", "noDiseases": "No diseases detected.", "cases": "cases", "farmersWord": "farmers", "farmers": "Farmers", "search": "Search by name or farm", "colName": "Farmer", "colCrops": "Crops", "colArea": "Area", "colStatus": "Status", "colLast": "Last activity", "noFarmers": "No farmers found.", "never": "none", "green": "Good", "yellow": "Attention", "red": "Needs help", "help": "Needs help", "helpNone": "All farmers are doing fine.", "reports": "Reports", "noReports": "No reports yet.", "approve": "Approve", "return": "Return", "fields": "Fields", "area": "Area", "works": "Work", "broadcast": "Message farmers", "broadcastTitle": "Send message", "msgLabel": "Message", "msgPlaceholder": "E.g. late blight risk, check your seedlings", "send": "Send", "sendResult": "Sent: {{sent}} of {{linked}}. Not on Telegram: {{rest}}.", "sendFailed": "Not delivered: {{failed}}", "sendHint": "Only farmers linked to Telegram will receive it."},
+  "disease": {"fitoftoroz": "late blight", "vilt (so'lish)": "wilt", "sariq zang": "yellow rust", "peronosporoz": "downy mildew", "alternarioz": "early blight", "parsha (qo'tir)": "scab", "un shudring": "powdery mildew", "oidium": "oidium"}
 }
