@@ -55,6 +55,8 @@ def _parse(data: dict) -> dict:
         "humidity": current["relative_humidity_2m"],
         "wind_ms": current["wind_speed_10m"],
         "condition": CONDITIONS.get(current["weather_code"], "Noma'lum"),
+        "weather_code": current["weather_code"],  # animatsiya uchun (frontend)
+        "is_day": bool(current.get("is_day", 1)),
         "today": _day(daily, 0),
         "tomorrow": _day(daily, 1),
         "days": [_day(daily, i) for i in range(len(daily["time"]))],  # 3 kunlik prognoz (tuman xavfi uchun)
@@ -72,7 +74,7 @@ def get_forecast(lat: float, lon: float) -> dict | None:
     params = {
         "latitude": lat, "longitude": lon, "timezone": "Asia/Tashkent", "forecast_days": 3,
         "wind_speed_unit": "ms",
-        "current": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+        "current": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day",
         "hourly": "precipitation",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,"
                  "precipitation_probability_max",

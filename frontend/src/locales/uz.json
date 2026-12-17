@@ -64,7 +64,8 @@
     "soon": "Tez orada.",
     "district": "Tuman paneli",
     "republic": "Respublika paneli",
-    "openProfile": "Profilni ochish"
+    "openProfile": "Profilni ochish",
+    "more": "Yana"
   },
   "landing": {
     "heroTitle": "Fermer gapiradi, dala yoziladi",
@@ -228,7 +229,10 @@
     "drop": "Rasmni shu yerga tashlang",
     "pickOr": "yoki tanlang",
     "retake": "Boshqa rasm",
-    "noImage": "Rasm yo'q"
+    "noImage": "Rasm yo'q",
+    "step1": "Barg aniqlanmoqda...",
+    "step2": "Dog'lar tekshirilmoqda...",
+    "step3": "Kasallik solishtirilmoqda..."
   },
   "severity": {
     "low": "past",
@@ -802,5 +806,152 @@
     "newOrders": "Yangi buyurtmalar",
     "pcs": "dona"
   },
-  "hint": {}
+  "hint": {},
+  "group": {
+    "main": "Asosiy",
+    "money": "Moliya",
+    "market": "Bozor",
+    "report": "Hisobot"
+  },
+  "howto": {
+    "title": "Qanday ishlatish",
+    "farmer": {
+      "today": [
+        "Ob-havoni ko'ring",
+        "Sug'orish maslahatiga amal qiling",
+        "Ogohlantirishlarni kuzating"
+      ],
+      "water": [
+        "7 kunlik jadvalga qarang",
+        "Sug'orgach «Bajardim» bosing",
+        "Tejalgan suvni ko'ring"
+      ],
+      "works": [
+        "Botga ovoz yuboring yoki shu yerda yozing",
+        "Ish avtomatik ro'yxatga tushadi",
+        "Hisobotga o'zi kiradi"
+      ],
+      "money": [
+        "Xarajat yoki daromadni qo'shing",
+        "Grafikda oylarni solishtiring",
+        "Ma'lumot faqat sizga ko'rinadi"
+      ],
+      "staff": [
+        "Xodimni qo'shing",
+        "Oylikni «To'lash» bilan belgilang",
+        "To'lov xarajatga yoziladi"
+      ],
+      "doctor": [
+        "Barg rasmini oling",
+        "«Tahlil qilish» ni bosing",
+        "Tavsiya va mos dorini oling"
+      ],
+      "shop": [
+        "Tur va ekinni tanlang",
+        "«Buyurtma berish» ni bosing",
+        "Kodni do'konda ayting"
+      ],
+      "deals": [
+        "Tumandagi do'konni toping",
+        "Promokodni oling",
+        "Do'konda ko'rsating"
+      ],
+      "subsidy": [
+        "Subsidiya turini tanlang",
+        "Ariza yuboring",
+        "Holatini kuzating"
+      ],
+      "report": [
+        "Hisobot yarating",
+        "«Tasdiqlash va yuborish» ni bosing",
+        "Agroportal fayli yuklab oling"
+      ]
+    },
+    "shop": {
+      "orders": [
+        "Yangi buyurtma kelganda belgi chiqadi",
+        "«Tayyor» ni bosing",
+        "Kod bilan bering, «Berildi» ni bosing"
+      ],
+      "products": [
+        "Mahsulot qo'shing",
+        "Narx, chegirma, qoldiqni yangilang",
+        "Kasallikni yozing: taklifga chiqadi"
+      ],
+      "demand": [
+        "Tumandagi kasallik sonini ko'ring",
+        "Mos preparatni tayyorlang",
+        "Fermer shaxsi ko'rinmaydi"
+      ]
+    },
+    "district": {
+      "overview": [
+        "Asosiy raqamlarni ko'ring",
+        "Qizil belgilarni oching",
+        "Kerak bo'lsa xabar yuboring"
+      ],
+      "farmers": [
+        "Holat rangiga qarang",
+        "Fermerni bosib kartani oching",
+        "«Yordam kerak» ni birinchi ko'ring"
+      ],
+      "alerts": [
+        "Ogohlantirishni oching",
+        "Chora ko'ring",
+        "Izoh yozib yoping"
+      ],
+      "agro": [
+        "Ishonchi past diagnozlarni ko'ring",
+        "Javob yozing",
+        "Fermerga botga boradi"
+      ],
+      "water": [
+        "Kanal limitini ko'ring",
+        "Tavsiyani yuboring",
+        "Bajarilishini kuzating"
+      ],
+      "crops": [
+        "Ekin maydonlarini ko'ring",
+        "Ortiqcha ekinni aniqlang",
+        "Fermerlarga xabar bering"
+      ],
+      "map": [
+        "Dalalarni xaritada ko'ring",
+        "Qizil nuqtani bosing",
+        "Fermerni oching"
+      ],
+      "reports": [
+        "Kelgan hisobotni oching",
+        "Tasdiqlang yoki qaytaring",
+        "CSV yuklab oling"
+      ],
+      "survey": [
+        "Natijalarni ko'ring",
+        "Ekinlar bo'yicha solishtiring",
+        "Xulosa qiling"
+      ],
+      "subsidy": [
+        "Arizani oching",
+        "Tasdiqlang yoki rad eting",
+        "Izoh qoldiring"
+      ],
+      "messages": [
+        "Xabar yuboring",
+        "Auditoriyani tanlang",
+        "Yetkazilishini ko'ring"
+      ]
+    },
+    "republic": {
+      "water": [
+        "Viloyatni tanlang",
+        "Tumanlarni solishtiring",
+        "Kanal yuklamasini kuzating"
+      ],
+      "survey": [
+        "Natijalarni ko'ring",
+        "Hududlarni solishtiring",
+        "Xulosa qiling"
+      ]
+    }
+  }
 }

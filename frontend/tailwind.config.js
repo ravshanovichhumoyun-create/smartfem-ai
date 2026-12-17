@@ -16,6 +16,9 @@ export default {
         text: v('text'),
         muted: v('muted'),
         ink: v('ink'), // yupqa chiziq va fon qatlamlari (yorug'da qora, qorong'ida oq)
+        income: '#1E8E5A', // kirim (yashil raqam)
+        outgo: '#A8432E', // chiqim (qizil-jigarrang raqam)
+        gold: '#B9811A', // kutilayotgan (oltin raqam)
         ok: '#22A06B',
         warn: '#E8A317',
         bad: '#D64545',

@@ -7,6 +7,8 @@ import { tr } from '../../i18n'
 import { monthLabel } from '../../format'
 import { Empty, ErrorNote, Skeleton } from '../../components/ui'
 import { WaterFoot, m3 } from '../../components/WaterBits'
+import WeatherCard from '../../components/WeatherCard'
+import Reveal from '../../components/Reveal'
 
 const REASON_ICON = { rain: CloudRain, rain_tomorrow: CloudRain, soil_ok: Leaf, needed: Droplets, heat: Sun }
 
@@ -14,6 +16,7 @@ const REASON_ICON = { rain: CloudRain, rain_tomorrow: CloudRain, soil_ok: Leaf, 
 export default function Irrigation({ id }) {
   const { t } = useTranslation()
   const { data, error, reload } = usePoll(`/api/farmers/${id}/irrigation`, 30000)
+  const today = usePoll(`/api/farmers/${id}/today`, 60000)
   const [busy, setBusy] = useState(false)
   const [how, setHow] = useState(false)
   const day = (iso) => `${Number(iso.slice(8))} ${monthLabel(iso)}`
@@ -24,9 +27,22 @@ export default function Irrigation({ id }) {
     <div className="space-y-6">
       <h2 className="flex items-center gap-2 text-lg"><Droplets size={20} className="text-brand" />{t('water.mySchedule')}</h2>
       <ErrorNote text={error} />
+      {today.data && (() => {
+        const tw = today.data, w = tw.weather
+        const deg = Math.round(tw.advice.kind === 'frost' ? w?.today.t_min : w?.today.t_max)
+        return (
+          <Reveal inView={false}>
+            <WeatherCard data={tw}>
+              <div className="flex gap-4"><Droplets className="mt-0.5 shrink-0 text-accent" size={24} />
+                <div><p className="font-bold">{t('today.irrigation')}</p>
+                  <p className="mt-1 text-sm text-white/95">{t(`advice.${tw.advice.kind}`, { defaultValue: tw.advice.text, mm: w?.rain_next_48h_mm, t: deg })}</p></div></div>
+            </WeatherCard>
+          </Reveal>
+        )
+      })()}
       {!data ? <Skeleton className="h-48" /> : !data.available || data.days.length === 0 ? <div className="card"><Empty icon={Droplets} text={t('water.noData')} /></div> : (
         <>
-          <div className="card flex flex-wrap items-center justify-between gap-4 bg-gradient-to-br from-primary-light/70 to-surface">
+          <div className="card card-income flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xl font-bold text-brand">{t('water.saved', { m3: m3(s.week_m3), pct: s.week_pct })}</p>
               <p className="mt-1 text-xs text-muted">{t('water.savedTotal', { m3: m3(s.total_m3) })} · {t('water.savedNote')}</p>

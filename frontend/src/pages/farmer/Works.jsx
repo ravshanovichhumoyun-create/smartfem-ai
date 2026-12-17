@@ -23,7 +23,7 @@ export default function Works({ id }) {
       {adding && <WorkForm id={id} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload() }} />}
       <ErrorNote text={error} />
       {!data ? <Skeleton className="mt-4 h-40" /> : data.length === 0 ? (
-        <Empty icon={ClipboardList} text={t('works.empty')} />
+        <Empty icon={ClipboardList} text={t('works.empty')} action={{ label: t('works.add'), icon: Plus, onClick: () => setAdding(true) }} />
       ) : (
         <ul className="mt-4 divide-y divide-ink/5">
           {data.map((a) => {

@@ -64,7 +64,8 @@
     "soon": "Coming soon.",
     "district": "District panel",
     "republic": "Republic panel",
-    "openProfile": "Open profile"
+    "openProfile": "Open profile",
+    "more": "More"
   },
   "landing": {
     "heroTitle": "The farmer speaks, the field is recorded",
@@ -228,7 +229,10 @@
     "drop": "Drop the photo here",
     "pickOr": "or choose",
     "retake": "Another photo",
-    "noImage": "No photo"
+    "noImage": "No photo",
+    "step1": "Detecting the leaf...",
+    "step2": "Checking the spots...",
+    "step3": "Matching diseases..."
   },
   "severity": {
     "low": "low",
@@ -811,5 +815,152 @@
     "tizimli fungitsidlarga": "systemic fungicides",
     "kontakt fungitsidlarga": "contact fungicides",
     "tegishli preparatlarga": "matching products"
+  },
+  "group": {
+    "main": "Main",
+    "money": "Finance",
+    "market": "Market",
+    "report": "Report"
+  },
+  "howto": {
+    "title": "How to use",
+    "farmer": {
+      "today": [
+        "Check the weather",
+        "Follow the irrigation tip",
+        "Watch for alerts"
+      ],
+      "water": [
+        "See the 7-day schedule",
+        "Tap “Done” after irrigating",
+        "Track water saved"
+      ],
+      "works": [
+        "Send a voice note to the bot or type here",
+        "The job lands in the list",
+        "It goes into your report"
+      ],
+      "money": [
+        "Add an expense or income",
+        "Compare months on the chart",
+        "Only you can see this"
+      ],
+      "staff": [
+        "Add a worker",
+        "Mark salary with “Pay”",
+        "The payment becomes an expense"
+      ],
+      "doctor": [
+        "Take a leaf photo",
+        "Tap “Analyze”",
+        "Get advice and a matching product"
+      ],
+      "shop": [
+        "Pick type and crop",
+        "Tap “Order”",
+        "Tell the shop your code"
+      ],
+      "deals": [
+        "Find a shop in your district",
+        "Take the promo code",
+        "Show it at the shop"
+      ],
+      "subsidy": [
+        "Pick a subsidy",
+        "Send the application",
+        "Track its status"
+      ],
+      "report": [
+        "Create a report",
+        "Tap “Confirm and send”",
+        "Download the Agroportal file"
+      ]
+    },
+    "shop": {
+      "orders": [
+        "A badge shows new orders",
+        "Tap “Ready”",
+        "Hand over by code, tap “Handed over”"
+      ],
+      "products": [
+        "Add a product",
+        "Update price, discount, stock",
+        "Name the disease: it shows in offers"
+      ],
+      "demand": [
+        "See disease counts in the district",
+        "Stock matching products",
+        "Farmer identity is never shown"
+      ]
+    },
+    "district": {
+      "overview": [
+        "Check the key numbers",
+        "Open the red flags",
+        "Send a message if needed"
+      ],
+      "farmers": [
+        "Read the status colors",
+        "Click a farmer for the card",
+        "Handle “Needs help” first"
+      ],
+      "alerts": [
+        "Open an alert",
+        "Take action",
+        "Close it with a note"
+      ],
+      "agro": [
+        "See low-confidence diagnoses",
+        "Write a reply",
+        "It reaches the farmer in the bot"
+      ],
+      "water": [
+        "See the canal limit",
+        "Send a recommendation",
+        "Track completion"
+      ],
+      "crops": [
+        "See sown areas",
+        "Spot oversupplied crops",
+        "Notify farmers"
+      ],
+      "map": [
+        "See fields on the map",
+        "Click a red dot",
+        "Open the farmer"
+      ],
+      "reports": [
+        "Open a submitted report",
+        "Approve or return it",
+        "Download CSV"
+      ],
+      "survey": [
+        "See the results",
+        "Compare by crop",
+        "Draw conclusions"
+      ],
+      "subsidy": [
+        "Open an application",
+        "Approve or reject",
+        "Leave a comment"
+      ],
+      "messages": [
+        "Send a message",
+        "Pick the audience",
+        "See delivery"
+      ]
+    },
+    "republic": {
+      "water": [
+        "Pick a region",
+        "Compare districts",
+        "Watch canal load"
+      ],
+      "survey": [
+        "See the results",
+        "Compare regions",
+        "Draw conclusions"
+      ]
+    }
   }
 }

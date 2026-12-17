@@ -69,7 +69,7 @@ export default function Products() {
       </div>
       <ErrorNote text={err || error} />
       {!data ? <Skeleton className="h-40" /> : data.length === 0 ? (
-        <div className="card"><Empty icon={Package} text={t('shop.empty')} /></div>
+        <div className="card"><Empty icon={Package} text={t('shop.empty')} action={{ label: t('shop.add'), icon: Plus, onClick: () => setModal({}) }} /></div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2">
           {data.map((p) => (

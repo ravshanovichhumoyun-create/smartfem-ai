@@ -17,18 +17,20 @@ import Workers from './farmer/Workers'
 import Profile from './farmer/Profile'
 import Assistant from '../components/assistant/Assistant'
 
+// Menyu guruhlari: Asosiy, Moliya, Bozor, Hisobot
 const ITEMS = [
-  { id: 'today', key: 'today', icon: Home },
-  { id: 'water', key: 'water', icon: Droplets },
-  { id: 'works', key: 'works', icon: ClipboardList },
-  { id: 'money', key: 'money', icon: Wallet },
-  { id: 'staff', key: 'staff', icon: Users },
-  { id: 'doctor', key: 'doctor', icon: Camera },
-  { id: 'shop', key: 'shop', icon: Pill },
-  { id: 'deals', key: 'deals', icon: Gift },
-  { id: 'subsidy', key: 'subsidy', icon: Landmark },
-  { id: 'report', key: 'report', icon: FileText },
+  { id: 'today', key: 'today', icon: Home, group: 'main' },
+  { id: 'water', key: 'water', icon: Droplets, group: 'main' },
+  { id: 'doctor', key: 'doctor', icon: Camera, group: 'main' },
+  { id: 'works', key: 'works', icon: ClipboardList, group: 'main' },
+  { id: 'money', key: 'money', icon: Wallet, group: 'money' },
+  { id: 'staff', key: 'staff', icon: Users, group: 'money' },
+  { id: 'subsidy', key: 'subsidy', icon: Landmark, group: 'money' },
+  { id: 'shop', key: 'shop', icon: Pill, group: 'market' },
+  { id: 'deals', key: 'deals', icon: Gift, group: 'market' },
+  { id: 'report', key: 'report', icon: FileText, group: 'report' },
 ]
+const MOBILE = ['today', 'doctor', 'water', 'money'] // telefonda pastki 4 ta; qolgani "Yana" da
 
 /** Fermer paneli. Har bir bo'lim o'z ma'lumotini 5 soniyada yangilaydi. */
 export default function Farmer() {
@@ -41,7 +43,7 @@ export default function Farmer() {
     doctor: <Diagnoses id={id} />, shop: <Shop id={id} />, deals: <Partners id={id} />, subsidy: <Subsidies id={id} />, report: <Reports id={id} />, profile: <Profile />,
   }
   return (
-    <PanelLayout items={ITEMS.map((i) => ({ ...i, label: t(`nav.${i.key}`) }))}
+    <PanelLayout items={ITEMS.map((i) => ({ ...i, label: t(`nav.${i.key}`), group: t(`group.${i.group}`) }))} ns="farmer" mobilePrimary={MOBILE}
       footerItems={[{ id: 'profile', label: t('nav.profile'), icon: UserRound }]}
       active={tab} onSelect={setTab} onProfile={() => setTab('profile')}>
       <TabView id={tab}>{views[tab]}</TabView>

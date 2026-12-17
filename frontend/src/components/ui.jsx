@@ -6,12 +6,13 @@ export function Skeleton({ className = 'h-24' }) {
   return <div className={`skeleton rounded-2xl bg-primary/10 ${className}`} />
 }
 
-/** Bo'sh holat: ikonka + 1 jumla. */
-export function Empty({ icon: Icon, text }) {
+/** Bo'sh holat: chiroyli ikonka + 1 jumla (+ ixtiyoriy tugma: action={{ label, onClick }}). */
+export function Empty({ icon: Icon, text, action }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center text-muted">
-      <span className="icon-chip h-12 w-12 !rounded-full"><Icon size={22} /></span>
-      <p className="text-sm">{text}</p>
+      <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-primary-light to-accent/25 text-brand ring-8 ring-primary-light/40"><Icon size={28} /></span>
+      <p className="max-w-xs text-sm">{text}</p>
+      {action && <button type="button" className="btn-primary mt-1" onClick={action.onClick}>{action.icon ? <action.icon size={16} /> : null}{action.label}</button>}
     </div>
   )
 }

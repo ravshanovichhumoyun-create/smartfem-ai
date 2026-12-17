@@ -39,7 +39,7 @@ export default function Shop({ id }) {
       </div>
 
       {!products.data ? <Skeleton className="h-40" /> : products.data.length === 0 ? (
-        <div className="card"><Empty icon={Pill} text={t('shop.empty')} /></div>
+        <div className="card"><Empty icon={Pill} text={t('shop.empty')} action={(kind || crop) ? { label: t('shop.all'), onClick: () => { setKind(''); setCrop('') } } : undefined} /></div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2">
           {products.data.map((p, i) => (

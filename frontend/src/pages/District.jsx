@@ -51,7 +51,7 @@ export default function District() {
     messages: <Messages {...go} />, profile: <StaffProfile />,
   }
   return (
-    <PanelLayout items={items} footerItems={[{ id: 'profile', label: t('nav.profile'), icon: UserRound }]}
+    <PanelLayout ns="district" items={items} footerItems={[{ id: 'profile', label: t('nav.profile'), icon: UserRound }]}
       active={tab} onSelect={setTab} onProfile={() => setTab('profile')} wide>
       <TabView id={tab}>{views[tab]}</TabView>
       {bc && <Broadcast initial={bc} onClose={() => setBc(null)} onDone={() => setTab('messages')} />}

@@ -15,7 +15,7 @@ export default function Republic() {
     { id: 'survey', label: t('nav.rSurvey'), icon: ClipboardList },
   ]
   return (
-    <PanelLayout items={items} active={tab} onSelect={setTab} wide>
+    <PanelLayout ns="republic" items={items} active={tab} onSelect={setTab} wide>
       <TabView id={tab}>{tab === 'water' ? <RepublicWater /> : <SurveyResults path="/api/republic/survey" />}</TabView>
     </PanelLayout>
   )

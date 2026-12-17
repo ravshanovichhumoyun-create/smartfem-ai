@@ -51,3 +51,28 @@ export function mediaErrorKey(e, kind) {
   if (e?.name === 'NotFoundError' || e?.name === 'OverconstrainedError') return `${kind}Missing`
   return `${kind}Failed`
 }
+
+/** Rasmda barg dog'lari bo'lishi mumkin bo'lgan joylarni topadi (jigarrang/sariq/to'q, yashil emas hududlar).
+ * Brauzerda 8x8 katakka bo'lib sanaydi; eng "dog'li" 3 tagacha katak markazini (0-100%) qaytaradi. AI koordinata bermaydi. */
+export async function findSpots(file) {
+  try {
+    const bmp = await createImageBitmap(file)
+    const n = 48
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = n
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    ctx.drawImage(bmp, 0, 0, n, n)
+    const px = ctx.getImageData(0, 0, n, n).data
+    const cells = Array.from({ length: 64 }, () => 0)
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const i = (y * n + x) * 4
+      const [r, g, b] = [px[i], px[i + 1], px[i + 2]]
+      const max = Math.max(r, g, b), min = Math.min(r, g, b)
+      const sat = max ? (max - min) / max : 0
+      // jigarrang/sariq/qora dog': qizil >= yashil, to'yingan, juda yorug' emas
+      if (r >= g * 0.92 && sat > 0.28 && max > 40 && max < 225 && b < r) cells[Math.floor(y / 6) * 8 + Math.floor(x / 6)]++
+    }
+    return cells.map((c, i) => ({ c, x: ((i % 8) + 0.5) * 12.5, y: (Math.floor(i / 8) + 0.5) * 12.5 }))
+      .filter((s) => s.c >= 8).sort((a, b) => b.c - a.c).slice(0, 3)
+  } catch { return [] }
+}

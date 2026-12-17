@@ -163,6 +163,8 @@ class WeatherOut(BaseModel):
     humidity: int | None
     wind_ms: float | None
     condition: str
+    weather_code: int | None = None  # WMO kodi (frontend animatsiyasi uchun)
+    is_day: bool = True
     today: DayWeather
     tomorrow: DayWeather
     rain_next_48h_mm: float

@@ -23,8 +23,8 @@ export default function Workers({ id }) {
   const s = data?.summary
 
   const cards = s && [
-    [t('staff.count'), s.count, false], [t('staff.payroll'), s.payroll_uzs, true],
-    [t('staff.paid'), s.paid_uzs, true], [t('staff.unpaid'), s.unpaid_uzs, true],
+    [t('staff.count'), s.count, false, 'card', 'text-brand'], [t('staff.payroll'), s.payroll_uzs, true, 'card-gold', 'text-gold'],
+    [t('staff.paid'), s.paid_uzs, true, 'card-income', 'text-income'], [t('staff.unpaid'), s.unpaid_uzs, true, 'card-outgo', 'text-outgo'],
   ]
 
   return (
@@ -37,17 +37,17 @@ export default function Workers({ id }) {
 
       {!data ? <Skeleton className="h-28" /> : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {cards.map(([label, v, isMoney]) => (
-            <Reveal key={label} inView={false} className="card !p-5">
-              <p className="text-sm text-muted">{label}</p>
-              <p className="mt-1 text-base font-bold sm:text-xl">{isMoney ? money(v) : v}</p>
+          {cards.map(([label, v, isMoney, card, color], i) => (
+            <Reveal key={label} inView={false} delay={i * 0.06} className={`card ${card} !p-5`}>
+              <p className="text-sm font-semibold text-muted">{label}</p>
+              <p className={`mt-1 text-lg font-extrabold sm:text-2xl ${color}`}>{isMoney ? money(v) : v}</p>
             </Reveal>
           ))}
         </div>
       )}
 
       {!data ? <Skeleton className="h-60" /> : data.workers.length === 0 ? (
-        <div className="card"><Empty icon={Users} text={t('staff.empty')} /></div>
+        <div className="card"><Empty icon={Users} text={t('staff.empty')} action={{ label: t('staff.add'), icon: Plus, onClick: () => setModal({ kind: 'edit' }) }} /></div>
       ) : (
         <ul className="space-y-4">
           {data.workers.map((w) => (

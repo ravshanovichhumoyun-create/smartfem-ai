@@ -31,10 +31,10 @@ export default function Overview({ summary, go, notify }) {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {!kpis ? [0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Skeleton key={i} className="h-28" />) : kpis.map(([Icon, label, value, decimals, tab, hot], i) => (
           <Reveal key={label} inView={false} delay={i * 0.03}>
-            <button disabled={!tab} onClick={() => go(tab)} className={`card block w-full !p-5 text-left ${tab ? 'transition hover:-translate-y-px hover:shadow-md' : 'cursor-default'}`}>
-              <Icon className={hot ? 'text-bad' : 'text-brand'} size={20} />
-              <p className="mt-3 text-3xl font-bold"><CountUp to={value} decimals={decimals} /></p>
-              <p className="text-xs text-muted">{label}</p>
+            <button disabled={!tab} onClick={() => go(tab)} className={`card ${hot ? 'card-outgo' : ['card-income', 'card-gold', 'card', 'card-income'][i % 4]} block w-full !p-5 text-left ${tab ? 'transition hover:-translate-y-px hover:shadow-md' : 'cursor-default'}`}>
+              <Icon className={hot ? 'text-outgo' : ['text-income', 'text-gold', 'text-brand', 'text-income'][i % 4]} size={22} />
+              <p className={`kpi mt-3 ${hot ? 'text-outgo' : ['text-income', 'text-gold', 'text-brand', 'text-income'][i % 4]}`}><CountUp to={value} decimals={decimals} /></p>
+              <p className="text-xs font-semibold text-muted">{label}</p>
             </button>
           </Reveal>
         ))}

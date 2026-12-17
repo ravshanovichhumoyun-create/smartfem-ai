@@ -20,7 +20,7 @@ export default function Shop() {
   ].map((i) => ({ ...i, label: t(`nav.${i.key}`) }))
   const views = { orders: <Orders />, products: <Products />, demand: <Demand /> }
   return (
-    <PanelLayout items={items} active={tab} onSelect={setTab}>
+    <PanelLayout ns="shop" items={items} active={tab} onSelect={setTab}>
       <TabView id={tab}>{views[tab]}</TabView>
     </PanelLayout>
   )

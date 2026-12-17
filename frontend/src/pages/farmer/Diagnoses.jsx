@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { tr } from '../../i18n'
 import { usePoll } from '../../hooks'
-import { compressImage } from '../../lib/media'
+import { compressImage, findSpots } from '../../lib/media'
 import AuthImage from '../../components/AuthImage'
 import CameraCapture from '../../components/CameraCapture'
 import DiagnosisCard from '../../components/DiagnosisCard'
@@ -27,16 +27,17 @@ export default function Diagnoses({ id }) {
   const [error, setError] = useState('')
   const [fresh, setFresh] = useState(null)
   const [camera, setCamera] = useState(false)
+  const [spots, setSpots] = useState([])
   const [drag, setDrag] = useState(false)
   const input = useRef()
 
   const pick = (f) => {
     if (!f) return
     if (!f.type.startsWith('image/')) return setError(t('assistant.err.notImage'))
-    setError(''); setFresh(null); setFile(f)
+    setError(''); setFresh(null); setSpots([]); setFile(f)
     setPreview((old) => { old && URL.revokeObjectURL(old); return URL.createObjectURL(f) })
   }
-  const reset = () => { setFile(null); setPreview(null); setFresh(null); setError('') }
+  const reset = () => { setSpots([]); setFile(null); setPreview(null); setFresh(null); setError('') }
 
   const submit = async () => {
     setError(''); setBusy(true); setFresh(null)
@@ -45,17 +46,22 @@ export default function Diagnoses({ id }) {
     form.append('lang', i18n.language)
     if (fieldId) form.append('field_id', fieldId)
     try {
-      setFresh(await api.post(`/api/farmers/${id}/diagnoses`, form, { quiet: true }))
+      const res = await api.post(`/api/farmers/${id}/diagnoses`, form, { quiet: true })
+      if (res.disease !== "sog'lom" && res.disease !== "o'simlik topilmadi") setSpots(await findSpots(file))
+      setFresh(res)
       history.reload()
     } catch (err) { setError(err.message) } finally { setBusy(false) }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="grid items-start gap-6 lg:grid-cols-2">
       <div className="card space-y-4">
         <h2 className="text-lg">{t('doctor.title')}</h2>
         {busy ? <Scanner file={file} className="h-64" /> : preview ? (
-          <img src={preview} alt="" className="h-64 w-full rounded-2xl object-cover" />
+          <div className="relative h-64 w-full overflow-hidden rounded-2xl">
+            <img src={preview} alt="" className="h-full w-full object-cover" />
+            {fresh && spots.map((s, i) => <i key={i} className="hot-spot" style={{ left: `${s.x}%`, top: `${s.y}%`, animationDelay: `${i * 0.2}s` }} />)}
+          </div>
         ) : (
           <div onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files[0]) }}
@@ -81,14 +87,14 @@ export default function Diagnoses({ id }) {
             <button onClick={reset} className="btn-ghost"><RotateCcw size={16} />{t('doctor.retake')}</button>
           </div>
         )}
-        {fresh && <Reveal inView={false} className="rounded-xl border border-primary/20 p-4"><DiagnosisCard d={fresh} /></Reveal>}
+        {fresh && <Reveal inView={false} delay={spots.length ? 0.8 : 0.1} className="rounded-xl border border-primary/20 p-4"><DiagnosisCard d={fresh} /></Reveal>}
       </div>
 
       <div className="card">
         <h2 className="text-lg">{t('doctor.history')}</h2>
         <ErrorNote text={history.error} />
         {!history.data ? <Skeleton className="mt-4 h-32" /> : history.data.length === 0 ? (
-          <Empty icon={Leaf} text={t('doctor.empty')} />
+          <Empty icon={Leaf} text={t('doctor.empty')} action={{ label: t('doctor.takePhoto'), icon: Camera, onClick: () => setCamera(true) }} />
         ) : (
           <ul className="mt-4 divide-y divide-ink/5">
             {history.data.map((d) => (
