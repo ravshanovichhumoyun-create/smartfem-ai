@@ -40,18 +40,38 @@ venv/bin/python main.py        # backend ishlab turishi kerak (uvicorn, 8000-por
 - Har kuni 07:00 (Toshkent vaqti) ulangan fermerlarga ertalabki xabar. Sinash: `/test_morning`.
 - Sayt kirish kodini backend o'zi botga yuboradi (`TELEGRAM_BOT_TOKEN` orqali), botdan alohida amal talab qilinmaydi.
 
-## Demo akkauntlar (davlat xodimlari)
+## Demo akkauntlar
 
-| Email | Parol | Rol |
+Sayt: http://localhost:5173/login. Hammasida parol bir xil: `Demo2026!`
+
+**Davlat xodimlari** (kirish sahifasida "Davlat xodimi" tabi)
+
+| Email | Rol |
+|---|---|
+| qibray@agro.demo | Tuman (Qibray) |
+| zangiota@agro.demo | Tuman (Zangiota) |
+| respublika@agro.demo | Respublika |
+| republic@agro.demo | Respublika (suv moduli) |
+
+**Do'konlar** ("Do'kon" tabi, panel: `/shop`)
+
+| Email | Do'kon |
+|---|---|
+| qibray.dori@agro.demo | Qibray Agro-Dori (demo): dorilar |
+| qibray.ogit@agro.demo | Yashil Dala O'g'it va Urug' (demo) |
+
+**Fermerlar** ("Fermer" tabi): parol yo'q, telefon + Telegram kodi bilan kiriladi. Kod faqat botga ulangan fermerga boradi.
+
+| Telefon | Ism | Holat |
 |---|---|---|
-| qibray@agro.demo | Demo2026! | Tuman (Qibray) |
-| zangiota@agro.demo | Demo2026! | Tuman (Zangiota) |
-| respublika@agro.demo | Demo2026! | Respublika |
-| qibray.dori@agro.demo | Demo2026! | Do'kon (Qibray, dorilar) |
-| qibray.ogit@agro.demo | Demo2026! | Do'kon (Qibray, o'g'it va urug') |
-| republic@agro.demo | Demo2026! | Respublika (suv moduli) |
+| +998 90 000 00 83 | Alisher Boboyev (Qibray) | botga ulangan, kira oladi |
+| +998 90 000 00 84 | Jamshid Ismoilov (Qibray) | botga ulanmagan |
+| +998 90 000 00 85 | Zulfiya Fayziyeva (Qibray) | botga ulanmagan |
+| +998 90 000 00 86 | Anvar Ergashev (Qibray) | botga ulanmagan |
 
-`POST /api/auth/staff-login` → `{"email": "...", "password": "..."}`.
+Qolgan seed fermerlar ham `+998 90 000 00 NN` raqamlarida. Ulanmagan raqam bilan kirishda sayt "Avval botga kiring" deydi: botda `/start` bosib o'sha raqamni yuboring (raqam bazadagi bilan mos bo'lishi shart).
+
+`POST /api/auth/staff-login` → `{"email": "...", "password": "..."}` (do'kon ham shu yerdan kiradi).
 
 ## Fermer kirishi (Telegram kodi)
 
