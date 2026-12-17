@@ -53,3 +53,33 @@ class AgronomistAnswer(AiResult):
     answer: str = Field(description="Amaliy javob, 5-6 jumla")
     explanation: Explanation
     confidence: Confidence
+
+
+Intent = Literal["ish_yozish", "xarajat", "savol", "sugorish", "boshqa"]
+ExpenseCategory = Literal["o'g'it", "dori", "urug'", "yoqilg'i", "texnika", "ish haqi", "boshqa"]
+
+
+class AssistantTurn(AiResult):
+    """Yagona yordamchining bitta javobi: niyat + shu niyatga kerak maydonlar (qolganlari null).
+    description, type va category doim o'zbekcha (bazaga shunday yoziladi); reply va explanation fermer tilida."""
+    intent: Intent
+    transcript: str | None = Field(description="Fermer aytgan gap so'zma-so'z (ovoz bo'lsa matnga aylantirilgan)")
+    field_name: str | None = Field(description="Dala nomi, masalan '2-dala'. Aytilmagan bo'lsa null")
+    activity_type: ActivityType | None = Field(description="Faqat ish_yozish uchun, aks holda null")
+    description: str | None = Field(description="ish_yozish/xarajat uchun o'zbekcha bitta qisqa gap, pul summasisiz")
+    quantity: float | None = Field(description="Miqdor. Aytilmagan bo'lsa null")
+    unit: Unit | None = Field(description="Miqdor birligi. Miqdor bo'lmasa null")
+    cost_uzs: int | None = Field(ge=0, description="ish_yozish: ishga ketgan jami pul, so'mda. Aytilmagan bo'lsa null")
+    amount_uzs: int | None = Field(ge=0, description="xarajat: summa so'mda, aks holda null")
+    expense_category: ExpenseCategory | None = Field(description="xarajat: turi, aks holda null")
+    reply: str | None = Field(description="savol va boshqa uchun javob matni (fermer tilida), aks holda null")
+    explanation: Explanation
+    confidence: Confidence
+
+
+class PlantDiagnosisLocal(PlantDiagnosis):
+    """Diagnoz + fermer tiliga tarjimasi (uz bo'lmasa). Asl (o'zbekcha) maydonlar bazaga yoziladi."""
+    crop_local: str = Field(description="Ekin nomi fermer tilida")
+    disease_local: str = Field(description="Kasallik nomi fermer tilida")
+    actions_local: list[str] = Field(description="actions ro'yxatining fermer tilidagi tarjimasi (xuddi shu tartibda)")
+    explanation_local: str = Field(description="explanation ning fermer tilidagi tarjimasi")

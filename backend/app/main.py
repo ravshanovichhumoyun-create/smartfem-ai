@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.db import Base, SessionLocal, engine, get_db
 from app.models import District, Farmer, Field
 from app import config
-from app.routers import ai, auth, bot, diagnoses, district, district_agronomist, district_messages, farmer_data, farmers, locations, profile, reports, today, water, workers
+from app.routers import ai, assistant, auth, bot, diagnoses, district, district_agronomist, district_messages, farmer_data, farmers, locations, profile, reports, today, water, workers
 from app.services import geo, water as water_service
 from app.water_data import DISTRICT_CANAL
 from app.services.gemini import AIError
@@ -82,6 +82,7 @@ app.include_router(locations.router)
 app.include_router(profile.router)  # farmers'dan oldin: /farmers/me
 app.include_router(farmers.router)
 app.include_router(ai.router)
+app.include_router(assistant.router)
 app.include_router(farmer_data.router)
 app.include_router(diagnoses.router)
 app.include_router(reports.router)

@@ -123,24 +123,26 @@ class Api:
         """Xodimlar va shu oydagi ish haqi yig'indisi."""
         return await self._farmer(telegram_id, "GET", "/api/farmers/{fid}/workers")
 
-    async def parse_text(self, telegram_id: int, text: str) -> dict:
-        """Matndan dala ishini ajratadi."""
-        return await self._farmer(telegram_id, "POST", "/api/ai/parse-activity", data={"text": text})
+    async def assistant(self, telegram_id: int, *, text: str | None = None, audio: bytes | None = None,
+                        image: bytes | None = None, hint: str | None = None) -> dict:
+        """Yagona AI yordamchi (saytdagi bilan bir xil): matn, ovoz yoki rasm -> niyatga mos javob."""
+        data = {"lang": "uz", **({"text": text} if text else {}), **({"hint": hint} if hint else {})}
+        files = {}
+        if audio:
+            files["audio"] = ("voice.ogg", audio, "audio/ogg")
+        if image:
+            files["image"] = ("photo.jpg", image, "image/jpeg")
+        return await self._farmer(telegram_id, "POST", "/api/ai/assistant", data=data, files=files or None)
 
-    async def parse_voice(self, telegram_id: int, audio: bytes) -> dict:
-        """Ovozli xabardan (ogg) dala ishini ajratadi."""
-        return await self._farmer(telegram_id, "POST", "/api/ai/parse-activity",
-                                  files={"audio": ("voice.ogg", audio, "audio/ogg")})
+    async def mark_card(self, telegram_id: int, message_id: int, state: str) -> None:
+        """Suhbatdagi kartani "saved" yoki "cancelled" deb belgilaydi (saytda ham shunday ko'rinadi)."""
+        await self._farmer(telegram_id, "PATCH", f"/api/ai/assistant/messages/{message_id}", json={"state": state})
+
+    async def save_expense(self, telegram_id: int, expense: dict) -> dict:
+        """Tasdiqlangan xarajatni moliyaga yozadi."""
+        return await self._farmer(telegram_id, "POST", "/api/farmers/me/expenses", json=expense)
 
     async def save_activity(self, telegram_id: int, activity: dict) -> dict:
         """Tasdiqlangan ishni saqlaydi (xarajat bo'lsa, moliyaga ham yoziladi)."""
         return await self._farmer(telegram_id, "POST", "/api/activities", json=activity)
 
-    async def diagnose(self, telegram_id: int, image: bytes) -> dict:
-        """Rasmni tahlil qiladi va diagnozni saqlaydi."""
-        return await self._farmer(telegram_id, "POST", "/api/farmers/{fid}/diagnoses",
-                                  files={"image": ("photo.jpg", image, "image/jpeg")})
-
-    async def ask(self, telegram_id: int, question: str) -> dict:
-        """Agronomga savol."""
-        return await self._farmer(telegram_id, "POST", "/api/ai/ask", json={"question": question})

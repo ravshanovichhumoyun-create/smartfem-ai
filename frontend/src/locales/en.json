@@ -211,7 +211,15 @@
     "escalate": "Diagnosis sent to an agronomist. The reply will appear here and in the bot.",
     "confirmed": "Agronomist confirmed",
     "sentToAgro": "Sent to agronomist",
-    "agroReply": "Agronomist reply"
+    "agroReply": "Agronomist reply",
+    "confidenceLabel": "Confidence",
+    "whatToDo": "What to do",
+    "takePhoto": "Take with camera",
+    "upload": "Upload photo",
+    "drop": "Drop the photo here",
+    "pickOr": "or choose",
+    "retake": "Another photo",
+    "noImage": "No photo"
   },
   "severity": {
     "low": "low",
@@ -650,5 +658,49 @@
     "demoLimit": "demo limit — real integration: Ministry of Water Resources",
     "recsNatural": "Recommendations appear in the \"With canal\" mode.",
     "indexNatural": "Natural index"
+  },
+  "assistant": {
+    "title": "AI assistant",
+    "open": "Open AI assistant",
+    "welcome": "Send a voice note, text or photo — I log the work, save the expense and spot the disease.",
+    "examples": [
+      "Applied 50 kg fertilizer to field 2, 300k soum",
+      "Spent 450k soum on diesel yesterday",
+      "Can I water today?"
+    ],
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "mic": "Record voice",
+    "camera": "Camera",
+    "gallery": "Upload photo",
+    "voice": "Voice message",
+    "clear": "Clear chat",
+    "edit": "Edit",
+    "saved": "Saved",
+    "cancelled": "Cancelled",
+    "lowConfidence": "Low confidence: please check before saving.",
+    "workCard": "Work entry",
+    "expenseCard": "Expense",
+    "type": "Work type",
+    "field": "Field",
+    "noField": "No field",
+    "description": "Description",
+    "quantity": "Quantity",
+    "cost": "Cost, soum",
+    "cameraStarting": "Starting camera...",
+    "capture": "Take photo",
+    "retake": "Retake",
+    "usePhoto": "Use photo",
+    "switchCamera": "Switch camera",
+    "err": {
+      "insecure": "Camera and microphone only work on a secure (https) connection.",
+      "cameraDenied": "Camera access denied. Allow it in your browser settings.",
+      "cameraMissing": "No camera found. Upload a photo instead.",
+      "cameraFailed": "Could not open the camera. Upload a photo instead.",
+      "micDenied": "Microphone access denied. Allow it in your browser settings.",
+      "micMissing": "No microphone found. Type instead.",
+      "micFailed": "Could not open the microphone. Type instead.",
+      "notImage": "Only image files are allowed."
+    }
   }
 }

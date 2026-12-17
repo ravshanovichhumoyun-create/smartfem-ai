@@ -89,6 +89,20 @@ def activity_card(parsed: dict) -> str:
     return "\n".join(lines)
 
 
+def expense_card(card: dict) -> str:
+    """AI tushungan xarajat: tasdiqlash kartasi."""
+    lines = ["💰 <b>Xarajat:</b>"]
+    lines.append(f"💵 Summa: {money(card['amount_uzs'])}" if card.get("amount_uzs") else "💵 Summa: aytilmagan")
+    lines.append(f"🏷 Turi: {e(card['category'])}")
+    if card.get("field_name"):
+        lines.append(f"🌱 Dala: {e(card['field_name'])}")
+    if card.get("note"):
+        lines.append(f"📝 {e(card['note'])}")
+    if card.get("confidence", 1) < 0.75:
+        lines.append("\n⚠️ Ishonch past. Saqlashdan oldin tekshirib oling.")
+    return "\n".join(lines)
+
+
 SEVERITY = {"low": "past", "medium": "o'rtacha", "high": "yuqori"}
 
 

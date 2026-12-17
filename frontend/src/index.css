@@ -57,3 +57,11 @@
 .dark .map-box .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
 .dark .map-box .leaflet-popup-content-wrapper, .dark .map-box .leaflet-popup-tip { background: #102017; color: #E8F0EA; }
 .map-box { z-index: 0; }
+
+/* AI yordamchi: yumshoq "pulse" va skaner chizig'i */
+@keyframes soft-pulse { 0% { box-shadow: 0 0 0 0 rgb(31 122 77 / 0.45); } 70%, 100% { box-shadow: 0 0 0 16px rgb(31 122 77 / 0); } }
+.fab-pulse { animation: soft-pulse 2.6s ease-out infinite; }
+@keyframes scan-sweep { 0% { top: -4rem; } 100% { top: 100%; } }
+.scan-line { animation: scan-sweep 1.8s ease-in-out infinite; }
+@keyframes voice-bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .fab-pulse, .scan-line { animation: none; } .scan-line { top: 40%; } }

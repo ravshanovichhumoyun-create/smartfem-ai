@@ -13,6 +13,7 @@ import Partners from './farmer/Partners'
 import Reports from './farmer/Reports'
 import Workers from './farmer/Workers'
 import Profile from './farmer/Profile'
+import Assistant from '../components/assistant/Assistant'
 
 const ITEMS = [
   { id: 'today', key: 'today', icon: Home },
@@ -40,6 +41,7 @@ export default function Farmer() {
       footerItems={[{ id: 'profile', label: t('nav.profile'), icon: UserRound }]}
       active={tab} onSelect={setTab} onProfile={() => setTab('profile')}>
       <TabView id={tab}>{views[tab]}</TabView>
+      <Assistant farmerId={id} />
     </PanelLayout>
   )
 }

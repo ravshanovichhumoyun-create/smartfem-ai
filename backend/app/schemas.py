@@ -79,6 +79,7 @@ class DiagnosisOut(OrmModel):
     agronomist_reply: str | None = None
     agronomist_confirmed: bool = False
     reviewed_at: datetime | None = None
+    has_image: bool = False
     created_at: datetime
 
 
@@ -103,9 +104,18 @@ class PartnerOfferOut(BaseModel):
     message: str
 
 
+class DiagnosisLocal(BaseModel):
+    """Diagnozning fermer tilidagi matnlari (til o'zbekcha bo'lmasa)."""
+    crop: str
+    disease: str
+    actions: list[str]
+    explanation: str
+
+
 class DiagnosisSavedOut(DiagnosisOut):
     """Yangi diagnoz: izoh, tumanda ogohlantirish chiqqan bo'lsa u, va yaqin do'kon chegirmasi."""
     explanation: str
+    local: DiagnosisLocal | None = None  # fermer tilidagi matnlar (uz bo'lmasa)
     alert: AlertOut | None = None
     partner_offer: PartnerOfferOut | None = None
 

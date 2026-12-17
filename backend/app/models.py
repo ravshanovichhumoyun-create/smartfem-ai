@@ -130,9 +130,30 @@ class Diagnosis(Base):
     field: Mapped[Field | None] = relationship()
 
     @property
+    def has_image(self) -> bool:
+        """Diagnozga rasm biriktirilganmi."""
+        return bool(self.image_path)
+
+    @property
     def field_name(self) -> str | None:
         """Dala nomi (dala ko'rsatilmagan bo'lsa None)."""
         return self.field.name if self.field else None
+
+
+class AssistantMessage(Base):
+    """AI yordamchi suhbati (FAQAT fermerning o'ziga ko'rinadi). payload_json: karta (ish, xarajat, diagnoz...)."""
+    __tablename__ = "assistant_messages"
+    __table_args__ = (CheckConstraint("role IN ('user','assistant')", name="ck_assistant_role"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("farmers.id"), index=True)
+    role: Mapped[str] = mapped_column(String(10))
+    kind: Mapped[str] = mapped_column(String(20), default="text")  # text/activity/expense/diagnosis/answer/error
+    text: Mapped[str | None] = mapped_column(Text)
+    payload_json: Mapped[str | None] = mapped_column(Text)
+    image_path: Mapped[str | None] = mapped_column(String(255))
+    source: Mapped[str] = mapped_column(String(10), default="web")  # web / bot
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
 
 
 class Report(Base):

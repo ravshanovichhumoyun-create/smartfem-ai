@@ -28,12 +28,12 @@ class Flow(StatesGroup):
     question = State()
 
 
-# Tasdiqlanishini kutayotgan ishlar: kalit -> (telegram_id, saqlash uchun ma'lumot)
+# Tasdiqlanishini kutayotgan ish/xarajatlar: kalit -> (telegram_id, saqlash uchun ma'lumot)
 pending: OrderedDict[str, tuple[int, dict]] = OrderedDict()
 
 
 def remember(telegram_id: int, activity: dict) -> str:
-    """Ishni tasdiqlanguncha eslab turadi (eng eskilari o'chadi)."""
+    """Ishni yoki xarajatni tasdiqlanguncha eslab turadi (eng eskilari o'chadi)."""
     key = uuid.uuid4().hex[:10]
     pending[key] = (telegram_id, activity)
     while len(pending) > MAX_PENDING:
@@ -174,13 +174,31 @@ async def test_morning(message: Message):
 
 # --- ish yozish: ovoz yoki matn -> tasdiqlash kartasi ---
 
-async def show_activity_card(message: Message, parsed: dict, source: str):
-    """AI tushungan ishni ko'rsatib, Saqlash/Bekor tugmalarini chiqaradi."""
-    activity = {"field_name": parsed.get("field_name"), "type": parsed["type"], "description": parsed["description"],
-                "quantity": parsed.get("quantity"), "unit": parsed.get("unit"), "cost_uzs": parsed.get("cost_uzs"),
-                "source": source, "raw_text": parsed.get("raw_text")}
-    key = remember(message.from_user.id, activity)
-    await message.answer(t.activity_card(parsed), reply_markup=t.confirm_keyboard(key))
+async def show_result(message: Message, result: dict, source: str):
+    """Yordamchi javobini turiga qarab ko'rsatadi: ish/xarajat kartasi (Saqlash/Bekor), diagnoz yoki matn."""
+    reply = result["reply"]
+    card, kind = reply.get("card") or {}, reply["kind"]
+    if kind == "activity":
+        activity = {"field_name": card.get("field_name"), "type": card["type"], "description": card["description"],
+                    "quantity": card.get("quantity"), "unit": card.get("unit"), "cost_uzs": card.get("cost_uzs"),
+                    "source": source, "raw_text": card.get("raw_text")}
+        key = remember(message.from_user.id, {"kind": "activity", "data": activity, "msg": reply["id"]})
+        parsed = {**card, "escalate": card.get("confidence", 1) < 0.75}
+        await message.answer(t.activity_card(parsed), reply_markup=t.confirm_keyboard(key))
+    elif kind == "expense":
+        note = " · ".join(x for x in (card.get("note"), card.get("field_name")) if x) or None
+        expense = {"category": card["category"], "amount_uzs": card.get("amount_uzs"), "note": note}
+        if not expense["amount_uzs"]:
+            await message.answer(t.expense_card(card) + "\n\n✏️ Summani aytib, qaytadan yuboring.")
+            return
+        key = remember(message.from_user.id, {"kind": "expense", "data": expense, "msg": reply["id"]})
+        await message.answer(t.expense_card(card), reply_markup=t.confirm_keyboard(key))
+    elif kind == "diagnosis":
+        await message.answer(t.diagnosis_text(card))
+    elif kind == "answer":
+        await message.answer(t.answer_text({"answer": reply.get("text") or "", "escalate": result.get("escalate")}))
+    else:  # irrigation va boshqalar: tayyor matn
+        await message.answer(f"💧 {t.e(reply.get('text') or '')}")
 
 
 @router.message(F.voice)
@@ -190,12 +208,14 @@ async def voice(message: Message, bot: Bot, state: FSMContext):
     if message.voice.duration > MAX_VOICE_SECONDS:
         await message.answer("⏱ Ovozli xabar juda uzun. 2 daqiqadan qisqa yuboring.")
         return
-    await state.clear()
     async with progress(message):
         buffer = BytesIO()
         await bot.download(message.voice, destination=buffer)
-        parsed = await api.parse_voice(message.from_user.id, buffer.getvalue())
-    await show_activity_card(message, parsed, "voice")
+        current = await state.get_state()
+        result = await api.assistant(message.from_user.id, audio=buffer.getvalue(),
+                                     hint="ish_yozish" if current == Flow.work.state else None)
+    await state.clear()
+    await show_result(message, result, "voice")
 
 
 @router.message(Flow.work, F.text)
@@ -203,8 +223,8 @@ async def work_text(message: Message, state: FSMContext):
     """🎤 bosilgandan keyingi matn -> ish."""
     await state.clear()
     async with progress(message):
-        parsed = await api.parse_text(message.from_user.id, message.text)
-    await show_activity_card(message, parsed, "text")
+        result = await api.assistant(message.from_user.id, text=message.text, hint="ish_yozish")
+    await show_result(message, result, "text")
 
 
 @router.callback_query(F.data.startswith("save:"))
@@ -215,8 +235,14 @@ async def save(query: CallbackQuery):
         await query.answer("Bu kartaning muddati o'tgan. Ishni qaytadan yuboring.", show_alert=True)
         return
     key = query.data.split(":", 1)[1]
+    item = entry[1]
     try:
-        saved = await api.save_activity(query.from_user.id, entry[1])
+        if item["kind"] == "expense":
+            await api.save_expense(query.from_user.id, item["data"])
+            saved = {}
+        else:
+            saved = await api.save_activity(query.from_user.id, item["data"])
+        await api.mark_card(query.from_user.id, item["msg"], "saved")
     except ApiError as error:
         await query.answer(error.message, show_alert=True)
         return
@@ -231,7 +257,9 @@ async def save(query: CallbackQuery):
 @router.callback_query(F.data.startswith("cancel:"))
 async def cancel(query: CallbackQuery):
     """✖️ Bekor: hech narsa saqlanmaydi."""
-    pending.pop(query.data.split(":", 1)[1], None)
+    entry = pending.pop(query.data.split(":", 1)[1], None)
+    if entry:
+        await api.mark_card(query.from_user.id, entry[1]["msg"], "cancelled")
     await query.message.edit_text(f"{query.message.html_text}\n\n✖️ <b>Bekor qilindi.</b>")
     await query.answer()
 
@@ -252,8 +280,8 @@ async def diagnose_file(message: Message, bot: Bot, state: FSMContext, file, siz
     async with progress(message):
         buffer = BytesIO()
         await bot.download(file, destination=buffer)
-        result = await api.diagnose(message.from_user.id, buffer.getvalue())
-    await message.answer(t.diagnosis_text(result))
+        result = await api.assistant(message.from_user.id, image=buffer.getvalue())
+    await show_result(message, result, "text")
 
 
 @router.message(F.photo)
@@ -276,8 +304,8 @@ async def question(message: Message, state: FSMContext):
     """❓ bosilgandan keyingi matn -> AI javobi."""
     await state.clear()
     async with progress(message):
-        result = await api.ask(message.from_user.id, message.text)
-    await message.answer(t.answer_text(result))
+        result = await api.assistant(message.from_user.id, text=message.text, hint="savol")
+    await show_result(message, result, "text")
 
 
 @router.message()

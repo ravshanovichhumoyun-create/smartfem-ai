@@ -211,7 +211,15 @@
     "escalate": "Diagnoz agronomga yuborildi. Javob shu yerda va botda chiqadi.",
     "confirmed": "Agronom tasdiqladi",
     "sentToAgro": "Agronomga yuborildi",
-    "agroReply": "Agronom javobi"
+    "agroReply": "Agronom javobi",
+    "confidenceLabel": "Ishonch",
+    "whatToDo": "Nima qilish kerak",
+    "takePhoto": "Kamera bilan olish",
+    "upload": "Rasm yuklash",
+    "drop": "Rasmni shu yerga tashlang",
+    "pickOr": "yoki tanlang",
+    "retake": "Boshqa rasm",
+    "noImage": "Rasm yo'q"
   },
   "severity": {
     "low": "past",
@@ -650,5 +658,49 @@
     "demoLimit": "demo limit — real integratsiya: Suv xo'jaligi vazirligi",
     "recsNatural": "Tavsiyalar «Kanal bilan» rejimida chiqadi.",
     "indexNatural": "Tabiiy indeks"
+  },
+  "assistant": {
+    "title": "AI yordamchi",
+    "open": "AI yordamchini ochish",
+    "welcome": "Ovoz, matn yoki rasm yuboring — ish yozaman, xarajatni saqlayman, kasallikni aniqlayman.",
+    "examples": [
+      "2-dalaga 50 kg o'g'it berdim, 300 ming so'm",
+      "Kecha dizelga 450 ming so'm sarfladim",
+      "Bugun sug'orsam bo'ladimi?"
+    ],
+    "placeholder": "Xabar yozing...",
+    "send": "Yuborish",
+    "mic": "Ovoz yozish",
+    "camera": "Kamera",
+    "gallery": "Rasm yuklash",
+    "voice": "Ovozli xabar",
+    "clear": "Suhbatni tozalash",
+    "edit": "Tahrirlash",
+    "saved": "Saqlandi",
+    "cancelled": "Bekor qilindi",
+    "lowConfidence": "Ishonch past: saqlashdan oldin tekshiring.",
+    "workCard": "Ish yozuvi",
+    "expenseCard": "Xarajat",
+    "type": "Ish turi",
+    "field": "Dala",
+    "noField": "Dala ko'rsatilmagan",
+    "description": "Tavsif",
+    "quantity": "Miqdor",
+    "cost": "Xarajat, so'm",
+    "cameraStarting": "Kamera ishga tushmoqda...",
+    "capture": "Suratga olish",
+    "retake": "Qayta olish",
+    "usePhoto": "Ishlatish",
+    "switchCamera": "Kamerani almashtirish",
+    "err": {
+      "insecure": "Kamera va mikrofon faqat xavfsiz (https) ulanishda ishlaydi.",
+      "cameraDenied": "Kameraga ruxsat berilmagan. Brauzer sozlamalaridan ruxsat bering.",
+      "cameraMissing": "Kamera topilmadi. Rasm yuklashdan foydalaning.",
+      "cameraFailed": "Kamerani ochib bo'lmadi. Rasm yuklashdan foydalaning.",
+      "micDenied": "Mikrofonga ruxsat berilmagan. Brauzer sozlamalaridan ruxsat bering.",
+      "micMissing": "Mikrofon topilmadi. Matn yozing.",
+      "micFailed": "Mikrofonni ochib bo'lmadi. Matn yozing.",
+      "notImage": "Faqat rasm fayli mumkin."
+    }
   }
 }
