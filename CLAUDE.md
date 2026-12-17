@@ -44,10 +44,13 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - reports(id, farmer_id, period, summary_json, status: draft/submitted/approved/returned, created_at)
 - alerts(id, district_id, type, message, level, created_at)   -- masalan bir tumanda 3+ bir xil kasallik
 - crop_plans(id, farmer_id, season_year, crop, area_ha)        -- ekin balansi uchun
+- staff_users(id, full_name, email, password_hash, role: DISTRICT/REPUBLIC, district_id NULL)   -- davlat xodimlari
+- login_codes(id, phone, code_hash, expires_at, used bool, attempts int)                        -- bir martalik kirish kodlari
 
 ## 6. DATA FIREWALL (eng muhim qoida)
 - `finance` jadvalini FAQAT fermerning o'zi ko'radi.
 - Tuman va Respublika API endpointlari `finance` ma'lumotini HECH QACHON qaytarmaydi (hatto summasini ham).
+- Tuman va Respublika endpointlari activities.raw_text, cost_uzs va finance ma'lumotlarini hech qachon qaytarmaydi.
 - Tuman faqat o'z tumanidagi fermerlarni ko'radi (district_id bo'yicha filtr backend'da qilinadi, frontend'da emas).
 
 ## 7. AI qoidalari (o'yinchoq bo'lmasligi uchun)
@@ -69,16 +72,71 @@ Kalitlarni HECH QACHON kodga yozma. Faqat .env dan o'qi.
 - Ovozli xabar -> AI parse -> tasdiqlash kartasi (✅ Saqlash / ✏️ Bekor) -> saqlansa activities + finance ga yoziladi.
 - Rasm -> AI diagnoz -> chiroyli javob (kasallik, ishonch %, nima qilish kerak) -> diagnoses ga yoziladi.
 - Har bir uzoq jarayonda "⏳ Tahlil qilinyapti..." xabari chiqsin.
+- /start login (saytdan kelgan deep link): raqamni so'raydi, ulaydi, "Endi saytga qayting va kodni so'rang" deydi.
+- Saytdan kod so'ralganda backend bot orqali fermerga yuboradi: "🔐 Agro Platforma kirish kodi: 123456 (5 daqiqa). Hech kimga bermang."
+- /start da chiroyli xush kelibsiz xabari + bot imkoniyatlari (4 qator) — bot o'zi ham reklama vazifasini bajaradi.
+
+## 8.1. HAQIQIY KIRISH VA RO'YXATDAN O'TISH (soxta emas!)
+- Backend: JWT token (python-jose yoki PyJWT), parollar bcrypt (passlib) bilan xeshlanadi. Token ichida: user_id, role, farmer_id yoki district_id.
+- Har bir himoyalangan API token'ni tekshiradi. Rol bo'yicha ruxsat BACKEND'da tekshiriladi (fermer faqat o'zini, tuman faqat o'z tumanini).
+- FERMER kirishi (Telegram orqali tasdiqlash kodi — haqiqiy ishlaydi, SMS kerak emas):
+  1. Saytda telefon raqam kiritadi -> POST /api/auth/request-code
+  2. Agar raqam bot'ga ulangan bo'lsa: bot fermerga 6 xonali kod yuboradi (5 daqiqa amal qiladi, 5 ta urinish).
+     Ulanmagan bo'lsa: saytda "Avval botimizga kiring" + t.me/agro_platforma_uz_bot?start=login tugmasi chiqadi.
+  3. Kodni kiritadi -> POST /api/auth/verify-code -> JWT -> /farmer
+  - Ro'yxatdan o'tish: yangi raqam bo'lsa ism, xo'jalik nomi, viloyat/tuman so'raladi -> yangi farmer yaratiladi.
+- DAVLAT XODIMI kirishi: email + parol (POST /api/auth/staff-login). seed.py da demo akkauntlar yaratilsin
+  (masalan qibray@agro.demo / Demo2026!, respublika@agro.demo / Demo2026!) va README'ga yozilsin.
+- "OneID orqali kirish" tugmasi bor, lekin bosilganda modal: "OneID integratsiyasi davlat bilan kelishuvdan keyin ulanadi".
+  OneID / gov.uz logotipi, ranglari yoki sahifasini NUSXALAMA — faqat oddiy matnli tugma.
+- Chiqish (logout), "Meni eslab qol", token muddati tugasa avtomatik /login ga qaytarish.
 
 ## 9. Veb-sayt sahifalari
-- /login : rol tanlash (👨‍🌾 Fermer — telefon raqam bilan | 🏢 Tuman — tuman tanlash | 🇺🇿 Respublika)
+- / (LANDING — bosh sahifa):
+  * HERO: butun ekran, orqada ovozsiz, avtomatik takrorlanadigan VIDEO; 3-4 ta qishloq xo'jaligi videosi har ~8 soniyada
+    silliq (crossfade 1s) almashadi. Ustida qorong'i gradient (matn o'qilishi uchun). Videolar frontend/public/videos/ da
+    (Pexels/Coverr bepul videolari, siqilgan mp4, har biri <5MB). Video yuklanmasa — rasm (poster) ko'rsatilsin.
+    Ustida: 1 qatorli sarlavha, 1 qatorli izoh, 2 tugma: [Kirish] [Telegram botni ochish].
+  * "MUAMMO → YECHIM" bloki: 3 ta katta raqamli karta (har birida 1 raqam + 1 qisqa jumla, ortiqcha matn YO'Q):
+      "~40%" — hosil zararkunanda va kasallik tufayli yo'qoladi (FAO)
+      "9% → 14%" — suv taqchilligi o'sishi kutilmoqda (Qishloq xo'jaligi vaziri, 2025)
+      "3.5 mln" — qishloq xo'jaligida band odamlar
+    Ostida 3 ta yechim kartasi: 🎤 Ovoz bilan qayd | 📸 AI o'simlik doktori | 📊 Davlat uchun real vaqt monitoring
+  * "Qanday ishlaydi" — 3 qadam (ikonka + 3-4 so'z).
+  * Telegram bot reklama bloki: bot nomi, QR kod (t.me/agro_platforma_uz_bot), [Botni ochish] tugmasi.
+  * FOOTER: logo, qisqa tavsif (1 jumla), havolalar (Bosh sahifa, Kirish, Bot), Yordam xizmati:
+    Call-markaz: "+998 (00) 000-00-00 (demo)" — haqiqiy kishining raqami bo'lmasin, "demo" deb belgilansin,
+    Telegram: @agro_platforma_uz_bot, Email: support@agro.demo. "© 2026 Agro Platforma — startap prototipi".
+    Davlat organi ekanmiz deb yozilmasin.
+- /login : 2 ta tab — [Fermer] (telefon + Telegram kodi) | [Davlat xodimi] (email + parol). Pastda "OneID orqali kirish" (8.1 ga qarang).
+- /register : yangi fermer ro'yxatdan o'tishi (8.1).
 - /farmer : bugungi holat, dalalarim, oxirgi ishlar (bot'dan kelganlar ham), xarajat/daromad grafigi, AI diagnozlar tarixi,
             rasm yuklab diagnoz qilish, "oylik hisobot drafti" -> "Tasdiqlash va yuborish"
 - /district : fermerlar jadvali (🟢🟡🔴), kelgan hisobotlar (Tasdiqlash/Qaytarish), kasallik ogohlantirishlari, "yordam kerak" ro'yxati
 - /republic : 4 ta asosiy raqam, viloyatlar kartochkalari/jadvali (bosilsa tumanlari ochiladi), ekin balansi grafigi (85%+ bo'lsa ⚠️)
 - Har 5 soniyada ma'lumot yangilansin (polling), shunda bot'dan kelgan narsa saytda o'zi paydo bo'ladi.
-- Dizayn: yashil-oq, toza, katta shriftlar. MOBILE RESPONSIVE (360px dan 1440px gacha chiroyli).
 - Interfeys tili: o'zbek (lotin).
+
+## 9.1. DIZAYN QOIDALARI (qat'iy)
+- Ranglar (tailwind.config'da nomlab qo'y):
+  primary   #1F7A4D (to'q yashil — asosiy tugmalar, sarlavha urg'usi)
+  primary-light #E8F5EE (yumshoq yashil fon)
+  accent    #F2A93B (iliq sariq — faqat eng muhim 1 ta tugma yoki belgi)
+  bg        #F7F8F6 (sahifa foni), surface #FFFFFF (kartalar)
+  text      #1C2421, muted #6B7570
+  status: yashil #22A06B, sariq #E8A317, qizil #D64545
+  Ranglar oz va tinch bo'lsin, ko'zni charchatmasin. Neon, keskin gradient, ko'p rang ishlatma.
+- Shrift: "Manrope" yoki "Inter" (o' g' harflarini to'g'ri ko'rsatadi). Sarlavhalar 600-700, matn 400.
+- Kartalar: oq fon, rounded-2xl, juda yumshoq soya (shadow-sm), ichida bo'sh joy (p-6). Kartalar orasi keng.
+- Animatsiyalar (framer-motion): faqat yumshoq va qisqa — 200-300ms, ease-out.
+  Sahifa/kartalar paydo bo'lganda: fade + 8px yuqoriga siljish. Tugma hover: biroz ko'tarilish (translateY -1px) + soya.
+  Raqamlar 0 dan sanab chiqadi (count-up, 1s). Sakrash, aylanish, uzoq yoki ko'p animatsiya YO'Q.
+  prefers-reduced-motion yoqilgan bo'lsa animatsiyalar o'chsin.
+- MATN QOIDASI: har bir blokda 1 sarlavha + ko'pi bilan 1 qisqa jumla. Bir narsani ikki marta tushuntirma.
+  Uzun paragraflar, takroriy izohlar, keraksiz "subtitle"lar YO'Q. Ikonkalar (lucide-react) matn o'rnini bosadi.
+- Panellarda: chapda yig'iladigan sidebar (mobil'da pastki menyu), yuqorida foydalanuvchi ismi + chiqish.
+- Bo'sh holat: chiroyli ikonka + 1 jumla ("Hali ishlar yo'q. Botga ovoz yuboring"). Yuklanish: skeleton.
+- MOBILE RESPONSIVE: 360px, 768px, 1440px da tekshirilsin.
 
 ## 10. Demo ma'lumotlar (backend/app/seed.py)
 - 14 hudud, har birida 2-4 tuman (Toshkent viloyatida Qibray albatta bo'lsin)
