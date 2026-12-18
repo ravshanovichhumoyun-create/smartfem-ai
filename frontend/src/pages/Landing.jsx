@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
-import { Mic, Camera, BarChart3, Send, Sprout, Landmark, CloudSun, Gift, Bell } from 'lucide-react'
+import { Mic, Camera, BarChart3, Send, CloudSun, Gift, Bell } from 'lucide-react'
 import Reveal from '../components/Reveal'
-import CountUp from '../components/CountUp'
 import Footer from '../components/Footer'
 import Logo from '../components/Logo'
 import LangSwitch from '../components/LangSwitch'
+import Stats from '../components/landing/Stats'
+import Numbers from '../components/landing/Numbers'
+import { WhoFor, How, Features, Why, Faq } from '../components/landing/Sections'
 import { BOT_URL } from '../api'
 import { prefersReducedMotion } from '../hooks'
 
@@ -67,20 +69,10 @@ export default function Landing() {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, 90])   // parallax: matn sekinroq suriladi
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 140])        // video fon kamroq suriladi
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0])
-  const PROBLEMS = [
-    { value: <CountUp to={40} prefix="~" suffix="%" />, text: t('landing.p1') },
-    { value: <><CountUp to={9} suffix="%" /> → <CountUp to={14} suffix="%" /></>, text: t('landing.p2') },
-    { value: <><CountUp to={3.5} decimals={1} /> {t('landing.mln')}</>, text: t('landing.p3') },
-  ]
   const SOLUTIONS = [
     { icon: Mic, title: t('landing.voiceTitle'), text: t('landing.voiceText') },
     { icon: Camera, title: t('landing.doctorTitle'), text: t('landing.doctorText') },
     { icon: BarChart3, title: t('landing.monitorTitle'), text: t('landing.monitorText') },
-  ]
-  const STEPS = [
-    { icon: Send, title: t('landing.s1') },
-    { icon: Sprout, title: t('landing.s2') },
-    { icon: Landmark, title: t('landing.s3') },
   ]
   const BOT_FEATURES = [
     { icon: Mic, text: t('landing.f1') },
@@ -110,17 +102,11 @@ export default function Landing() {
         </motion.div>
       </section>
 
+      <Stats />
+      <Numbers />
+
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <Reveal><h2 className="text-3xl md:text-4xl">{t('landing.problem')}</h2></Reveal>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {PROBLEMS.map((p, i) => (
-            <Reveal key={i} delay={i * 0.08} className="card">
-              <p className="bg-gradient-to-br from-primary to-forest bg-clip-text text-4xl font-bold text-transparent md:text-5xl dark:from-[#6ED39C] dark:to-[#DCFCE7]">{p.value}</p>
-              <p className="mt-3 text-sm text-muted">{p.text}</p>
-            </Reveal>
-          ))}
-        </div>
-        <Reveal><h2 className="mt-16 text-3xl md:text-4xl">{t('landing.solution')}</h2></Reveal>
+        <Reveal><h2 className="text-3xl md:text-4xl">{t('landing.solution')}</h2></Reveal>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {SOLUTIONS.map(({ icon: Icon, title, text }, i) => (
             <Reveal key={title} delay={i * 0.08} className="card">
@@ -132,20 +118,10 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-b from-primary-light via-primary-light to-bg py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <Reveal><h2 className="text-3xl md:text-4xl">{t('landing.how')}</h2></Reveal>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {STEPS.map(({ icon: Icon, title }, i) => (
-              <Reveal key={title} delay={i * 0.08} className="card flex items-center gap-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-forest text-white"><Icon size={22} /></span>
-                <div><p className="text-xs font-semibold text-muted">{t('landing.step', { n: i + 1 })}</p><p className="font-bold">{title}</p></div>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal><p className="mt-8 text-sm text-muted">{t('landing.agro')}</p></Reveal>
-        </div>
-      </section>
+      <WhoFor />
+      <How />
+      <Features />
+      <Why />
 
       <section className="mx-auto max-w-6xl px-6 py-20">
         <Reveal className="card grid items-center gap-10 border-primary/30 bg-gradient-to-br from-surface to-primary-light/60 md:grid-cols-[1fr_auto] md:p-10">
@@ -169,6 +145,7 @@ export default function Landing() {
           </div>
         </Reveal>
       </section>
+      <Faq />
       <Footer />
     </div>
   )
