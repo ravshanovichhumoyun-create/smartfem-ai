@@ -3,6 +3,7 @@
 # To'xtatish: ./stop.sh
 cd "$(dirname "$0")" || exit 1
 mkdir -p logs
+LOGS=$PWD/logs
 
 # Port band bo'lsa (masalan, qo'lda ishga tushirilgan) ikkinchi nusxa ochilmaydi
 busy() { lsof -iTCP:"$1" -sTCP:LISTEN -t >/dev/null 2>&1; }
@@ -13,7 +14,9 @@ launch() {
   if [ -f "logs/$name.pid" ] && kill -0 "$(cat "logs/$name.pid")" 2>/dev/null; then
     echo "• $name allaqachon ishlayapti (PID $(cat "logs/$name.pid"))"; return
   fi
-  (cd "$dir" && nohup "$@" > "../logs/$name.log" 2>&1 & echo $! > "../logs/$name.pid")
+  # exec: PID aynan ishga tushgan jarayonniki bo'ladi (stop.sh to'g'ri to'xtatishi uchun)
+  (cd "$dir" && exec nohup "$@" > "$LOGS/$name.log" 2>&1) &
+  echo $! > "$LOGS/$name.pid"
   echo "✓ $name ishga tushdi (log: logs/$name.log)"
 }
 
