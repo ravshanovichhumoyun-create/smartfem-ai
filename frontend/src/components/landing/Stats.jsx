@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Users, MapPinned, LandPlot, Stethoscope, Droplets, Store } from 'lucide-react'
+import { Users, MapPinned, LandPlot, Stethoscope, Droplets, Store, Target } from 'lucide-react'
 import Reveal from '../Reveal'
 import CountUp from '../CountUp'
 import { usePoll } from '../../hooks'
@@ -19,15 +19,9 @@ export default function Stats() {
   ]
   return (
     <section className="mx-auto max-w-6xl px-6 py-16">
-      <Reveal className="flex items-center gap-3">
+      <Reveal className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="text-3xl md:text-4xl">{t('landing.statsTitle')}</h2>
-        <span className="flex items-center gap-2 rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-brand">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-75 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-ok" />
-          </span>
-          {t('landing.live')}
-        </span>
+        <span className="whitespace-nowrap rounded-full bg-ink/10 px-3 py-1 text-xs font-semibold text-muted">{t('landing.demoData')}</span>
       </Reveal>
       <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
         {ITEMS.filter(({ to }) => to > 0).map(({ icon: Icon, key, to }, i) => (
@@ -38,6 +32,14 @@ export default function Stats() {
           </Reveal>
         ))}
       </div>
+      <Reveal><p className="mt-4 text-xs text-muted">{t('landing.statsNote')}</p></Reveal>
+      <Reveal className="card card-gold mt-8 flex items-center gap-4 !p-5">
+        <span className="icon-chip h-11 w-11"><Target size={22} /></span>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('landing.pilotTitle')}</p>
+          <p className="mt-1 text-sm font-semibold md:text-base">{t('landing.pilotText')}</p>
+        </div>
+      </Reveal>
     </section>
   )
 }

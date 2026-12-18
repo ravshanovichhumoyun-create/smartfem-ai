@@ -213,14 +213,27 @@ def add_demo_reports(db: Session, qibray: list[Farmer]) -> None:
                       summary_json=json.dumps(build_summary(db, farmer, period), ensure_ascii=False)))
 
 
+def farmer_plan(districts: list[District]) -> list[District]:
+    """Har fermer uchun tuman (jami 100): Qibray 10, so'rovnoma tumanlari 5 tadan, qolganlarda 2 (9 tasida 1)."""
+    from app.seed_survey_subsidy import MIN_FARMERS, SURVEY_DISTRICTS
+    survey = {f"{n} tumani" for n in SURVEY_DISTRICTS}
+    others = [d for d in districts if d.name != "Qibray tumani" and d.name not in survey]
+    short = {d.id for d in others[::5][:len(survey) * (MIN_FARMERS - FARMERS_PER_DISTRICT)]}  # 1 tadan: jami o'zgarmasin
+    plan = []
+    for d in districts:
+        count = (QIBRAY_FARMERS if d.name == "Qibray tumani" else MIN_FARMERS if d.name in survey
+                 else FARMERS_PER_DISTRICT - 1 if d.id in short else FARMERS_PER_DISTRICT)
+        plan += [d] * count
+    return plan
+
+
 def seed() -> None:
     """Hamma jadvalni o'chirib, qaytadan yaratadi va to'ldiradi."""
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with SessionLocal.begin() as db:
         districts = add_locations(db)
-        plan = [d for d in districts
-                for _ in range(QIBRAY_FARMERS if d.name == "Qibray tumani" else FARMERS_PER_DISTRICT)]
+        plan = farmer_plan(districts)
         tashkent_city_id = districts[-1].region_id
         farmers, qibray = [], []
         for number, (district, name) in enumerate(zip(plan, make_names(len(plan)), strict=True), start=1):

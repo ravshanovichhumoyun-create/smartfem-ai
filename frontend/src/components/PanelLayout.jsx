@@ -68,6 +68,7 @@ export default function PanelLayout({ items, footerItems = [], active, onSelect,
           <div className="md:hidden"><Logo size={32} /></div>
           <p className="hidden truncate text-sm font-semibold text-brand md:block">{me?.farm_name || me?.district_name || ''}</p>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <span className="shrink-0 rounded-full bg-ink/10 px-2.5 py-1 text-[11px] font-semibold text-muted">{t('panel.demoMode')}</span>
             {bell}
             {onProfile ? (
               <button onClick={onProfile} title={t('panel.openProfile')} aria-label={t('panel.openProfile')}

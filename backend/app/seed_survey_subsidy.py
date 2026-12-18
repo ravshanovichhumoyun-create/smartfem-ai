@@ -2,18 +2,16 @@
 (bazani tozalamaydi; so'rovnoma bor bo'lsa hech narsa qilmaydi). python -m app.seed ham shuni chaqiradi."""
 import random
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import seed_data as data
 from app.db import SessionLocal, now_tashkent
-from app.models import District, Farmer, Field, Survey, SurveyAnswer, SubsidyApplication, SubsidyProgram
-from app.services import geo
+from app.models import District, Farmer, Survey, SurveyAnswer, SubsidyApplication, SubsidyProgram
 from app.services.survey_calc import CROPS
 
 SURVEY_TITLE = "Kuzgi mavsum 2027: nima ekasiz?"
 SURVEY_DISTRICTS = ["Qibray", "Zangiota", "Asaka", "Chust"]  # javoblar shu 4 tumanda
-MIN_FARMERS = 5  # kichik tumanga demo fermerlar qo'shiladi, shunda javob foizi 60-70% bo'ladi
+MIN_FARMERS = 5  # so'rovnoma tumanlarida kamida shuncha fermer (seed.py rejasida ajratiladi): javob foizi 60-70%
 ANSWER_SHARE = 0.65
 CROP_WEIGHTS = [10, 12, 30, 12, 14, 12, 10]  # piyoz ko'p: "talabdan ko'p" xavfi chiqadi
 
@@ -23,24 +21,6 @@ PROGRAMS = [  # (kod, nomi, tavsif, eng kam maydon ga)
     ("diesel", "Dizel yoqilg'isi (demo)", "Dala ishlari uchun yoqilg'i xarajatining bir qismi qoplanadi.", 3.0),
     ("seed", "Urug' (demo)", "Sertifikatlangan urug' narxining bir qismi qoplanadi.", 0.5),
 ]
-
-
-def add_extra_farmers(db: Session, district: District, rng: random.Random) -> None:
-    """Tumanda MIN_FARMERS tadan kam fermer bo'lsa, demo fermerlar qo'shadi (sun'iy telefon: +998908xxxxxx)."""
-    count = db.scalar(select(func.count(Farmer.id)).where(Farmer.district_id == district.id))
-    last = db.scalar(select(func.max(Farmer.id))) or 0
-    for i in range(max(0, MIN_FARMERS - count)):
-        name = f"{rng.choice(data.MALE_NAMES)} {rng.choice(data.SURNAMES)}"
-        number = 8_000_000 + last + i
-        fields = [Field(name=f"{n}-dala", crop=rng.choice(["piyoz", "sabzi", "pomidor", "kartoshka"]),
-                        area_ha=round(rng.uniform(0.8, 2.5), 2), stage="o'sish") for n in (1, 2)]
-        farmer = Farmer(district_id=district.id, full_name=name, farm_name=f"{name.split()[-1]} dehqon xo'jaligi",
-                        phone=f"+99890{number:07d}", producer_type="dehqon xo'jaligi", fields=fields,
-                        total_area_ha=round(sum(f.area_ha for f in fields), 2))
-        db.add(farmer)
-        db.flush()
-        for f in fields:
-            f.lat, f.lon = geo.field_point(f.id, district.lat, district.lon)
 
 
 def add_survey_demo(db: Session) -> int:
@@ -58,8 +38,6 @@ def add_survey_demo(db: Session) -> int:
         district = db.scalar(select(District).where(District.name == f"{name} tumani"))
         if district is None:
             continue
-        add_extra_farmers(db, district, rng)
-        db.flush()
         farmers = db.scalars(select(Farmer).where(Farmer.district_id == district.id).order_by(Farmer.id)).all()
         for farmer in farmers[:int(len(farmers) * ANSWER_SHARE + 0.5)]:
             db.add(SurveyAnswer(survey_id=survey.id, farmer_id=farmer.id, created_at=now_tashkent(),
