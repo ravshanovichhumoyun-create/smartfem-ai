@@ -203,7 +203,7 @@
     "login": "Kirish",
     "expired": "Sessiya tugadi. Qaytadan kiring.",
     "tabFarmer": "Fermer",
-    "tabStaff": "Davlat xodimi",
+    "tabStaff": "Davlat",
     "code": "Tasdiqlash kodi",
     "remember": "Meni eslab qol",
     "changePhone": "Raqamni o'zgartirish",
@@ -228,13 +228,37 @@
     "type": "Turi",
     "tabShop": "Do'kon",
     "demoAccounts": "Demo akkauntlar",
-    "staffHint": "Tuman, viloyat va respublika xodimlari — lavozim avtomatik aniqlanadi",
     "demo": {
       "republic": "Respublika (vazirlik)",
       "region1": "Viloyat: Toshkent",
       "region2": "Viloyat: Andijon",
       "district1": "Tuman: Qibray",
-      "district2": "Tuman: Zangiota"
+      "district2": "Tuman: Zangiota",
+      "shop1": "Qibray Agro-Dori",
+      "shop2": "Yashil Dala"
+    },
+    "level": {
+      "district": "Tuman",
+      "region": "Viloyat",
+      "republic": "Respublika"
+    },
+    "who": {
+      "district": "Tuman xodimi",
+      "region": "Viloyat hokimligi xodimi",
+      "republic": "Respublika xodimi",
+      "shop": "Do'kon xodimi"
+    },
+    "whoHint": {
+      "district": "Tuman qishloq xo'jaligi bo'limi",
+      "region": "Viloyat qishloq xo'jaligi boshqarmasi",
+      "republic": "Qishloq xo'jaligi vazirligi (demo)",
+      "shop": "Dori va o'g'it do'koni"
+    },
+    "belongs": {
+      "DISTRICT": "Bu akkaunt tuman xodimiga tegishli. Tuman paneliga o'tdingiz.",
+      "REGION": "Bu akkaunt viloyat xodimiga tegishli. Viloyat paneliga o'tdingiz.",
+      "REPUBLIC": "Bu akkaunt respublika xodimiga tegishli. Respublika paneliga o'tdingiz.",
+      "SHOP": "Bu akkaunt do'konga tegishli. Do'kon paneliga o'tdingiz."
     }
   },
   "today": {

@@ -203,7 +203,7 @@
     "login": "Log in",
     "expired": "Session expired. Please log in again.",
     "tabFarmer": "Farmer",
-    "tabStaff": "Government staff",
+    "tabStaff": "Government",
     "code": "Verification code",
     "remember": "Remember me",
     "changePhone": "Change number",
@@ -228,13 +228,37 @@
     "type": "Type",
     "tabShop": "Shop",
     "demoAccounts": "Demo accounts",
-    "staffHint": "District, region and republic staff — the role is detected automatically",
     "demo": {
       "republic": "Republic (ministry)",
       "region1": "Region: Tashkent",
       "region2": "Region: Andijan",
       "district1": "District: Qibray",
-      "district2": "District: Zangiota"
+      "district2": "District: Zangiota",
+      "shop1": "Qibray Agro-Dori",
+      "shop2": "Yashil Dala"
+    },
+    "level": {
+      "district": "District",
+      "region": "Region",
+      "republic": "Republic"
+    },
+    "who": {
+      "district": "District officer",
+      "region": "Regional administration officer",
+      "republic": "Republic-level officer",
+      "shop": "Shop staff"
+    },
+    "whoHint": {
+      "district": "District agriculture department",
+      "region": "Regional agriculture department",
+      "republic": "Ministry of Agriculture (demo)",
+      "shop": "Medicine and fertilizer shop"
+    },
+    "belongs": {
+      "DISTRICT": "This account belongs to a district officer. You were taken to the district panel.",
+      "REGION": "This account belongs to a regional officer. You were taken to the regional panel.",
+      "REPUBLIC": "This account belongs to a republic-level officer. You were taken to the republic panel.",
+      "SHOP": "This account belongs to a shop. You were taken to the shop panel."
     }
   },
   "today": {
