@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from app import config
 from app.db import get_db
 from app.models import Farmer, Shop, StaffUser
-from app.security import DISTRICT, FARMER, REPUBLIC, SHOP, decode_token
+from app.services.scope import Scope, resolve as resolve_scope
+from app.security import DISTRICT, FARMER, REGION, REPUBLIC, SHOP, decode_token
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -24,6 +25,11 @@ class CurrentUser:
     staff: StaffUser | None = None
     shop: Shop | None = None
     via_bot: bool = False  # token Telegram bot uchun berilgan
+
+    @property
+    def region_id(self) -> int | None:
+        """Viloyat xodimining viloyati (boshqalarda None)."""
+        return self.staff.region_id if self.staff else None
 
     @property
     def district_id(self) -> int | None:
@@ -57,7 +63,7 @@ def current_user(
         farmer = db.get(Farmer, claims["user_id"])
         if farmer is not None:
             return CurrentUser(role, farmer=farmer, via_bot=claims.get("via") == "bot")
-    elif role in (DISTRICT, REPUBLIC):
+    elif role in (DISTRICT, REGION, REPUBLIC):
         staff = db.get(StaffUser, claims["user_id"])
         if staff is not None and staff.role == role:
             return CurrentUser(role, staff=staff)
@@ -84,7 +90,7 @@ def require_shop(user: CurrentUser = Depends(current_user)) -> CurrentUser:
 
 def require_staff(user: CurrentUser = Depends(current_user)) -> CurrentUser:
     """Faqat davlat xodimi (tuman yoki respublika)."""
-    if user.role not in (DISTRICT, REPUBLIC):
+    if user.role not in (DISTRICT, REGION, REPUBLIC):
         raise HTTPException(403, "Bu bo'lim faqat davlat xodimlari uchun.")
     return user
 
@@ -94,6 +100,19 @@ def require_district(user: CurrentUser = Depends(current_user)) -> CurrentUser:
     if user.role != DISTRICT or user.staff is None or user.staff.district_id is None:
         raise HTTPException(403, "Bu bo'lim faqat tuman xodimlari uchun.")
     return user
+
+
+def require_gov(user: CurrentUser = Depends(current_user)) -> CurrentUser:
+    """Viloyat yoki respublika xodimi (yig'ma panellar)."""
+    if user.role not in (REGION, REPUBLIC):
+        raise HTTPException(403, "Bu bo'lim faqat viloyat va respublika xodimlari uchun.")
+    return user
+
+
+def gov_scope(region_id: int | None = None, district_id: int | None = None,
+              user: CurrentUser = Depends(require_gov), db: Session = Depends(get_db)) -> Scope:
+    """Viloyat/tuman filtri (?region_id=&district_id=). Ruxsat tekshiruvi shu yerda, backend'da."""
+    return resolve_scope(db, user.role, user.region_id, region_id, district_id)
 
 
 def require_republic(user: CurrentUser = Depends(current_user)) -> CurrentUser:
@@ -118,6 +137,8 @@ def can_view_farmer(user: CurrentUser, farmer: Farmer) -> bool:
         return user.farmer.id == farmer.id
     if user.role == DISTRICT:
         return user.staff.district_id == farmer.district_id
+    if user.role == REGION:
+        return user.staff.region_id == farmer.district.region_id
     return user.role == REPUBLIC
 
 

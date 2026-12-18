@@ -57,7 +57,20 @@
     "sProducts": "Mahsulotlar",
     "sOrders": "Buyurtmalar",
     "sDemand": "Talab",
-    "rOverview": "Umumiy"
+    "rOverview": "Umumiy",
+    "gOverview": "Umumiy",
+    "gAlerts": "Ogohlantirish",
+    "gDiagnoses": "Diagnozlar",
+    "gCrops": "Ekin va hosil",
+    "gWater": "Suv",
+    "gSurvey": "So'rovnoma",
+    "gSubsidy": "Subsidiya",
+    "gReports": "Hisobotlar",
+    "gFarmers": "Fermerlar",
+    "gShops": "Do'konlar",
+    "gDirectives": "Buyruq va e'lonlar",
+    "dDirectives": "Buyruq va e'lonlar",
+    "fDirectives": "Buyruqlar"
   },
   "panel": {
     "logout": "Chiqish",
@@ -137,7 +150,16 @@
     "region": "Viloyat",
     "district": "Tuman",
     "type": "Turi",
-    "tabShop": "Do'kon"
+    "tabShop": "Do'kon",
+    "demoAccounts": "Demo akkauntlar",
+    "staffHint": "Tuman, viloyat va respublika xodimlari — lavozim avtomatik aniqlanadi",
+    "demo": {
+      "republic": "Respublika (vazirlik)",
+      "region1": "Viloyat: Toshkent",
+      "region2": "Viloyat: Andijon",
+      "district1": "Tuman: Qibray",
+      "district2": "Tuman: Zangiota"
+    }
   },
   "today": {
     "irrigation": "Sug'orish",
@@ -941,6 +963,11 @@
         "Xabar yuboring",
         "Auditoriyani tanlang",
         "Yetkazilishini ko'ring"
+      ],
+      "directives": [
+        "Kelgan buyruqni oching",
+        "Bajarilmoqda deb belgilang",
+        "Fermerlarga yuboring"
       ]
     },
     "republic": {
@@ -959,6 +986,23 @@
         "Hududlarni solishtiring",
         "Xulosa qiling"
       ]
+    },
+    "gov": {
+      "overview": [
+        "Ko'rsatkichlarni ko'ring",
+        "Viloyatni bosing",
+        "Tumanlarni tekshiring"
+      ],
+      "alerts": [
+        "Qizil ogohlantirishni oching",
+        "Hududni aniqlang",
+        "Buyruq yuboring"
+      ],
+      "directives": [
+        "Yangi buyruq yozing",
+        "Viloyatlarni tanlang",
+        "Bajarilishini kuzating"
+      ]
     }
   },
   "rOverview": {
@@ -976,5 +1020,176 @@
     "legendAlert": "Ogohlantirish bor",
     "legendRed": "Qizil holat",
     "legendOk": "Tinch"
+  },
+  "gov": {
+    "noData": "Ma'lumot yo'q.",
+    "unit": "Hudud",
+    "byUnit": "Hududlar kesimi",
+    "region": "Viloyat",
+    "district": "Tuman",
+    "allRegions": "Hamma viloyatlar",
+    "allDistricts": "Hamma tumanlar",
+    "reset": "Filtrni tozalash",
+    "overview": {
+      "title": "Umumiy ko'rinish",
+      "ranking": "Hududlar reytingi",
+      "rankNote": "Faol fermerlar ulushi (7 kun)"
+    },
+    "alerts": {
+      "title": "Kasallik ogohlantirishlari",
+      "open": "Ochiq",
+      "high": "Yuqori daraja",
+      "diseases": "Kasalliklar",
+      "list": "Ogohlantirishlar",
+      "none": "Ogohlantirish yo'q.",
+      "farmers": "{{n}} ta fermer",
+      "st": {
+        "open": "Yangi",
+        "seen": "Ko'rildi",
+        "action": "Chora ko'rildi",
+        "closed": "Yopildi"
+      }
+    },
+    "diag": {
+      "title": "Diagnozlar va kasalliklar",
+      "total": "Diagnozlar (14 kun)",
+      "kinds": "Kasallik turlari",
+      "high": "Og'ir holatlar",
+      "pending": "Agronom kutmoqda",
+      "byDisease": "Kasalliklar bo'yicha",
+      "trend": "Kunlik dinamika",
+      "byCrop": "Ekinlar bo'yicha",
+      "cases": "Holatlar",
+      "none": "Diagnoz yo'q."
+    },
+    "crops": {
+      "title": "Ekinlar va hosil",
+      "area": "Maydon",
+      "planned": "Reja (ga)",
+      "yield": "Kutilayotgan hosil",
+      "surplus": "Ortiqcha ekinlar",
+      "shortage": "Tanqis ekinlar",
+      "balance": "Ekin balansi (respublika)",
+      "crop": "Ekin",
+      "surplusTag": "Ortiqcha",
+      "shortageTag": "Tanqislik"
+    },
+    "sub": {
+      "title": "Subsidiya statistikasi",
+      "total": "Arizalar",
+      "pending": "Ko'rib chiqilmoqda",
+      "approved": "Tasdiqlangan",
+      "approval": "Tasdiqlash ulushi",
+      "programs": "Dasturlar bo'yicha",
+      "none": "Hali ariza yo'q.",
+      "avgDays": "Qaror o'rtacha {{n}} kunda",
+      "st": {
+        "submitted": "Yuborildi",
+        "review": "Ko'rilmoqda",
+        "approved": "Tasdiqlandi",
+        "rejected": "Rad etildi"
+      }
+    },
+    "rep": {
+      "title": "Hisobotlar",
+      "period": "Davr",
+      "allPeriods": "Hamma davrlar",
+      "csv": "Agroportal CSV",
+      "total": "Jami",
+      "submitted": "Yuborilgan",
+      "approved": "Tasdiqlangan",
+      "returned": "Qaytarilgan"
+    },
+    "far": {
+      "title": "Fermerlar statistikasi",
+      "total": "Fermerlar",
+      "active": "Faol ({{n}} kun)",
+      "inactive": "Nofaol ({{n}}+ kun)",
+      "linked": "Telegram ulangan",
+      "activeShort": "Faol",
+      "inactiveShort": "Nofaol",
+      "linkedShort": "Telegram",
+      "red": "Qizil"
+    },
+    "shops": {
+      "title": "Do'konlar va talab",
+      "shops": "Do'konlar",
+      "products": "Mahsulotlar",
+      "orders": "Buyurtmalar (30 kun)",
+      "uncovered": "Mahsulotsiz talab",
+      "demand": "Kasalliklar bo'yicha talab",
+      "noDemand": "Talab yo'q (kamida 2 ta holat kerak).",
+      "cases": "{{n}} ta holat",
+      "inStock": "{{n}} ta mahsulot bor",
+      "noStock": "Mahsulot yo'q"
+    }
+  },
+  "dir": {
+    "title": "Buyruq va e'lonlar",
+    "bell": "Yangi xabarlar: {{n}}",
+    "inbox": "Kiruvchi",
+    "outbox": "Chiquvchi",
+    "new": "Yangi",
+    "newTitle": "Yangi buyruq yoki e'lon",
+    "forwardTitle": "Pastga uzatish",
+    "type": "Turi",
+    "importance": "Muhimlik",
+    "kind": {
+      "order": "Buyruq",
+      "announcement": "E'lon"
+    },
+    "priority": {
+      "normal": "Oddiy",
+      "important": "Muhim",
+      "urgent": "Shoshilinch"
+    },
+    "status": {
+      "new": "Yangi",
+      "read": "O'qildi",
+      "in_progress": "Bajarilmoqda",
+      "done": "Bajarildi"
+    },
+    "overdue": "muddati o'tgan",
+    "overdueN": "{{n}} ta muddati o'tgan",
+    "due": "Muddat",
+    "attachment": "Ilova",
+    "forwardedTo": "Uzatilgan: {{to}}",
+    "target": {
+      "region": "Viloyat",
+      "district": "Tuman",
+      "farmer": "Fermer"
+    },
+    "report": "Hisobot",
+    "reportPlaceholder": "Nima qilindi? Qisqa hisobot yozing",
+    "act": {
+      "start": "Boshladim",
+      "done": "Bajardim",
+      "read": "O'qidim",
+      "sendReport": "Hisobotni yuborish",
+      "toDistricts": "Tumanlarga uzatish",
+      "toFarmers": "Fermerlarga yuborish"
+    },
+    "progress": "{{done}} / {{total}} bajarildi",
+    "noTg": "Telegram yo'q",
+    "failed": "Yetmadi",
+    "titleLabel": "Sarlavha",
+    "bodyLabel": "Matn",
+    "commentLabel": "Izoh",
+    "commentPlaceholder": "Quyi bosqich uchun izoh",
+    "dueLabel": "Muddat",
+    "fileLabel": "Ilova fayl (ixtiyoriy)",
+    "toWhom": {
+      "region": "Qaysi viloyatlarga",
+      "district": "Qaysi tumanlarga",
+      "farmer": "Fermerlar"
+    },
+    "selectAll": "Hammasini tanlash",
+    "clearAll": "Tozalash",
+    "send": "Yuborish ({{n}})",
+    "emptyIn": "Kelgan xabar yo'q.",
+    "emptyOut": "Hali xabar yubormagansiz.",
+    "farmerTitle": "Buyruq va e'lonlar",
+    "farmerEmpty": "Hozircha xabar yo'q.",
+    "audCount": "{{total}} ta fermer, shundan {{linked}} tasi Telegramda"
   }
 }

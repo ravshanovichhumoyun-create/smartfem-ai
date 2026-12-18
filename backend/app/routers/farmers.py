@@ -7,7 +7,7 @@ from app.db import get_db
 from app.deps import CurrentUser, can_view_farmer, current_user, require_staff
 from app.models import District, Farmer
 from app.schemas import FarmerDetailOut, FarmerOut
-from app.security import DISTRICT
+from app.security import DISTRICT, REGION
 
 router = APIRouter(prefix="/api/farmers", tags=["fermerlar"])
 
@@ -22,8 +22,11 @@ def list_farmers(district_id: int | None = None, user: CurrentUser = Depends(req
         district_id = user.district_id
     if district_id is None:
         raise HTTPException(422, "Tumanni tanlang (district_id).")
-    if db.get(District, district_id) is None:
+    district = db.get(District, district_id)
+    if district is None:
         raise HTTPException(404, "Bunday tuman topilmadi")
+    if user.role == REGION and district.region_id != user.region_id:
+        raise HTTPException(403, "Siz faqat o'z viloyatingiz fermerlarini ko'ra olasiz.")
     query = select(Farmer).where(Farmer.district_id == district_id).order_by(Farmer.full_name)
     return db.scalars(query).all()
 

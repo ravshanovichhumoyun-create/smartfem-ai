@@ -29,7 +29,7 @@ export function clearAuth() {
 }
 
 /** Rolga mos bosh sahifa. */
-export const homeFor = (role) => ({ FARMER: '/farmer', DISTRICT: '/district', REPUBLIC: '/republic', SHOP: '/shop' })[role] || '/login'
+export const homeFor = (role) => ({ FARMER: '/farmer', DISTRICT: '/district', REGION: '/region', REPUBLIC: '/republic', SHOP: '/shop' })[role] || '/login'
 
 /** Yozish amallari (POST/PATCH/DELETE) natijasi toast bilan ko'rsatiladi. Kirish so'rovlari va jim (quiet) so'rovlar — yo'q. */
 async function request(path, opts = {}) {

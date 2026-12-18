@@ -5,6 +5,7 @@ import { ArrowRight, Droplets, Send, TriangleAlert, Waves } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { usePoll } from '../../hooks'
+import { useGov } from '../../gov/GovScope'
 import CountUp from '../../components/CountUp'
 import { Empty, ErrorNote, Skeleton } from '../../components/ui'
 import { DemoLimit, HistoryBanner, ModeSwitch, PeriodSwitch, useMode, RecStatus, StatusPill, usePeriod, WATER_COLORS, WaterFoot, m3 } from '../../components/WaterBits'
@@ -27,12 +28,13 @@ function popup(d, t) {
 }
 
 /** Respublika "Suv" sahifasi: KPI, xarita (tuman doiralari), eng zor 5 tuman, tavsiyalar, viloyat filtri. */
-export default function RepublicWater() {
+export default function GovWater() {
   const { t } = useTranslation()
-  const [region, setRegion] = useState('')
+  const { url, qs } = useGov()
+  const region = qs
   const [period, setPeriod] = usePeriod()
   const [mode, setMode] = useMode()
-  const { data, error, reload } = usePoll(`/api/republic/water?period=${period}&mode=${mode}${region ? `&region_id=${region}` : ''}`, 30000)
+  const { data, error, reload } = usePoll(url('/api/gov/water', `period=${period}&mode=${mode}`), 30000)
   const hist = period === 'july'
   const el = useRef(null)
   const map = useRef(null)
@@ -63,8 +65,8 @@ export default function RepublicWater() {
     }
   }, [data, t, region])
 
-  const send = (r) => api.post('/api/republic/water/recommendations', { from_id: r.from_id, to_id: r.to_id }).then(reload).catch(() => {})
-  const done = (r) => api.patch(`/api/republic/water/recommendations/${r.id}`, { status: 'done' }).then(reload).catch(() => {})
+  const send = (r) => api.post('/api/gov/water/recommendations', { from_id: r.from_id, to_id: r.to_id }).then(reload).catch(() => {})
+  const done = (r) => api.patch(`/api/gov/water/recommendations/${r.id}`, { status: 'done' }).then(reload).catch(() => {})
   const kpi = data?.kpi
 
   return (
@@ -74,10 +76,6 @@ export default function RepublicWater() {
         <div className="flex flex-wrap items-center gap-3">
         <PeriodSwitch value={period} onChange={setPeriod} />
         <ModeSwitch value={mode} onChange={setMode} />
-        <select className="input !w-auto" value={region} onChange={(e) => setRegion(e.target.value)} aria-label={t('water.region')}>
-          <option value="">{t('water.allRegions')}</option>
-          {data?.regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-        </select>
         </div>
       </div>
       <HistoryBanner period={period} />

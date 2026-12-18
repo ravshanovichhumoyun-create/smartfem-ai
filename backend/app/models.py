@@ -202,11 +202,12 @@ class CropPlan(Base):
 
 
 class StaffUser(Base):
-    """Davlat xodimi: DISTRICT (faqat o'z tumani) yoki REPUBLIC (butun respublika)."""
+    """Davlat xodimi: DISTRICT (o'z tumani), REGION (o'z viloyati) yoki REPUBLIC (butun respublika)."""
     __tablename__ = "staff_users"
     __table_args__ = (
-        CheckConstraint("role IN ('DISTRICT','REPUBLIC')", name="ck_staff_role"),
-        CheckConstraint("role = 'REPUBLIC' OR district_id IS NOT NULL", name="ck_staff_district"),
+        CheckConstraint("role IN ('DISTRICT','REGION','REPUBLIC')", name="ck_staff_role"),
+        CheckConstraint("role != 'DISTRICT' OR district_id IS NOT NULL", name="ck_staff_district"),
+        CheckConstraint("role != 'REGION' OR region_id IS NOT NULL", name="ck_staff_region"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -215,8 +216,10 @@ class StaffUser(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(10))
     district_id: Mapped[int | None] = mapped_column(ForeignKey("districts.id"))
+    region_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id"))  # viloyat xodimi uchun
 
     district: Mapped[District | None] = relationship()
+    region: Mapped[Region | None] = relationship()
 
 
 class LoginCode(Base):
@@ -460,3 +463,56 @@ class Order(Base):
     updated_at: Mapped[datetime | None]
 
     shop: Mapped[Shop] = relationship()
+
+
+class Directive(Base):
+    """E'lon (ma'lumot uchun) yoki buyruq (bajarish talab qilinadi, muddat bilan).
+    Zanjir: respublika -> viloyat -> tuman -> fermer. Quyiga uzatilganda yangi Directive yaratiladi va
+    parent_recipient_id yuqoridagi qabul qiluvchi qatoriga ishora qiladi (FK emas: aylana bog'lanish bo'lmasin)."""
+    __tablename__ = "directives"
+    __table_args__ = (
+        CheckConstraint("kind IN ('announcement','order')", name="ck_directive_kind"),
+        CheckConstraint("priority IN ('normal','important','urgent')", name="ck_directive_priority"),
+        CheckConstraint("sender_level IN ('REPUBLIC','REGION','DISTRICT')", name="ck_directive_level"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(15))
+    priority: Mapped[str] = mapped_column(String(10), default="normal")
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text, default="")
+    comment: Mapped[str | None] = mapped_column(Text)  # uzatuvchi izohi
+    due_date: Mapped[date | None]
+    attachment_name: Mapped[str | None] = mapped_column(String(200))
+    attachment_path: Mapped[str | None] = mapped_column(String(300))
+    sender_staff_id: Mapped[int] = mapped_column(ForeignKey("staff_users.id"))
+    sender_level: Mapped[str] = mapped_column(String(10))
+    sender_region_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id"), index=True)
+    sender_district_id: Mapped[int | None] = mapped_column(ForeignKey("districts.id"), index=True)
+    parent_recipient_id: Mapped[int | None] = mapped_column(index=True)
+    created_at: Mapped[datetime] = mapped_column(default=now_tashkent, index=True)
+
+    sender: Mapped[StaffUser] = relationship()
+    recipients: Mapped[list["DirectiveRecipient"]] = relationship(back_populates="directive", order_by="DirectiveRecipient.id")
+
+
+class DirectiveRecipient(Base):
+    """Qabul qiluvchi (viloyat, tuman yoki fermer) va uning holati: new -> read -> in_progress -> done."""
+    __tablename__ = "directive_recipients"
+    __table_args__ = (
+        UniqueConstraint("directive_id", "target_type", "target_id", name="uq_directive_target"),
+        CheckConstraint("target_type IN ('region','district','farmer')", name="ck_recipient_type"),
+        CheckConstraint("status IN ('new','read','in_progress','done')", name="ck_recipient_status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    directive_id: Mapped[int] = mapped_column(ForeignKey("directives.id"), index=True)
+    target_type: Mapped[str] = mapped_column(String(10))
+    target_id: Mapped[int] = mapped_column(index=True)
+    status: Mapped[str] = mapped_column(String(12), default="new")
+    report_note: Mapped[str | None] = mapped_column(Text)  # "Bajarildi" izohi (hisobot)
+    delivery: Mapped[str | None] = mapped_column(String(12))  # fermer: sent / failed / no_telegram
+    read_at: Mapped[datetime | None]
+    updated_at: Mapped[datetime | None]
+
+    directive: Mapped[Directive] = relationship(back_populates="recipients")

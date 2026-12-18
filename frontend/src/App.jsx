@@ -9,7 +9,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Farmer from './pages/Farmer'
 import District from './pages/District'
-import Republic from './pages/Republic'
+import Gov from './pages/Gov'
 import Shop from './pages/Shop'
 
 /** Sahifa almashganda tepaga qaytaradi. */
@@ -34,7 +34,8 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/farmer" element={<RequireRole role="FARMER"><Farmer /></RequireRole>} />
         <Route path="/district" element={<RequireRole role="DISTRICT"><District /></RequireRole>} />
-        <Route path="/republic" element={<RequireRole role="REPUBLIC"><Republic /></RequireRole>} />
+        <Route path="/republic" element={<RequireRole role="REPUBLIC"><Gov /></RequireRole>} />
+        <Route path="/region" element={<RequireRole role="REGION"><Gov /></RequireRole>} />
         <Route path="/shop" element={<RequireRole role="SHOP"><Shop /></RequireRole>} />
         <Route path="*" element={<Landing />} />
       </Routes>

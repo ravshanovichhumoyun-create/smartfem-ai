@@ -36,8 +36,10 @@ def farmer_token(farmer: Farmer, ttl: timedelta, via_bot: bool = False) -> Token
 def staff_token(staff: StaffUser, ttl: timedelta) -> TokenOut:
     """Davlat xodimi uchun token."""
     token, expires_in = create_token(
-        {"user_id": staff.id, "role": staff.role, "district_id": staff.district_id}, ttl)
-    return TokenOut(access_token=token, expires_in=expires_in, role=staff.role, district_id=staff.district_id)
+        {"user_id": staff.id, "role": staff.role, "district_id": staff.district_id,
+                                     "region_id": staff.region_id}, ttl)
+    return TokenOut(access_token=token, expires_in=expires_in, role=staff.role, district_id=staff.district_id,
+                    region_id=staff.region_id)
 
 
 def shop_token(shop: Shop, ttl: timedelta) -> TokenOut:

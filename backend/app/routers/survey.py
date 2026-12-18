@@ -5,7 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.deps import CurrentUser, own_farmer, require_district, require_republic
+from app.deps import CurrentUser, gov_scope, own_farmer, require_district
+from app.services.scope import Scope
 from app.models import Farmer, SurveyAnswer
 from app.services import survey_calc as calc
 
@@ -54,11 +55,11 @@ def answer_survey(body: AnswerIn, farmer: Farmer = Depends(own_farmer), db: Sess
 @router.get("/api/district/survey")
 def district_survey(user: CurrentUser = Depends(require_district), db: Session = Depends(get_db)):
     """Tuman natijalari (tumani token'dan olinadi)."""
-    return calc.results(db, survey_or_404(db), user.staff.district_id)
+    return calc.results(db, survey_or_404(db), [user.staff.district_id])
 
 
-@router.get("/api/republic/survey")
-def republic_survey(_user: CurrentUser = Depends(require_republic), db: Session = Depends(get_db)):
-    """Respublika natijalari va tumanlar kesimi."""
+@router.get("/api/gov/survey")
+def gov_survey(scope: Scope = Depends(gov_scope), db: Session = Depends(get_db)):
+    """Viloyat/respublika natijalari (filtr bo'yicha) va tumanlar kesimi."""
     survey = survey_or_404(db)
-    return {**calc.results(db, survey), "districts": calc.district_rows(db, survey)}
+    return {**calc.results(db, survey, scope.district_ids), "districts": calc.district_rows(db, survey, scope.district_ids)}

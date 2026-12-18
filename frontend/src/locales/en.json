@@ -57,7 +57,20 @@
     "sProducts": "Products",
     "sOrders": "Orders",
     "sDemand": "Demand",
-    "rOverview": "Overview"
+    "rOverview": "Overview",
+    "gOverview": "Overview",
+    "gAlerts": "Alerts",
+    "gDiagnoses": "Diagnoses",
+    "gCrops": "Crops & yield",
+    "gWater": "Water",
+    "gSurvey": "Survey",
+    "gSubsidy": "Subsidies",
+    "gReports": "Reports",
+    "gFarmers": "Farmers",
+    "gShops": "Shops",
+    "gDirectives": "Orders & notices",
+    "dDirectives": "Orders & notices",
+    "fDirectives": "Orders"
   },
   "panel": {
     "logout": "Log out",
@@ -137,7 +150,16 @@
     "region": "Region",
     "district": "District",
     "type": "Type",
-    "tabShop": "Shop"
+    "tabShop": "Shop",
+    "demoAccounts": "Demo accounts",
+    "staffHint": "District, region and republic staff — the role is detected automatically",
+    "demo": {
+      "republic": "Republic (ministry)",
+      "region1": "Region: Tashkent",
+      "region2": "Region: Andijan",
+      "district1": "District: Qibray",
+      "district2": "District: Zangiota"
+    }
   },
   "today": {
     "irrigation": "Irrigation",
@@ -950,6 +972,11 @@
         "Send a message",
         "Pick the audience",
         "See delivery"
+      ],
+      "directives": [
+        "Open the order",
+        "Mark it in progress",
+        "Send to farmers"
       ]
     },
     "republic": {
@@ -968,6 +995,23 @@
         "Compare regions",
         "Draw conclusions"
       ]
+    },
+    "gov": {
+      "overview": [
+        "Check the numbers",
+        "Click a region",
+        "Inspect districts"
+      ],
+      "alerts": [
+        "Open a red alert",
+        "Find the area",
+        "Send an order"
+      ],
+      "directives": [
+        "Write an order",
+        "Pick recipients",
+        "Track progress"
+      ]
     }
   },
   "rOverview": {
@@ -985,5 +1029,176 @@
     "legendAlert": "Has alert",
     "legendRed": "Red status",
     "legendOk": "Calm"
+  },
+  "gov": {
+    "noData": "No data.",
+    "unit": "Area",
+    "byUnit": "By area",
+    "region": "Region",
+    "district": "District",
+    "allRegions": "All regions",
+    "allDistricts": "All districts",
+    "reset": "Clear filter",
+    "overview": {
+      "title": "Overview",
+      "ranking": "Area ranking",
+      "rankNote": "Share of active farmers (7 days)"
+    },
+    "alerts": {
+      "title": "Disease alerts",
+      "open": "Open",
+      "high": "High level",
+      "diseases": "Diseases",
+      "list": "Alerts",
+      "none": "No alerts.",
+      "farmers": "{{n}} farmers",
+      "st": {
+        "open": "New",
+        "seen": "Seen",
+        "action": "Action taken",
+        "closed": "Closed"
+      }
+    },
+    "diag": {
+      "title": "Diagnoses & diseases",
+      "total": "Diagnoses (14 days)",
+      "kinds": "Disease types",
+      "high": "Severe cases",
+      "pending": "Awaiting agronomist",
+      "byDisease": "By disease",
+      "trend": "Daily trend",
+      "byCrop": "By crop",
+      "cases": "Cases",
+      "none": "No diagnoses."
+    },
+    "crops": {
+      "title": "Crops & yield",
+      "area": "Area",
+      "planned": "Planned (ha)",
+      "yield": "Expected yield",
+      "surplus": "Surplus crops",
+      "shortage": "Short crops",
+      "balance": "Crop balance (national)",
+      "crop": "Crop",
+      "surplusTag": "Surplus",
+      "shortageTag": "Shortage"
+    },
+    "sub": {
+      "title": "Subsidy statistics",
+      "total": "Applications",
+      "pending": "Pending",
+      "approved": "Approved",
+      "approval": "Approval rate",
+      "programs": "By program",
+      "none": "No applications yet.",
+      "avgDays": "Decision in {{n}} days on average",
+      "st": {
+        "submitted": "Submitted",
+        "review": "In review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "rep": {
+      "title": "Reports",
+      "period": "Period",
+      "allPeriods": "All periods",
+      "csv": "Agroportal CSV",
+      "total": "Total",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "returned": "Returned"
+    },
+    "far": {
+      "title": "Farmer statistics",
+      "total": "Farmers",
+      "active": "Active ({{n}} d)",
+      "inactive": "Inactive ({{n}}+ d)",
+      "linked": "Telegram linked",
+      "activeShort": "Active",
+      "inactiveShort": "Inactive",
+      "linkedShort": "Telegram",
+      "red": "Red"
+    },
+    "shops": {
+      "title": "Shops & demand",
+      "shops": "Shops",
+      "products": "Products",
+      "orders": "Orders (30 days)",
+      "uncovered": "Demand without stock",
+      "demand": "Demand by disease",
+      "noDemand": "No demand (at least 2 cases needed).",
+      "cases": "{{n}} cases",
+      "inStock": "{{n}} products in stock",
+      "noStock": "No stock"
+    }
+  },
+  "dir": {
+    "title": "Orders & notices",
+    "bell": "New messages: {{n}}",
+    "inbox": "Incoming",
+    "outbox": "Outgoing",
+    "new": "New",
+    "newTitle": "New order or notice",
+    "forwardTitle": "Pass down",
+    "type": "Type",
+    "importance": "Priority",
+    "kind": {
+      "order": "Order",
+      "announcement": "Notice"
+    },
+    "priority": {
+      "normal": "Normal",
+      "important": "Important",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "new": "New",
+      "read": "Read",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "overdue": "overdue",
+    "overdueN": "{{n}} overdue",
+    "due": "Due",
+    "attachment": "Attachment",
+    "forwardedTo": "Passed to: {{to}}",
+    "target": {
+      "region": "Region",
+      "district": "District",
+      "farmer": "Farmer"
+    },
+    "report": "Report",
+    "reportPlaceholder": "What was done? Write a short report",
+    "act": {
+      "start": "Start",
+      "done": "Done",
+      "read": "Mark read",
+      "sendReport": "Send report",
+      "toDistricts": "Pass to districts",
+      "toFarmers": "Send to farmers"
+    },
+    "progress": "{{done}} / {{total}} done",
+    "noTg": "No Telegram",
+    "failed": "Failed",
+    "titleLabel": "Title",
+    "bodyLabel": "Text",
+    "commentLabel": "Comment",
+    "commentPlaceholder": "Note for the next level",
+    "dueLabel": "Due date",
+    "fileLabel": "Attachment (optional)",
+    "toWhom": {
+      "region": "Which regions",
+      "district": "Which districts",
+      "farmer": "Farmers"
+    },
+    "selectAll": "Select all",
+    "clearAll": "Clear",
+    "send": "Send ({{n}})",
+    "emptyIn": "No incoming messages.",
+    "emptyOut": "You have not sent anything yet.",
+    "farmerTitle": "Orders & notices",
+    "farmerEmpty": "No messages yet.",
+    "audCount": "{{total}} farmers, {{linked}} on Telegram"
   }
 }

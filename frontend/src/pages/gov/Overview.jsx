@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import { Activity, BellRing, ChevronDown, ChevronRight, Leaf, Map as MapIcon, Ruler, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePoll } from '../../hooks'
+import { useGov } from '../../gov/GovScope'
 import { dateTime } from '../../format'
 import CountUp from '../../components/CountUp'
 import { Badge, Empty, ErrorNote, Skeleton } from '../../components/ui'
@@ -14,14 +15,15 @@ const tone = (r) => (r.alerts > 0 ? '#D64545' : r.red > 0 ? '#E8A317' : '#22A06B
 const LEVEL = { high: 'bad', medium: 'warn', low: 'ok' }
 
 /** Respublika bosh sahifasi: KPI, viloyatlar xaritasi va jadvali (bosilsa tumanlari), so'nggi ogohlantirishlar. Moliyasiz. */
-export default function RepublicOverview() {
+export default function GovOverview() {
   const { t } = useTranslation()
-  const { data, error } = usePoll('/api/republic/overview', 10000)
+  const { url, qs } = useGov()
+  const { data, error } = usePoll(url('/api/gov/overview'), 10000)
   const [open, setOpen] = useState(null)
   const el = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
-  const fitted = useRef(false)
+  const fitted = useRef('')
 
   useEffect(() => {
     map.current = L.map(el.current, { scrollWheelZoom: false }).setView([41.2, 64.5], 5)
@@ -33,21 +35,24 @@ export default function RepublicOverview() {
   useEffect(() => {
     if (!data || !map.current) return
     layer.current.clearLayers()
+    // Bitta viloyat tanlangan bo'lsa xaritada tumanlar, aks holda viloyatlar chiziladi
     const pts = data.regions.filter((r) => r.lat != null)
-    pts.forEach((r) => {
+    const marks = pts.length === 1 ? pts[0].districts : pts
+    marks.forEach((r) => {
       const box = document.createElement('div')
       const title = document.createElement('strong'); title.textContent = r.name; box.appendChild(title)
       ;[['kpiFarmers', r.farmers], ['kpiAlerts', r.alerts], ['kpiDiagnoses', r.diagnoses]].forEach(([k, v]) => {
         const row = document.createElement('div'); row.textContent = `${t(`rOverview.${k}`)}: ${v}`; box.appendChild(row)
       })
       L.circleMarker([r.lat, r.lon], { radius: Math.min(30, 9 + Math.sqrt(r.farmers) * 2), color: '#fff', weight: 2, fillColor: tone(r), fillOpacity: 0.8 })
-        .bindPopup(box).on('click', () => setOpen(r.id)).addTo(layer.current)
+        .bindPopup(box).on('click', () => pts.length > 1 && setOpen(r.id)).addTo(layer.current)
     })
-    if (!fitted.current && pts.length) {
-      fitted.current = true
-      map.current.fitBounds(L.latLngBounds(pts.map((r) => [r.lat, r.lon])), { padding: [24, 24], animate: false })
+    const all = data.regions.flatMap((r) => (pts.length === 1 ? r.districts : [r])).filter((p) => p.lat != null)
+    if (fitted.current !== qs && all.length) {
+      fitted.current = qs
+      map.current.fitBounds(L.latLngBounds(all.map((r) => [r.lat, r.lon])), { padding: [24, 24], animate: false, maxZoom: 9 })
     }
-  }, [data, t])
+  }, [data, t, qs])
 
   const kpi = data?.kpi
   const cards = [['kpiFarmers', kpi?.farmers, Users, ''], ['kpiArea', kpi?.area_ha, Ruler, ` ${t('rOverview.ha')}`], ['kpiActive', kpi?.active, Activity, ''],
@@ -55,7 +60,7 @@ export default function RepublicOverview() {
 
   return (
     <div className="space-y-6">
-      <h1 className="flex items-center gap-2 text-2xl"><MapIcon className="text-brand" />{t('rOverview.title')}</h1>
+      <h1 className="flex items-center gap-2 text-2xl"><MapIcon className="text-brand" />{t('gov.overview.title')}</h1>
       <ErrorNote text={error} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {cards.map(([k, v, Icon, unit]) => (
@@ -92,6 +97,23 @@ export default function RepublicOverview() {
             </ul>
           )}
         </div>
+      </div>
+
+      <div className="card min-w-0">
+        <h2 className="text-lg">{t('gov.overview.ranking')}</h2>
+        {!data ? <Skeleton className="mt-4 h-40" /> : data.ranking.length === 0 ? <Empty icon={Users} text={t('gov.noData')} /> : (
+          <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-x-8 divide-y divide-ink/5 text-sm md:grid-cols-2 md:divide-y-0">
+            {data.ranking.slice(0, 10).map((r, i) => (
+              <li key={`${r.kind}${r.id}`} className="flex items-center gap-3 border-ink/5 py-2 md:border-b">
+                <b className="w-5 text-right text-muted">{i + 1}</b>
+                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.name}</span>{r.region && <span className="block truncate text-xs text-muted">{r.region}</span>}</span>
+                <span className="h-2 w-14 shrink-0 overflow-hidden rounded-full bg-ink/10 sm:w-20"><i className="block h-full rounded-full bg-primary" style={{ width: `${r.active_pct}%` }} /></span>
+                <b className="w-10 shrink-0 text-right">{r.active_pct}%</b>
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className="mt-3 text-xs text-muted">{t('gov.overview.rankNote')}</p>
       </div>
 
       <div className="card min-w-0 !p-0">

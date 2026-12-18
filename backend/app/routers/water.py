@@ -10,7 +10,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db, now_tashkent
-from app.deps import CurrentUser, own_farmer, require_district, require_republic
+from app.deps import CurrentUser, gov_scope, own_farmer, require_district, require_gov
+from app.security import REGION
+from app.services.scope import Scope
 from app.models import District, Farmer, WaterRecommendation, WaterSaving
 from app.services import irrigation, water
 
@@ -23,7 +25,7 @@ DONE_VISIBLE = timedelta(days=3)  # bajarilgan tavsiya ro'yxatda shuncha vaqt ko
 
 farmer_router = APIRouter(prefix="/api/farmers/{farmer_id}/irrigation", tags=["suv: fermer"])
 district_router = APIRouter(prefix="/api/district/water", tags=["suv: tuman"])
-republic_router = APIRouter(prefix="/api/republic/water", tags=["suv: respublika"])
+republic_router = APIRouter(prefix="/api/gov/water", tags=["suv: viloyat va respublika"])
 router = APIRouter()
 for _r in (farmer_router, district_router, republic_router):
     router.include_router(_r)
@@ -186,12 +188,12 @@ def district_water(period: Period = "live", mode: Mode = "canal", user: CurrentU
 # ---------------- Respublika ----------------
 
 @republic_router.get("")
-def republic_water(region_id: int | None = Query(None), period: Period = "live", mode: Mode = "canal", user: CurrentUser = Depends(require_republic),
+def republic_water(period: Period = "live", mode: Mode = "canal", scope: Scope = Depends(gov_scope),
                    db: Session = Depends(get_db)):
-    """Respublika: hamma tumanlar (xarita doirasi uchun), KPI, eng zor 5 tuman, tavsiyalar. region_id — viloyat filtri."""
+    """Viloyat/respublika: tanlangan hududdagi tumanlar (xarita doirasi uchun), KPI, eng zor 5 tuman, tavsiyalar."""
     all_rows = water.build_all(db, None, period)
     recs_all = _with_status(db, water.recommend(all_rows, mode), None, period, mode)
-    rows = [r for r in all_rows if region_id is None or r["region_id"] == region_id]
+    rows = [r for r in all_rows if r["id"] in set(scope.district_ids)]
     ids = {r["id"] for r in rows}
     recs = [r for r in recs_all if r["from_id"] in ids or r["to_id"] in ids]
     coords = {d.id: (d.lat, d.lon) for d in db.scalars(select(District))}
@@ -227,7 +229,7 @@ class StatusIn(BaseModel):
 
 
 @republic_router.post("/recommendations")
-def send_recommendation(body: SendIn, user: CurrentUser = Depends(require_republic), db: Session = Depends(get_db)):
+def send_recommendation(body: SendIn, user: CurrentUser = Depends(require_gov), db: Session = Depends(get_db)):
     """"Suv xo'jaligi havza boshqarmasiga yuborish": tavsiyani saqlaydi (status: yuborildi).
     Tavsiya hozir ham amalda ekani qayta hisoblanib tekshiriladi: bitta kanal tizimi, yashil → qizil."""
     current = water.recommend(water.build_all(db))
@@ -235,6 +237,8 @@ def send_recommendation(body: SendIn, user: CurrentUser = Depends(require_republ
     if match is None:
         raise HTTPException(400, "Bunday tavsiya mavjud emas: faqat bitta kanal tizimidagi yashil → qizil tumanlar.")
     donor = db.get(District, body.from_id)
+    if user.role == REGION and (donor.region_id != user.region_id or db.get(District, body.to_id).region_id != user.region_id):
+        raise HTTPException(403, "Siz faqat o'z viloyatingiz tumanlari uchun tavsiya yubora olasiz.")
     exists = db.scalar(select(WaterRecommendation).where(
         WaterRecommendation.from_district_id == body.from_id, WaterRecommendation.to_district_id == body.to_id,
         WaterRecommendation.status == "sent"))
@@ -249,10 +253,10 @@ def send_recommendation(body: SendIn, user: CurrentUser = Depends(require_republ
 
 
 @republic_router.patch("/recommendations/{rec_id}")
-def set_status(rec_id: int, body: StatusIn, user: CurrentUser = Depends(require_republic), db: Session = Depends(get_db)):
+def set_status(rec_id: int, body: StatusIn, user: CurrentUser = Depends(require_gov), db: Session = Depends(get_db)):
     """Tavsiya holatini o'zgartiradi (yuborildi / bajarildi)."""
     rec = db.get(WaterRecommendation, rec_id)
-    if rec is None:
+    if rec is None or (user.role == REGION and db.get(District, rec.from_district_id).region_id != user.region_id):
         raise HTTPException(404, "Tavsiya topilmadi.")
     rec.status, rec.updated_at = body.status, now_tashkent()
     db.commit()

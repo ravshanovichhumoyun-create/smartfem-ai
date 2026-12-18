@@ -107,6 +107,11 @@ class Api:
         """7 kunlik sug'orish jadvali va tejalgan suv."""
         return await self._farmer(telegram_id, "GET", "/api/farmers/{fid}/irrigation")
 
+    async def directive_status(self, telegram_id: int, recipient_id: int, status: str) -> dict:
+        """Tuman yuborgan buyruq/e'lon holatini o'zgartiradi (bot tugmasi)."""
+        return await self._farmer(telegram_id, "POST", f"/api/farmers/{{fid}}/directives/{recipient_id}/status",
+                                  json={"status": status})
+
     async def irrigation_followed(self, telegram_id: int) -> dict:
         """Fermer bugungi sug'orish tavsiyasiga amal qilganini tasdiqlaydi."""
         return await self._farmer(telegram_id, "POST", "/api/farmers/{fid}/irrigation/followed", json={})

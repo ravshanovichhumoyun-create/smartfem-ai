@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Camera, ClipboardList, Droplets, FileText, Gift, Home, Landmark, Pill, UserRound, Users, Wallet } from 'lucide-react'
+import { Camera, ClipboardList, Droplets, FileText, Gift, Home, Landmark, Megaphone, Pill, UserRound, Users, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PanelLayout from '../components/PanelLayout'
 import TabView from '../components/TabView'
@@ -15,6 +15,7 @@ import Shop from './farmer/Shop'
 import Reports from './farmer/Reports'
 import Workers from './farmer/Workers'
 import Profile from './farmer/Profile'
+import FarmerDirectives from './farmer/Directives'
 import Assistant from '../components/assistant/Assistant'
 
 // Menyu guruhlari: Asosiy, Moliya, Bozor, Hisobot
@@ -29,6 +30,7 @@ const ITEMS = [
   { id: 'shop', key: 'shop', icon: Pill, group: 'market' },
   { id: 'deals', key: 'deals', icon: Gift, group: 'market' },
   { id: 'report', key: 'report', icon: FileText, group: 'report' },
+  { id: 'orders', key: 'fDirectives', icon: Megaphone, group: 'report' },
 ]
 const MOBILE = ['today', 'doctor', 'water', 'money'] // telefonda pastki 4 ta; qolgani "Yana" da
 
@@ -40,7 +42,7 @@ export default function Farmer() {
   const id = auth.farmer_id
   const views = {
     today: <Today id={id} onOpen={setTab} />, water: <Irrigation id={id} />, works: <Works id={id} />, money: <Expenses id={id} />, staff: <Workers id={id} />,
-    doctor: <Diagnoses id={id} />, shop: <Shop id={id} />, deals: <Partners id={id} />, subsidy: <Subsidies id={id} />, report: <Reports id={id} />, profile: <Profile />,
+    doctor: <Diagnoses id={id} />, shop: <Shop id={id} />, deals: <Partners id={id} />, subsidy: <Subsidies id={id} />, report: <Reports id={id} />, orders: <FarmerDirectives id={id} />, profile: <Profile />,
   }
   return (
     <PanelLayout items={ITEMS.map((i) => ({ ...i, label: t(`nav.${i.key}`), group: t(`group.${i.group}`) }))} ns="farmer" mobilePrimary={MOBILE}

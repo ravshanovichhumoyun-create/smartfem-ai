@@ -85,14 +85,16 @@ venv/bin/python main.py        # backend ishlab turishi kerak (uvicorn, 8000-por
 
 Sayt: http://localhost:5173/login. Hammasida parol bir xil: `Demo2026!`
 
-**Davlat xodimlari** (kirish sahifasida "Davlat xodimi" tabi)
+**Davlat xodimlari** (kirish sahifasida "Davlat xodimi" tabi; lavozim avtomatik aniqlanadi, "Demo akkauntlar" bloki emailni to'ldiradi)
 
-| Email | Rol |
-|---|---|
-| qibray@agro.demo | Tuman (Qibray) |
-| zangiota@agro.demo | Tuman (Zangiota) |
-| respublika@agro.demo | Respublika |
-| republic@agro.demo | Respublika (suv moduli) |
+| Email | Rol | Panel |
+|---|---|---|
+| republic@agro.demo | Respublika: Qishloq xo'jaligi vazirligi xodimi (demo) | `/republic` |
+| respublika@agro.demo | Respublika (xuddi shu rol, eski nom) | `/republic` |
+| toshkent.viloyat@agro.demo | Viloyat: Toshkent viloyati | `/region` |
+| andijon.viloyat@agro.demo | Viloyat: Andijon viloyati | `/region` |
+| qibray@agro.demo | Tuman: Qibray | `/district` |
+| zangiota@agro.demo | Tuman: Zangiota | `/district` |
 
 **Do'konlar** ("Do'kon" tabi, panel: `/shop`)
 
@@ -154,3 +156,13 @@ Eski bazaga yangi ustunlar server yonganda avtomatik qo'shiladi. To'liq demo ma'
 - Fermer: 7 kunlik sug'orish jadvali; "Tavsiyaga amal qildim" bosilsa tejalgan suv `water_savings` ga yoziladi (subsidiya uchun). Botda ham: 💧 Sug'orish.
 - Kirish: `republic@agro.demo` / `Demo2026!` (Respublika), `qibray@agro.demo` (Tuman).
 - Sinov: `cd backend && venv/bin/python -m pytest tests -q` (vaqtinchalik bazada; agro.db ga tegmaydi).
+
+
+## Davlat panellari: Respublika, Viloyat, Tuman
+
+- **Filtr**: Respublika tepasida "Viloyat" va "Tuman", Viloyat panelida faqat "Tuman". URL da saqlanadi (`?region=&district=&tab=`), filtr backend'da qo'llanadi (`/api/gov/*?region_id=&district_id=`). Viloyat xodimi boshqa viloyatni so'rasa — 403.
+- **Bo'limlar** (Respublika va Viloyat): Umumiy, Ogohlantirish, Diagnozlar, Ekin va hosil, Suv, So'rovnoma, Subsidiya, Hisobotlar (Agroportal CSV), Fermerlar, Do'konlar (faqat umumiy raqamlar), Buyruq va e'lonlar.
+- **Buyruq va e'lonlar zanjiri**: Respublika → Viloyat → Tuman → Fermer (bot). Holat: Yangi → O'qildi → Bajarilmoqda → Bajarildi (hisobot izohi bilan). Quyi bosqich bajarilsa yuqoridagi qator o'zi yangilanadi. Sarlavhada qo'ng'iroqcha. Fermerda botdagi tugmalar yoki saytdagi "Buyruqlar" bo'limi. `TELEGRAM_TEST_MODE=1` bo'lsa Telegram xabarlari yuborilmay logga yoziladi.
+- **Data Firewall**: bu panellar moliya, xarajat, `raw_text`, xodim, maosh, narx va fermer ismini qaytarmaydi.
+- **Eski baza**: `staff_users` jadvali o'zgargani uchun bir marta `cd backend && venv/bin/python -m app.demo_reset` kerak.
+- **Sinov**: `cd backend && venv/bin/python -m pytest tests -q` (zanjir, filtr, 403 va firewall: `tests/test_gov_chain.py`).

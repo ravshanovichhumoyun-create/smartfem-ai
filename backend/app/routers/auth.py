@@ -155,7 +155,7 @@ def me(user: CurrentUser = Depends(current_user)):
                      region_id=shop.district.region_id, region_name=shop.district.region.name)
     staff = user.staff
     district = staff.district
+    region = district.region if district else staff.region
     return MeOut(role=user.role, user_id=staff.id, full_name=staff.full_name, email=staff.email,
                  district_id=staff.district_id, district_name=district.name if district else None,
-                 region_id=district.region_id if district else None,
-                 region_name=district.region.name if district else None)
+                 region_id=region.id if region else None, region_name=region.name if region else None)

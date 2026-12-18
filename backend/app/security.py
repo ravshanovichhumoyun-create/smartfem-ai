@@ -16,7 +16,7 @@ TOKEN_TTL = timedelta(days=1)
 REMEMBER_TTL = timedelta(days=30)  # "Meni eslab qol" belgilansa
 BOT_TOKEN_TTL = timedelta(hours=12)
 
-FARMER, DISTRICT, REPUBLIC, SHOP = "FARMER", "DISTRICT", "REPUBLIC", "SHOP"
+FARMER, DISTRICT, REGION, REPUBLIC, SHOP = "FARMER", "DISTRICT", "REGION", "REPUBLIC", "SHOP"
 
 _passwords = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

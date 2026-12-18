@@ -12,6 +12,7 @@ from app.db import Base, SessionLocal, engine, now_tashkent
 from app.models import (Activity, Alert, CropPlan, Diagnosis, District, Farmer, Field, Finance, Partner, Region, Report,
                         StaffUser)
 from app.security import hash_password
+from app.seed_directives import add_demo_directives
 from app.seed_shops import add_demo_shops
 from app.seed_survey_subsidy import add_survey_demo
 from app.seed_workers import add_demo_workers
@@ -186,10 +187,12 @@ def add_crop_plans(db: Session, farmers: list[Farmer]) -> None:
 def add_staff(db: Session, districts: list[District]) -> None:
     """Demo davlat xodimlari (parol bcrypt bilan xeshlanadi)."""
     by_name = {d.name: d for d in districts}
+    regions = {r.name: r.id for r in db.query(Region)}
     password_hash = hash_password(data.DEMO_PASSWORD)
-    for email, full_name, role, district in data.STAFF_USERS:
-        district_id = by_name[f"{district} tumani"].id if district else None
-        db.add(StaffUser(email=email, full_name=full_name, role=role, district_id=district_id,
+    for email, full_name, role, place in data.STAFF_USERS:
+        district_id = by_name[f"{place} tumani"].id if role == "DISTRICT" else None
+        region_id = regions[place] if role == "REGION" else None
+        db.add(StaffUser(email=email, full_name=full_name, role=role, district_id=district_id, region_id=region_id,
                          password_hash=password_hash))
 
 
@@ -239,6 +242,8 @@ def seed() -> None:
         add_qibray_extras(db, qibray)
         add_crop_plans(db, farmers)
         add_staff(db, districts)
+        db.flush()
+        add_demo_directives(db)
         add_partners(db, districts)
         db.flush()
         add_demo_shops(db)

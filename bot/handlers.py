@@ -127,6 +127,22 @@ async def water_button(message: Message, state: FSMContext):
     await message.answer(t.irrigation_text(plan), reply_markup=t.followed_keyboard() if plan.get("days") else None)
 
 
+DIRECTIVE_REPLY = {"read": "👀 O'qildi deb belgilandi", "in_progress": "▶️ Bajarilmoqda deb belgilandi",
+                   "done": "✅ Bajarildi deb belgilandi. Rahmat!"}
+
+
+@router.callback_query(F.data.startswith("dr:"))
+async def directive_button(query: CallbackQuery):
+    """Tuman buyrug'i/e'lonidagi tugmalar: dr:<id>:<holat>. Holat backend orqali yangilanadi (yuqori bosqichlar ham)."""
+    _, recipient_id, status = query.data.split(":")
+    try:
+        await api.directive_status(query.from_user.id, int(recipient_id), status)
+    except ApiError as error:
+        await query.answer(error.message, show_alert=True)
+        return
+    await query.answer(DIRECTIVE_REPLY.get(status, "Saqlandi"), show_alert=True)
+
+
 @router.callback_query(F.data == "water_done")
 async def water_done(query: CallbackQuery):
     """✅ Tavsiyaga amal qildim: bugungi tejalgan suv saqlanadi (subsidiya uchun hisob)."""

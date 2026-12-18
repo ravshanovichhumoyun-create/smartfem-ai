@@ -112,13 +112,15 @@ DISTRICT_COORDS = {
     "Bektemir": (41.21, 69.33), "Sergeli": (41.22, 69.22), "Yangihayot": (41.20, 69.20),
 }
 
-# Demo davlat xodimlari: (email, ism, rol, tuman nomi). Parol hammasida DEMO_PASSWORD (README'da yozilgan)
+# Demo davlat xodimlari: (email, ism, rol, tuman yoki viloyat nomi: DISTRICT uchun tuman, REGION uchun viloyat). Parol hammasida DEMO_PASSWORD (README'da yozilgan)
 DEMO_PASSWORD = "Demo2026!"
 STAFF_USERS = [
     ("qibray@agro.demo", "Qibray tumani xodimi (demo)", "DISTRICT", "Qibray"),
     ("zangiota@agro.demo", "Zangiota tumani xodimi (demo)", "DISTRICT", "Zangiota"),
-    ("respublika@agro.demo", "Respublika xodimi (demo)", "REPUBLIC", None),
-    ("republic@agro.demo", "Respublika suv xodimi (demo)", "REPUBLIC", None),
+    ("respublika@agro.demo", "Qishloq xo'jaligi vazirligi xodimi (demo)", "REPUBLIC", None),
+    ("republic@agro.demo", "Qishloq xo'jaligi vazirligi xodimi (demo)", "REPUBLIC", None),
+    ("toshkent.viloyat@agro.demo", "Toshkent viloyati xodimi (demo)", "REGION", "Toshkent viloyati"),
+    ("andijon.viloyat@agro.demo", "Andijon viloyati xodimi (demo)", "REGION", "Andijon viloyati"),
 ]
 
 # Hamkor do'konlar (hammasi demo): (tuman, nomi, kategoriya, chegirma %, promokod)

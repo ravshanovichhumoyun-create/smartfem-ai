@@ -24,7 +24,7 @@ function SideButton({ item, active, open, onSelect }) {
 
 /** Panel qobig'i: chapda yig'iladigan to'q yashil sidebar (pastida footerItems, masalan Profil), mobilda pastki menyu,
  * yuqorida ism (bosilsa profil) + chiqish. */
-export default function PanelLayout({ items, footerItems = [], active, onSelect, onProfile, wide = false, ns = '', mobilePrimary, children }) {
+export default function PanelLayout({ items, footerItems = [], active, onSelect, onProfile, wide = false, ns = '', mobilePrimary, bell, children }) {
   const { t } = useTranslation()
   const { me, logout } = useAuth()
   const [open, setOpen] = useState(true)
@@ -68,6 +68,7 @@ export default function PanelLayout({ items, footerItems = [], active, onSelect,
           <div className="md:hidden"><Logo size={32} /></div>
           <p className="hidden truncate text-sm font-semibold text-brand md:block">{me?.farm_name || me?.district_name || ''}</p>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {bell}
             {onProfile ? (
               <button onClick={onProfile} title={t('panel.openProfile')} aria-label={t('panel.openProfile')}
                 className="flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold transition hover:bg-primary/10">

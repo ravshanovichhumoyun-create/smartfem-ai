@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Send } from 'lucide-react'
+import { ChevronDown, Send } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import AuthShell from '../components/AuthShell'
@@ -73,7 +73,29 @@ function FarmerForm({ onDone }) {
 }
 
 /** Davlat xodimi: email + parol. */
-function StaffForm({ onDone }) {
+const DEMOS = [
+  ['republic', 'republic@agro.demo'], ['region1', 'toshkent.viloyat@agro.demo'], ['region2', 'andijon.viloyat@agro.demo'],
+  ['district1', 'qibray@agro.demo'], ['district2', 'zangiota@agro.demo'],
+]
+
+/** "Demo akkauntlar": har rol uchun tugma, bosilganda email va parol to'ldiriladi. */
+function DemoAccounts({ onPick }) {
+  const { t } = useTranslation()
+  return (
+    <details className="group rounded-xl border border-primary/15 bg-primary-light/50 p-3 text-sm dark:bg-primary/10">
+      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">{t('auth.demoAccounts')}<ChevronDown size={16} className="transition group-open:rotate-180" /></summary>
+      <div className="mt-3 flex flex-col gap-2">
+        {DEMOS.map(([k, email]) => (
+          <button type="button" key={k} onClick={() => onPick(email)} className="btn-ghost !justify-between !px-3 !py-2 !text-left !text-xs">
+            <span className="font-semibold">{t(`auth.demo.${k}`)}</span><span className="text-muted">{email}</span>
+          </button>
+        ))}
+      </div>
+    </details>
+  )
+}
+
+function StaffForm({ onDone, demo = false }) {
   const { t } = useTranslation()
   const [form, setForm] = useState({ email: '', password: '', remember_me: false })
   const [error, setError] = useState('')
@@ -87,11 +109,13 @@ function StaffForm({ onDone }) {
   }
   return (
     <form onSubmit={submit} className="space-y-4">
+      <p className="text-xs text-muted">{t('auth.staffHint')}</p>
       <div><label className="label" htmlFor="email">{t('auth.email')}</label><input id="email" className="input" type="email" autoFocus value={form.email} onChange={set('email')} /></div>
       <div><label className="label" htmlFor="pw">{t('auth.password')}</label><input id="pw" className="input" type="password" value={form.password} onChange={set('password')} /></div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.remember_me} onChange={set('remember_me')} /> {t('auth.remember')}</label>
       <ErrorNote text={error} />
       <button className="btn-primary w-full" disabled={busy || !form.email || !form.password}>{t('auth.login')}</button>
+      {demo && <DemoAccounts onPick={(email) => setForm({ ...form, email, password: 'Demo2026!' })} />}
     </form>
   )
 }
@@ -125,7 +149,7 @@ export default function Login() {
               </button>
             ))}
           </div>
-          {tab === 'farmer' ? <FarmerForm onDone={done} /> : <StaffForm key={tab} onDone={done} />}
+          {tab === 'farmer' ? <FarmerForm onDone={done} /> : <StaffForm key={tab} onDone={done} demo={tab === 'staff'} />}
           <button className="btn-ghost w-full" onClick={() => setOneId(true)}>{t('auth.oneId')}</button>
         </div>
       {oneId && <Modal title={t('auth.oneId')} onClose={() => setOneId(false)}>{t('auth.oneIdText')}</Modal>}

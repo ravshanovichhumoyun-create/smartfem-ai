@@ -15,11 +15,11 @@ def current_survey(db: Session) -> Survey | None:
     return db.scalar(select(Survey).order_by(Survey.id.desc()))
 
 
-def results(db: Session, survey: Survey, district_id: int | None = None) -> dict:
-    """Natijalar: district_id berilsa shu tuman, aks holda butun respublika."""
+def results(db: Session, survey: Survey, district_ids: list[int] | None = None) -> dict:
+    """Natijalar: district_ids berilsa shu tumanlar, aks holda butun respublika."""
     scope = select(Farmer.id)
-    if district_id is not None:
-        scope = scope.where(Farmer.district_id == district_id)
+    if district_ids is not None:
+        scope = scope.where(Farmer.district_id.in_(district_ids))
     farmers = db.scalar(select(func.count()).select_from(scope.subquery()))
     rows = db.execute(select(SurveyAnswer.crop, func.sum(SurveyAnswer.area_ha), func.count())
                       .where(SurveyAnswer.survey_id == survey.id, SurveyAnswer.farmer_id.in_(scope))
@@ -38,11 +38,12 @@ def results(db: Session, survey: Survey, district_id: int | None = None) -> dict
             "total_ha": round(total_ha, 1), "crops": crops, "risk": risk}
 
 
-def district_rows(db: Session, survey: Survey) -> list[dict]:
-    """Respublika uchun: javob bergan fermeri bor tumanlar va ularning javob foizi."""
-    totals = dict(db.execute(select(Farmer.district_id, func.count()).group_by(Farmer.district_id)).all())
+def district_rows(db: Session, survey: Survey, district_ids: list[int] | None = None) -> list[dict]:
+    """Yig'ma panellar uchun: javob bergan fermeri bor tumanlar (hudud ichida) va ularning javob foizi."""
+    in_scope = [] if district_ids is None else [Farmer.district_id.in_(district_ids)]
+    totals = dict(db.execute(select(Farmer.district_id, func.count()).where(*in_scope).group_by(Farmer.district_id)).all())
     rows = db.execute(select(Farmer.district_id, func.count()).join(SurveyAnswer, SurveyAnswer.farmer_id == Farmer.id)
-                      .where(SurveyAnswer.survey_id == survey.id).group_by(Farmer.district_id)).all()
+                      .where(SurveyAnswer.survey_id == survey.id, *in_scope).group_by(Farmer.district_id)).all()
     names = {d.id: d.name for d in db.scalars(select(District).where(District.id.in_([r[0] for r in rows])))}
     return sorted(({"district": names[d], "answered": n, "farmers": totals[d], "answered_pct": round(n / totals[d] * 100)}
                    for d, n in rows), key=lambda r: -r["answered_pct"])
