@@ -30,10 +30,10 @@ export default function Stats() {
         </span>
       </Reveal>
       <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
-        {ITEMS.map(({ icon: Icon, key, to }, i) => (
+        {ITEMS.filter(({ to }) => to > 0).map(({ icon: Icon, key, to }, i) => (
           <Reveal key={key} delay={i * 0.06} className="card flex flex-col gap-3 !p-5">
             <span className="icon-chip h-10 w-10"><Icon size={20} /></span>
-            <p className="text-3xl font-bold text-brand md:text-4xl"><CountUp to={to ?? 0} group /></p>
+            <p className="text-3xl font-bold text-brand md:text-4xl"><CountUp to={to} group /></p>
             <p className="text-xs text-muted md:text-sm">{t(`landing.stat_${key}`)}</p>
           </Reveal>
         ))}

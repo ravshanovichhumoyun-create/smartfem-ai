@@ -15,6 +15,7 @@ from app.security import hash_password
 from app.seed_directives import add_demo_directives
 from app.seed_shops import add_demo_shops
 from app.seed_survey_subsidy import add_survey_demo
+from app.seed_water import add_demo_water_savings
 from app.seed_workers import add_demo_workers
 from app.services import geo, water as water_service
 from app.services.reports import build_summary
@@ -253,6 +254,9 @@ def seed() -> None:
         add_survey_demo(db)
         db.flush()
         water_service.assign_canal_limits(db)
+        db.flush()
+        water_rows = add_demo_water_savings(db, farmers)
+        print(f"Suv tejash: {water_rows} ta 'amal qildim' kuni")
     print(f"Tayyor: {len(districts)} tuman, {len(farmers)} fermer, "
           f"{len(data.STAFF_USERS)} xodim, {len(data.PARTNERS)} hamkor do'kon")
 

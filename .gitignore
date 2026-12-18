@@ -10,3 +10,4 @@ dist/
 backend/tests/images/
 *.db.bak
 logs/
+backend/water_archive_cache.json
