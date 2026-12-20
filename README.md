@@ -61,7 +61,7 @@ telefoni va Telegram ulanishi saqlanadi**, shuning uchun botni qayta ulash shart
 
 ## Demo ssenariysi (5 daqiqa)
 
-1. **Fermer, bot (1 daq).** Botda `+998 90 000 00 83` (fermer #83) sifatida: 🎤 ovozli xabar ("2-dalaga 50 kilo o'g'it soldim, 300 ming so'm ketdi") → tasdiqlash kartasi → ✅ Saqlash. Saytda `/login` → shu raqam → botga kelgan kod → `/farmer`: ish va xarajat darhol paydo bo'ladi.
+1. **Fermer, bot (1 daq).** Botda demo fermer (#83) sifatida (demo fermer raqami lokal sozlanadi: `scripts/set_demo_phone.py`): 🎤 ovozli xabar ("2-dalaga 50 kilo o'g'it soldim, 300 ming so'm ketdi") → tasdiqlash kartasi → ✅ Saqlash. Saytda `/login` → shu raqam → botga kelgan kod → `/farmer`: ish va xarajat darhol paydo bo'ladi.
 2. **Diagnoz (1 daq).** Botga (yoki saytda "Diagnoz" bo'limida) fitoftoroz belgili pomidor bargi rasmini yuboring → kasallik, ishonch %, nima qilish kerak, mos mahsulot va chegirma. Qibray'da bu 3-chi holat bo'ladi.
 3. **Tuman ogohlantirishi (1 daq).** Boshqa oynada `qibray@agro.demo` bilan kiring → "Ogohlantirish": 14 kunda 3 ta fitoftoroz — yangi ogohlantirish. Izoh yozib "Chora ko'rildi" qiling; "Xarita" da dalalarni ko'rsating.
 4. **Suv xaritasi, iyul (1 daq).** `respublika@agro.demo` → "Umumiy" (KPI, viloyatlar, xarita, bosilsa tumanlar) → "Suv": "Iyul" tarixiy rejimi, tumanlar doirasi va qayta taqsimlash tavsiyasi → "Havza boshqarmasiga yuborish".
@@ -134,7 +134,7 @@ Sayt: http://localhost:5173/login. Hammasida parol bir xil: `Demo2026!`
 
 | Telefon | Ism | Holat |
 |---|---|---|
-| +998 90 000 00 83 | Alisher Boboyev (Qibray) | botga ulangan, kira oladi |
+| Demo fermer raqami lokal sozlanadi (`scripts/set_demo_phone.py`) | Alisher Boboyev (Qibray) | botga ulangan, kira oladi |
 | +998 90 000 00 84 | Jamshid Ismoilov (Qibray) | botga ulanmagan |
 | +998 90 000 00 85 | Zulfiya Fayziyeva (Qibray) | botga ulanmagan |
 | +998 90 000 00 86 | Anvar Ergashev (Qibray) | botga ulanmagan |
