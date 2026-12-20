@@ -1,17 +1,44 @@
 # SmartFem AI
 
-Fermerlar uchun aqlli yordamchi (Telegram bot + AI) va davlat uchun monitoring paneli. Startap prototipi.
+## 🎬 Interaktiv taqdimot: https://claude.ai/artifact/MjdyYycj23dYxobxULYwGh
+
+> ⚠️ **Prototip. Ma'lumotlar namuna (demo).** Fermerlar, telefonlar, hisobotlar va suv ko'rsatkichlari sun'iy yoki taxminiy. Loyiha davlat organi emas, startap prototipi.
+
+Fermerlar uchun aqlli yordamchi (Telegram bot + AI) va davlat uchun monitoring paneli.
+
+## Jamoa
+
+- **Madusmanova Vasila**: loyiha rahbari
+- **Humoyun Ravshanovich**: dasturchi
+
+## Skrinshotlar
+
+| Landing | Fermer paneli |
+|---|---|
+| ![Landing](docs/landing.png) | ![Fermer paneli](docs/farmer.png) |
+| **Tuman paneli** | **AI o'simlik doktori (diagnoz)** |
+| ![Tuman paneli](docs/district.png) | ![Diagnoz](docs/diagnoz.png) |
+
+**Suv xaritasi (respublika paneli, iyul 2026 tarixiy rejimi)**
+
+![Suv xaritasi](docs/water.png)
+
+## Texnologiyalar
+
+Backend: Python 3.11+, FastAPI, SQLAlchemy 2, SQLite · Bot: aiogram 3, APScheduler · AI: Google Gemini (`google-genai`) · Frontend: React, Vite, Tailwind CSS, Recharts, Leaflet · Ob-havo: Open-Meteo.
+
+## Imkoniyatlar
+
+- **Fermer**: ovoz/matn bilan ish yozish, shaxsiy moliya, xodimlar va oylik, AI o'simlik doktori, ob-havo va sug'orish maslahati, chegirmalar, subsidiya arizasi, hisobot (Agroportal CSV/PDF).
+- **Tuman**: fermerlar, kasallik ogohlantirishlari, agronom navbati, hisobotlar, suv, so'rovnoma, subsidiya.
+- **Viloyat / Respublika**: umumiy ko'rsatkichlar, xarita va jadvallar, suv xaritasi, so'rovnoma, buyruqlar.
+- **Do'kon**: mahsulotlar, buyurtmalar (kod bilan), tumandagi umumiy talab. Do'kon fermerni ko'rmaydi.
+- **Ma'lumot himoyasi**: moliya, xodimlar va maoshlar faqat fermerning o'ziga ko'rinadi; tuman/respublika endpointlari ularni qaytarmaydi.
 
 ## Loyiha haqida
 
 Fermer Telegram botga **ovoz** yoki **rasm** yuboradi → AI (Gemini) tushunadi → ma'lumot bazaga yoziladi → saytdagi
 Fermer, Tuman, Respublika va Do'kon panellarida darhol ko'rinadi. Bot va sayt bitta backend (FastAPI) va bitta bazadan (SQLite) foydalanadi.
-
-- **Fermer**: ishlar, shaxsiy moliya, xodimlar va oylik, AI o'simlik doktori, ob-havo va sug'orish, chegirmalar, hisobot (Agroportal CSV/PDF).
-- **Tuman**: fermerlar, kasallik ogohlantirishlari, agronom navbati, hisobotlar, suv, so'rovnoma, subsidiya.
-- **Respublika**: umumiy ko'rsatkichlar, viloyatlar xaritasi va jadvali, suv xaritasi, so'rovnoma.
-- **Do'kon**: mahsulotlar, buyurtmalar (kod bilan), tumandagi umumiy talab. Do'kon fermerni ko'rmaydi.
-- **Ma'lumot himoyasi**: moliya, xodimlar va maoshlar faqat fermerning o'ziga ko'rinadi; tuman/respublika endpointlari ularni qaytarmaydi.
 
 ## Bitta buyruq bilan ishga tushirish
 
